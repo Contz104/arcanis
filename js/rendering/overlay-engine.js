@@ -55,6 +55,10 @@ export class OverlayRenderingEngine {
         showTrackingLabels: true,
         showTrackingStatus: true,
       },
+      selectionOptions: {
+        selectedIds: [],
+        multiSelect: false,
+      },
       settings: { ...DEFAULT_OVERLAY_SETTINGS },
     };
 
@@ -111,6 +115,10 @@ export class OverlayRenderingEngine {
         ...this._framePayload.trackingOptions,
         ...(nextPayload.trackingOptions || {}),
       },
+      selectionOptions: {
+        ...this._framePayload.selectionOptions,
+        ...(nextPayload.selectionOptions || {}),
+      },
       settings: {
         ...this._framePayload.settings,
         ...(nextPayload.settings || {}),
@@ -145,7 +153,7 @@ export class OverlayRenderingEngine {
     if (!this._canvas) return this._lastStats;
 
     const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const { objects, sourceDims, mirrored, maxDpr, telemetry, trackingOptions, settings } = this._framePayload;
+    const { objects, sourceDims, mirrored, maxDpr, telemetry, trackingOptions, selectionOptions, settings } = this._framePayload;
 
     const rect =
       typeof this._canvas.getBoundingClientRect === 'function'
@@ -216,38 +224,68 @@ export class OverlayRenderingEngine {
       });
     }
 
-    // 3. Bounding Boxes & Information Labels
+    // 3. Bounding Boxes, Target Selection Highlighting & Information Labels
     let drawnCount = 0;
     const placedLabels = [];
+    const selectedIds = Array.isArray(selectionOptions?.selectedIds) ? selectionOptions.selectedIds : [];
+    const selectedSet = new Set(selectedIds);
+    const hasActiveSelection = selectedSet.size > 0;
+    const baseAlpha = Math.max(0.2, Math.min(1, Number(settings.opacity ?? 0.92)));
 
     for (let i = 0; i < safeObjects.length; i += 1) {
       const obj = safeObjects[i];
       const box = this.coordManager.project(obj.boundingBox);
       if (!box || !box.inBounds) continue;
 
-      const boxColor = i % 2 === 0 ? settings.color : settings.secondaryColor || settings.color;
-      drawnCount += 1;
+      const isSelected = selectedSet.has(obj.id);
+      const isMissing = String(obj.status || '') === 'Temporarily Missing';
+      const isMulti = isSelected && selectedSet.size > 1;
+      const boxColor = isSelected
+        ? isMulti
+          ? '#8B5CF6'
+          : '#D4AF37'
+        : i % 2 === 0
+          ? settings.color
+          : settings.secondaryColor || settings.color;
 
-      if (settings.showBoxes) {
+      drawnCount += 1;
+      ctx.globalAlpha = hasActiveSelection && !isSelected ? Math.max(0.25, baseAlpha * 0.52) : baseAlpha;
+
+      if (settings.showBoxes || isSelected) {
         this._drawBoundingBox(ctx, box, {
           color: boxColor,
-          thickness: settings.borderThickness,
-          style: settings.style,
+          thickness: isSelected ? Math.min(5, (settings.borderThickness || 2) + 1) : settings.borderThickness,
+          style: isSelected ? 'brackets' : settings.style,
+          selected: isSelected,
+          multiSelected: isMulti,
+          missing: isMissing,
+          selectionIndex: isMulti ? selectedIds.indexOf(obj.id) + 1 : 0,
         });
       }
 
       if (settings.showLabels && trackingOptions?.showTrackingLabels !== false) {
-        this.labelRenderer.drawLabel(ctx, obj, box, { width: cssW, height: cssH }, placedLabels, {
+        const displayObj = isSelected
+          ? {
+              ...obj,
+              status: isMissing
+                ? 'MISSING'
+                : isMulti
+                  ? `SELECTED #${selectedIds.indexOf(obj.id) + 1}`
+                  : 'SELECTED',
+            }
+          : obj;
+        this.labelRenderer.drawLabel(ctx, displayObj, box, { width: cssW, height: cssH }, placedLabels, {
           showObjectId: settings.showObjectId,
           showConfidence: settings.showConfidence,
-          showStatus: settings.showStatus || Boolean(obj.isTracked && trackingOptions?.showTrackingStatus),
+          showStatus: isSelected || settings.showStatus || Boolean(obj.isTracked && trackingOptions?.showTrackingStatus),
           showTimestamp: settings.showTimestamp,
           textSize: settings.textSize,
-          borderColor: boxColor,
-          labelBgOpacity: settings.labelBgOpacity,
+          borderColor: isSelected ? '#00E5FF' : boxColor,
+          labelBgOpacity: isSelected ? 0.94 : settings.labelBgOpacity,
         });
       }
     }
+    ctx.globalAlpha = baseAlpha;
 
     // 3. Optional Bottom Telemetry Strip inside Canvas (non-obstructive)
     if (settings.showHudOverlay && settings.showBottomBar && cssW >= 240) {
@@ -274,9 +312,34 @@ export class OverlayRenderingEngine {
     this._canvas = null;
   }
 
-  _drawBoundingBox(ctx, box, { color, thickness, style }) {
+  _drawBoundingBox(ctx, box, { color, thickness, style, selected = false, multiSelected = false, missing = false } = {}) {
     const lw = Math.max(1, Math.min(5, Number(thickness || 2)));
     ctx.strokeStyle = color || '#D4AF37';
+
+    // Selected target distinct visual emphasis (double outline + cyan/gold corner reticles)
+    if (selected) {
+      if (missing && typeof ctx.setLineDash === 'function') {
+        ctx.setLineDash([6, 4]);
+      }
+      ctx.lineWidth = lw;
+      ctx.strokeRect(box.x, box.y, box.width, box.height);
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+
+      // Outer selection accent halo
+      ctx.strokeStyle = multiSelected ? '#D4AF37' : '#00E5FF';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(box.x - 3, box.y - 3, box.width + 6, box.height + 6);
+
+      // Bold corner markers
+      const c = Math.min(18, box.width * 0.28, box.height * 0.28);
+      ctx.strokeStyle = color || '#D4AF37';
+      ctx.lineWidth = lw + 1.5;
+      this._corner(ctx, box.x - 3, box.y - 3, c, c);
+      this._corner(ctx, box.x + box.width + 3, box.y - 3, -c, c);
+      this._corner(ctx, box.x - 3, box.y + box.height + 3, c, -c);
+      this._corner(ctx, box.x + box.width + 3, box.y + box.height + 3, -c, -c);
+      return;
+    }
 
     if (style === 'minimal') {
       ctx.lineWidth = 1;

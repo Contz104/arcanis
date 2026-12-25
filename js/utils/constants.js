@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.14.0-dev',
+  VERSION: '0.15.0-dev',
   PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 03 — Visual Information Tracking',
+  MILESTONE: 'Milestone 04 — Target Identification & Visual Selection',
 });
 
 export const PATHS = Object.freeze({
@@ -130,7 +130,53 @@ export const SYSTEM_EVENTS = Object.freeze({
   TRACKING_RECORD_EXPIRED: 'tracking:record-expired',
   TRACKING_HISTORY_SAVED: 'tracking:history-saved',
   TRACKING_HISTORY_CLEARED: 'tracking:history-cleared',
+  SELECTION_CHANGED: 'selection:changed',
+  SELECTION_CLEARED: 'selection:cleared',
+  SELECTION_EXPIRED: 'selection:expired',
+  SELECTION_DISAMBIGUATION: 'selection:disambiguation',
+  SELECTION_FILTER_CHANGED: 'selection:filter-changed',
+  SELECTION_HISTORY_SAVED: 'selection:history-saved',
+  SELECTION_HISTORY_CLEARED: 'selection:history-cleared',
 });
+
+export const SELECTION_STATES = Object.freeze({
+  UNSELECTED: 'Unselected',
+  SELECTED: 'Selected',
+  MULTI_SELECTED: 'Multiple Selected',
+  MISSING: 'Temporarily Missing',
+  EXPIRED: 'Selection Expired',
+});
+
+export const SELECTION_CATEGORY_GROUPS = Object.freeze([
+  Object.freeze({ id: 'all', label: 'Show All' }),
+  Object.freeze({ id: 'person', label: 'Person', classes: ['person'] }),
+  Object.freeze({
+    id: 'vehicle',
+    label: 'Vehicle',
+    classes: ['bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat'],
+  }),
+  Object.freeze({
+    id: 'animal',
+    label: 'Animal',
+    classes: ['bird', 'cat', 'dog', 'horse', 'sheep', 'cow', 'elephant', 'bear', 'zebra', 'giraffe'],
+  }),
+  Object.freeze({
+    id: 'electronic',
+    label: 'Electronic Device',
+    classes: ['tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone', 'microwave', 'oven', 'toaster', 'refrigerator', 'hair drier'],
+  }),
+  Object.freeze({
+    id: 'furniture',
+    label: 'Furniture',
+    classes: ['chair', 'couch', 'potted plant', 'bed', 'dining table', 'toilet', 'bench', 'sink'],
+  }),
+  Object.freeze({
+    id: 'everyday',
+    label: 'Everyday Objects',
+    classes: ['backpack', 'umbrella', 'handbag', 'tie', 'suitcase', 'bottle', 'wine glass', 'cup', 'fork', 'knife', 'spoon', 'bowl', 'book', 'clock', 'vase', 'scissors', 'toothbrush'],
+  }),
+  Object.freeze({ id: 'other', label: 'Other Detected Objects', classes: [] }),
+]);
 
 export const TRACKING_STATUSES = Object.freeze({
   NEW: 'New',
@@ -1103,7 +1149,7 @@ export const STORAGE_KEYS = Object.freeze({
   OVERLAY_CUSTOM_PRESET: 'digital_overlay_custom_preset_v1',
   TRACKING_CONFIG: 'visual_tracking_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 7,
+  INDEXED_DB_VERSION: 8,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1118,6 +1164,7 @@ export const STORAGE_STORES = Object.freeze({
   ENVIRONMENT_OBSERVATIONS: 'environment_observations',
   INTELLIGENCE_REPORTS: 'intelligence_reports',
   TRACKING_HISTORY: 'tracking_history',
+  SELECTION_HISTORY: 'selection_history',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

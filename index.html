@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.14.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.15.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1399,6 +1399,131 @@
               </div>
             </section>
 
+            <!-- PHASE 03 MILESTONE 04: TARGET IDENTIFICATION & VISUAL SELECTION -->
+            <section class="hud-panel" aria-labelledby="sel-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 04</p>
+                  <h2 id="sel-dashboard-heading" class="hud-section-title">Target Identification &amp; Visual Selection</h2>
+                </div>
+                <span id="sel-status-badge" class="hud-status hud-status--muted">UNSELECTED</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="sel-status-message" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Tap or click any detected object bounding box on the live camera or uploaded image preview to inspect it. Press Escape on desktop to clear.
+                </p>
+
+                <!-- Mode & Clear Controls -->
+                <div class="intel-actions-row" style="margin-top:0;">
+                  <button id="btn-sel-multi-toggle" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">
+                    Mode: Single Select
+                  </button>
+                  <button id="btn-sel-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                    Clear Selection
+                  </button>
+                  <span id="sel-filter-indicator" class="hud-status hud-status--cyan">Filter: Show All</span>
+                  <button id="btn-sel-clear-filter" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                    Clear Filters
+                  </button>
+                </div>
+
+                <!-- Object Category Filter Bar -->
+                <h3 class="viz-title" style="margin-top:14px;">Object Category Filter</h3>
+                <div id="sel-category-filter-bar" class="hud-toggles-strip" style="margin-top:8px;" role="group" aria-label="Object Category Filter"></div>
+
+                <!-- Smart Overlapping Candidate Disambiguation Picker -->
+                <div id="sel-disambiguation-box" class="widget-customizer-panel" hidden>
+                  <p class="camera-privacy-note" style="margin-top:0;margin-bottom:8px;">
+                    Multiple overlapping objects intersected your tap. Select the intended target:
+                  </p>
+                  <div id="sel-disambiguation-list" class="hud-toggles-strip" style="margin-top:0;"></div>
+                </div>
+
+                <!-- Dedicated Selected Object Information Panel -->
+                <div id="sel-info-panel" class="widget-customizer-panel" style="margin-top:14px;" hidden>
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div>
+                      <p class="hud-section-eyebrow">Selected Object Information</p>
+                      <h3 id="sel-info-target" class="hud-section-title" style="font-size:0.96rem;">—</h3>
+                    </div>
+                    <div class="da-history-item__actions">
+                      <button id="btn-sel-panel-clear" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Clear</button>
+                      <button id="btn-sel-close-panel" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" aria-label="Close Selected Object panel">✕</button>
+                    </div>
+                  </div>
+
+                  <div id="sel-multi-list" class="hud-toggles-strip" hidden></div>
+
+                  <div class="overview-grid" style="margin-top:10px;">
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Object Category</span>
+                      <span id="sel-info-category" class="overview-metric__value overview-metric__value--warn">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Temporary Tracking ID</span>
+                      <span id="sel-info-track-id" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Confidence</span>
+                      <span id="sel-info-confidence" class="overview-metric__value overview-metric__value--ready">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Tracking Status</span>
+                      <span id="sel-info-track-status" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Recognition Status</span>
+                      <span id="sel-info-recog-status" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Visibility Status</span>
+                      <span id="sel-info-visibility" class="overview-metric__value overview-metric__value--ready">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Bounding Box</span>
+                      <span id="sel-info-bbox" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">First Detected</span>
+                      <span id="sel-info-first-seen" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Last Updated</span>
+                      <span id="sel-info-last-updated" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Selected At</span>
+                      <span id="sel-info-selected-at" class="overview-metric__value overview-metric__value--warn">—</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sel-info-empty" class="hud-empty-state" style="margin-top:12px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">⌖</span>
+                  <h4 class="hud-empty-state__title">No Visual Target Selected</h4>
+                  <p class="hud-empty-state__desc">
+                    Tap any detected bounding box on the live camera or uploaded image preview to highlight it and inspect live tracking metadata.
+                  </p>
+                </div>
+
+                <!-- Local Selection History (IndexedDB Metadata Only) -->
+                <div class="hud-panel__header" style="padding:14px 0 8px;border:none;">
+                  <div>
+                    <p class="hud-section-eyebrow">IndexedDB · selection_history</p>
+                    <h3 class="viz-title" style="margin-top:2px;">Selection History</h3>
+                  </div>
+                  <button id="btn-sel-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Clear History
+                  </button>
+                </div>
+                <ul id="sel-history-list" class="da-history-list" hidden></ul>
+                <p id="sel-history-empty" class="camera-privacy-note" style="margin-top:4px;">
+                  Metadata-only selection records (category, temporary ID, timestamp, status, confidence) appear here. No camera footage or biometric identity data is ever stored.
+                </p>
+              </div>
+            </section>
+
             <!-- PHASE 03 MILESTONE 03: VISUAL INFORMATION TRACKING DASHBOARD -->
             <section class="hud-panel" aria-labelledby="trk-dashboard-heading">
               <header class="hud-panel__header">
@@ -2373,7 +2498,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v7</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v8</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -2419,6 +2544,7 @@
                       <option value="environment_observations">Environment Observations (environment_observations)</option>
                       <option value="intelligence_reports">Intelligence Reports (intelligence_reports)</option>
                       <option value="tracking_history">Tracking History (tracking_history)</option>
+                      <option value="selection_history">Selection History (selection_history)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -2459,7 +2585,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.14.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.15.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

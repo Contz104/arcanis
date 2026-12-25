@@ -82,15 +82,16 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.14.0-dev`
-- **Current Stage:** `Phase 03 — Vision & Perception (Milestone 03 Complete)`
+- **Current Version:** `0.15.0-dev`
+- **Current Stage:** `Phase 03 — Vision & Perception (Milestone 04 Complete)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
   - `Phase 03 · Milestone 01` — Enhanced Visual Perception (UI-independent pixel-level `VisualProcessingEngine`, Image Enhancement controls, 13 Standard & ARCANIS Color Filters, 3×3 Sobel Edge Detection, Visual Clarity Sharpening & Noise Reduction, 8 Processing Profiles, Live Camera & Uploaded Image Processing, Interactive Side-by-Side / Split-Slider Comparison, PNG Download)
   - `Phase 03 · Milestone 02` — Digital Overlay System (`OverlayCoordinateManager`, `InformationLabelRenderer`, `OverlayRenderingEngine` on independent Canvas layer above raw & filtered video, 6 Contextual Floating Information Panels, Reusable Visual Indicators, 8 Official Functional Overlay Presets + Custom Persistence)
   - `Phase 03 · Milestone 03` — Visual Information Tracking (`TrackingIdManager` collision-free temporary session IDs, deterministic IoU + proximity `DetectionAssociationEngine`, 5-state lifecycle `New / Active / Temporarily Missing / Reacquired / Expired`, image-space `MovementVisualizer` integrated directly into `OverlayRenderingEngine`, IndexedDB `v7` `tracking_history`, Visual Tracking Dashboard)
-- **Next Milestone:** `Phase 03 · Milestone 04` (awaiting approval)
+  - `Phase 03 · Milestone 04` — Target Identification & Visual Selection (Touch & Mouse `ObjectSelectionEngine` reusing `OverlayCoordinateManager`, Single & Multi-Select modes, Smart Overlap Disambiguation Picker, non-destructive COCO `CategoryFilterManager`, Selected Target Highlighting in `OverlayRenderingEngine`, live-updating Selected Object Information Panel, IndexedDB `v8` `selection_history`)
+- **Next Milestone:** `Phase 03 · Milestone 05` (awaiting approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

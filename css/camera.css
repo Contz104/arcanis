@@ -63,6 +63,8 @@
 
 .vision-canvas {
   z-index: 3;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 
 /* Four Subtle Arcane Gold Corner Brackets */

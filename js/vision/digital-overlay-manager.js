@@ -19,6 +19,7 @@ import {
 } from '../utils/constants.js';
 import { getCappedDevicePixelRatio } from '../utils/performance.js';
 import { OverlayRenderingEngine } from '../rendering/overlay-engine.js';
+import { filterObjectsByCategory } from './category-filter.js';
 import { computeVisualIndicators } from '../ui/visual-indicators.js';
 
 export const MODULE_META = Object.freeze({
@@ -304,6 +305,7 @@ export class DigitalOverlayManager {
       const recog = state.recognition || {};
       const perc = state.perception || {};
       const trk = state.tracking || {};
+      const sel = state.selection || {};
 
       // Prefer active temporary tracking records (TRK-### + status + trails) when Visual Tracking is enabled & active
       const useTrackedObjects =
@@ -317,7 +319,7 @@ export class DigitalOverlayManager {
         recog.activeInputType === 'live-camera' &&
         Array.isArray(recog.objects);
 
-      const objects = useTrackedObjects
+      const rawObjects = useTrackedObjects
         ? trk.records.map((rec) => ({
             id: rec.trackingId,
             category: rec.category,
@@ -331,6 +333,9 @@ export class DigitalOverlayManager {
         : isLiveCameraObjects
           ? recog.objects
           : [];
+
+      // Apply non-destructive category filter if active (never mutates recognition/tracking source arrays)
+      const objects = filterObjectsByCategory(rawObjects, sel.activeCategoryFilter || 'all');
 
       const sourceDims =
         recog.imageDimensions?.width > 0 && recog.imageDimensions?.height > 0
@@ -356,6 +361,10 @@ export class DigitalOverlayManager {
           showTrails: Boolean(useTrackedObjects && trk.config?.showTrails),
           showTrackingLabels: useTrackedObjects ? Boolean(trk.config?.showTrackingLabels) : true,
           showTrackingStatus: Boolean(useTrackedObjects && trk.config?.showTrackingStatus),
+        },
+        selectionOptions: {
+          selectedIds: Array.isArray(sel.selectedIds) ? sel.selectedIds : [],
+          multiSelect: Boolean(sel.multiSelect),
         },
         settings: this._settings,
       });
@@ -414,6 +423,10 @@ export class DigitalOverlayManager {
     });
     on(SYSTEM_EVENTS.PERCEPTION_STARTED, () => this.refreshOverlay());
     on(SYSTEM_EVENTS.PERCEPTION_STOPPED, () => this.refreshOverlay());
+    on(SYSTEM_EVENTS.SELECTION_CHANGED, () => this.refreshOverlay());
+    on(SYSTEM_EVENTS.SELECTION_CLEARED, () => this.refreshOverlay());
+    on(SYSTEM_EVENTS.SELECTION_EXPIRED, () => this.refreshOverlay());
+    on(SYSTEM_EVENTS.SELECTION_FILTER_CHANGED, () => this.refreshOverlay());
 
     // Ensure outdated bounding boxes & tracking overlays refresh immediately on state updates
     let lastRecogTs = null;

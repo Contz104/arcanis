@@ -91,6 +91,15 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.SELECTION_HISTORY,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'selectionTimestamp', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_trackingId', keyPath: 'trackingId', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [

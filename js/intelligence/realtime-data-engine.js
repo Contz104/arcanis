@@ -175,6 +175,10 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.TRACKING_RECORD_CREATED, source: 'VisualTracking', category: 'Vision' },
   { event: SYSTEM_EVENTS.TRACKING_RECORD_EXPIRED, source: 'VisualTracking', category: 'Vision' },
   { event: SYSTEM_EVENTS.TRACKING_HISTORY_CLEARED, source: 'VisualTracking', category: 'Storage' },
+  { event: SYSTEM_EVENTS.SELECTION_CHANGED, source: 'VisualSelection', category: 'Vision' },
+  { event: SYSTEM_EVENTS.SELECTION_CLEARED, source: 'VisualSelection', category: 'Vision' },
+  { event: SYSTEM_EVENTS.SELECTION_EXPIRED, source: 'VisualSelection', category: 'Vision' },
+  { event: SYSTEM_EVENTS.SELECTION_FILTER_CHANGED, source: 'VisualSelection', category: 'Vision' },
 ]);
 
 export class RealTimeDataEngine {
@@ -590,6 +594,12 @@ export class RealTimeDataEngine {
         status: state.tracking?.status || 'READY',
         lastEvent: this._moduleActivity.get('VisualTracking')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('VisualTracking')?.updatedAt || '—',
+      },
+      {
+        module: 'Target Selection',
+        status: state.selection?.visualState || 'Unselected',
+        lastEvent: this._moduleActivity.get('VisualSelection')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('VisualSelection')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

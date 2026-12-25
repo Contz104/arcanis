@@ -255,6 +255,19 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.TRACKING_HISTORY_CLEARED, () => {
       this.record('Tracking', 'Cleared local tracking session history.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.SELECTION_CHANGED, ({ selectedIds }) => {
+      const count = Array.isArray(selectedIds) ? selectedIds.length : 0;
+      this.record('Selection', count > 0 ? `Selected ${count} visual target(s) (${selectedIds.join(', ')}).` : 'Selection updated.', 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SELECTION_EXPIRED, ({ trackingId }) => {
+      this.record('Selection', `Selected target ${trackingId || ''} expired cleanly.`.trim(), 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SELECTION_HISTORY_CLEARED, () => {
+      this.record('Selection', 'Cleared local selection history.', 'warn');
+    });
   }
 
   /**
