@@ -1,0 +1,21 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+
+# Secrets & Keystores
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Logs
+*.log
