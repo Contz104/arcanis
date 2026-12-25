@@ -184,6 +184,13 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.AR_SESSION_RESUMED, source: 'ARInterface', category: 'Vision' },
   { event: SYSTEM_EVENTS.AR_SESSION_STOPPED, source: 'ARInterface', category: 'Vision' },
   { event: SYSTEM_EVENTS.AR_MODE_CHANGED, source: 'ARInterface', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_SESSION_STARTED, source: 'VisionSession', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_SESSION_PAUSED, source: 'VisionSession', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_SESSION_RESUMED, source: 'VisionSession', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_SESSION_STOPPED, source: 'VisionSession', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_SESSION_RESET, source: 'VisionSession', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_DIAGNOSTICS_COMPLETED, source: 'VisionDiagnostics', category: 'Vision' },
+  { event: SYSTEM_EVENTS.VISION_PERFORMANCE_ADAPTED, source: 'VisionSession', category: 'Performance' },
 ]);
 
 export class RealTimeDataEngine {
@@ -611,6 +618,12 @@ export class RealTimeDataEngine {
         status: state.ar?.status || 'STANDBY',
         lastEvent: this._moduleActivity.get('ARInterface')?.lastEvent || 'standby',
         updatedAt: this._moduleActivity.get('ARInterface')?.updatedAt || '—',
+      },
+      {
+        module: 'Vision Hub & Feedback',
+        status: state.vision?.session?.status || 'STANDBY',
+        lastEvent: this._moduleActivity.get('VisionSession')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('VisionSession')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

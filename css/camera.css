@@ -28,6 +28,23 @@
   display: none;
 }
 
+.camera-hud-frame[data-feedback-visible="false"] .camera-scan-accent,
+.camera-hud-frame[data-feedback-visible="false"] .camera-recog-hud-chip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.camera-hud-frame[data-feedback-reduced-motion="true"] .camera-scan-accent,
+.camera-hud-frame[data-feedback-reduced-motion="true"] .camera-live-badge__dot {
+  animation: none !important;
+  transition: none !important;
+}
+
+.camera-hud-frame .camera-frame-topbar,
+.camera-hud-frame .camera-recog-hud-chip {
+  opacity: var(--vision-hud-opacity, 0.92);
+}
+
 .camera-video,
 .perception-canvas,
 .ar-canvas,

@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.16.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.17.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1402,6 +1402,182 @@
                 <p class="camera-privacy-note">
                   Note: The LIVE indicator indicates an active local preview stream only. Visual Recognition below processes frames strictly on-device with zero uploads.
                 </p>
+              </div>
+            </section>
+
+            <!-- PHASE 03 MILESTONE 06: UNIFIED VISION & PERCEPTION HUB -->
+            <section class="hud-panel" aria-labelledby="vis-hub-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 06 · Unified Integration</p>
+                  <h2 id="vis-hub-heading" class="hud-section-title">Unified Vision &amp; Perception Hub</h2>
+                </div>
+                <span id="vis-session-badge" class="hud-status hud-status--muted">STANDBY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="vis-session-message" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Coordinates Camera, Enhanced Visual Perception, Recognition, Tracking, Target Selection, Digital Overlays, and AR Interface in one local-first session without duplicate streams or loops.
+                </p>
+
+                <!-- Unified Session Bar -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Session Duration</span>
+                    <span id="vis-session-duration" class="overview-metric__value overview-metric__value--cyan">00:00</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Subsystems</span>
+                    <span id="vis-session-modules" class="overview-metric__value overview-metric__value--muted">None active</span>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-vis-session-start" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Start Vision Session
+                  </button>
+                  <button id="btn-vis-session-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                    Pause
+                  </button>
+                  <button id="btn-vis-session-stop" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                    Stop Session
+                  </button>
+                  <button id="btn-vis-session-shutdown-cam" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                    Stop &amp; Shutdown Camera
+                  </button>
+                  <button id="btn-vis-session-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Reset Visual Session
+                  </button>
+                </div>
+
+                <!-- 5 Official Advanced Visual Indicators -->
+                <h3 class="viz-title" style="margin-top:16px;">Advanced Visual Indicators</h3>
+                <div id="vis-advanced-indicators-grid" class="overview-grid" style="margin-top:8px;"></div>
+
+                <div id="vis-feedback-warnings" class="camera-error-box" role="alert" style="margin-top:10px;" hidden></div>
+                <p class="camera-privacy-note" style="margin-top:8px;">
+                  <strong>Last Completed Operation:</strong> <span id="vis-last-completion">No completed operations yet.</span>
+                </p>
+
+                <!-- Unified Vision Dashboard Telemetry -->
+                <h3 class="viz-title" style="margin-top:16px;">Unified Vision &amp; Performance Dashboard</h3>
+                <div class="overview-grid" style="margin-top:8px;">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Camera Status / Type</span>
+                    <span id="vis-dash-cam-status" class="overview-metric__value overview-metric__value--muted">NOT CONNECTED</span>
+                    <span id="vis-dash-cam-type" class="camera-privacy-note" style="margin-top:2px;">Front (user)</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Camera Resolution / FPS</span>
+                    <span id="vis-dash-cam-res" class="overview-metric__value overview-metric__value--cyan">Unavailable</span>
+                    <span id="vis-dash-cam-fps" class="camera-privacy-note" style="margin-top:2px;">Unavailable</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Recognition Engine</span>
+                    <span id="vis-dash-rec-status" class="overview-metric__value overview-metric__value--warn">UNAVAILABLE</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;">Objects: <strong id="vis-dash-rec-count">0</strong> · <span id="vis-dash-rec-proc">IDLE</span></span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Tracking Summary</span>
+                    <span id="vis-dash-trk-status" class="overview-metric__value overview-metric__value--cyan">IDLE</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;">Active: <strong id="vis-dash-trk-count">0</strong> · Reacquired: <strong id="vis-dash-trk-reacq">0</strong></span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Selection Summary</span>
+                    <span id="vis-dash-sel-status" class="overview-metric__value overview-metric__value--muted">Unselected</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;">Selected: <strong id="vis-dash-sel-count">0</strong> · <span id="vis-dash-sel-cat">None</span></span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">AR Interface Summary</span>
+                    <span id="vis-dash-ar-status" class="overview-metric__value overview-metric__value--muted">STANDBY</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;"><span id="vis-dash-ar-mode">Standard AR</span> · Elements: <strong id="vis-dash-ar-elements">None</strong></span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Pipeline Performance</span>
+                    <span id="vis-dash-perf-fps" class="overview-metric__value overview-metric__value--cyan">Unavailable</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;">Proc: <span id="vis-dash-perf-proc-ms">Unavailable</span> · Render: <span id="vis-dash-perf-render-ms">Unavailable</span></span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Memory / Load Level</span>
+                    <span id="vis-dash-perf-load" class="overview-metric__value overview-metric__value--ready">NORMAL</span>
+                    <span id="vis-dash-perf-memory" class="camera-privacy-note" style="margin-top:2px;">Unavailable</span>
+                  </div>
+                </div>
+
+                <!-- Feedback & Adaptive Performance Controls -->
+                <h3 class="viz-title" style="margin-top:16px;">Visual Feedback &amp; Performance Optimization</h3>
+                <div class="hud-toggles-strip" style="margin-top:8px;">
+                  <label class="hud-toggle-pill"><input id="vis-fb-visible" type="checkbox" checked><span>Feedback Visible</span></label>
+                  <label class="hud-toggle-pill"><input id="vis-fb-reduced-motion" type="checkbox"><span>Reduced Motion</span></label>
+                  <label class="hud-toggle-pill"><input id="vis-fb-reduced-processing" type="checkbox"><span>Reduced Processing Mode</span></label>
+                  <label class="hud-toggle-pill"><input id="vis-fb-adaptive" type="checkbox" checked><span>Adaptive Performance</span></label>
+                  <label class="hud-toggle-pill"><input id="vis-fb-scan-pulse" type="checkbox" checked><span>Scan Pulse</span></label>
+                  <label class="hud-toggle-pill"><input id="vis-fb-rec-pulse" type="checkbox" checked><span>Recognition Pulse</span></label>
+                </div>
+
+                <div class="overview-grid" style="margin-top:12px;">
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Performance Profile</span></span>
+                    <select id="vis-perf-profile-select" class="hud-select" aria-label="Vision Performance Profile">
+                      <option value="performance">Performance (Low RAM / Android Battery)</option>
+                      <option value="balanced" selected>Balanced (Default)</option>
+                      <option value="quality">Quality (High Fidelity / Desktop)</option>
+                    </select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Animation Intensity</span><strong id="vis-fb-anim-intensity-val">70%</strong></span>
+                    <input id="vis-fb-anim-intensity" type="range" min="0.10" max="1.00" step="0.05" value="0.70" aria-label="Feedback Animation Intensity">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Animation Speed</span><strong id="vis-fb-anim-speed-val">1.00×</strong></span>
+                    <input id="vis-fb-anim-speed" type="range" min="0.25" max="2.00" step="0.05" value="1.00" aria-label="Feedback Animation Speed">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Glow Intensity</span><strong id="vis-fb-glow-val">60%</strong></span>
+                    <input id="vis-fb-glow" type="range" min="0.00" max="1.00" step="0.05" value="0.60" aria-label="Feedback Glow Intensity">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>HUD Opacity</span><strong id="vis-fb-hud-opacity-val">92%</strong></span>
+                    <input id="vis-fb-hud-opacity" type="range" min="0.20" max="1.00" step="0.05" value="0.92" aria-label="Feedback HUD Opacity">
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-vis-fb-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Reset Feedback Preferences
+                  </button>
+                </div>
+
+                <!-- Advanced Visual Diagnostics Panel -->
+                <div class="widget-customizer-panel" style="margin-top:16px;">
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div>
+                      <p class="hud-section-eyebrow">11 Non-Invasive System Checks</p>
+                      <h3 class="hud-section-title" style="font-size:0.98rem;">Advanced Visual Diagnostics</h3>
+                    </div>
+                    <div class="da-history-item__actions">
+                      <span id="vis-diag-health-badge" class="hud-status hud-status--muted">NOT RUN</span>
+                      <button id="btn-vis-run-diagnostics" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                        Run Diagnostics
+                      </button>
+                    </div>
+                  </div>
+
+                  <p class="camera-privacy-note" style="margin-top:8px;">
+                    <strong>Summary:</strong> <span id="vis-diag-summary">Not run yet</span> ·
+                    <strong>Last Check:</strong> <span id="vis-diag-timestamp">Not run yet</span>
+                  </p>
+
+                  <div id="vis-diag-empty" class="hud-empty-state" style="margin-top:10px;">
+                    <span class="hud-empty-state__icon" aria-hidden="true">⌖</span>
+                    <h4 class="hud-empty-state__title">Diagnostics Ready</h4>
+                    <p class="hud-empty-state__desc">
+                      Press <strong>Run Diagnostics</strong> to inspect Camera API, Permissions, Stream, Canvas 2D, Perception, Recognition, Tracking, Selection, Overlay, AR Interface, and Event Bus health without bypassing browser security.
+                    </p>
+                  </div>
+
+                  <ul id="vis-diag-results-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                </div>
               </div>
             </section>
 
@@ -2741,7 +2917,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.16.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.17.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

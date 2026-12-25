@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.16.0-dev',
+  VERSION: '0.17.0-dev',
   PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 05 — Augmented Reality Interface',
+  MILESTONE: 'Milestone 06 — Advanced Visual Feedback & Integration',
 });
 
 export const PATHS = Object.freeze({
@@ -143,6 +143,30 @@ export const SYSTEM_EVENTS = Object.freeze({
   AR_SESSION_STOPPED: 'ar:session-stopped',
   AR_MODE_CHANGED: 'ar:mode-changed',
   AR_SETTINGS_UPDATED: 'ar:settings-updated',
+  VISION_FEEDBACK_UPDATED: 'vision:feedback-updated',
+  VISION_FEEDBACK_SETTINGS_UPDATED: 'vision:feedback-settings-updated',
+  VISION_DIAGNOSTICS_COMPLETED: 'diagnostics:completed',
+  VISION_SESSION_STARTED: 'vision:session-started',
+  VISION_SESSION_PAUSED: 'vision:session-paused',
+  VISION_SESSION_RESUMED: 'vision:session-resumed',
+  VISION_SESSION_STOPPED: 'vision:session-stopped',
+  VISION_SESSION_RESET: 'vision:session-reset',
+  VISION_PERFORMANCE_ADAPTED: 'vision:performance-adapted',
+});
+
+export const DEFAULT_FEEDBACK_SETTINGS = Object.freeze({
+  visible: true,
+  animationIntensity: 0.7,     // 0.1 .. 1.0
+  animationSpeed: 1.0,         // 0.25 .. 2.0
+  glowIntensity: 0.6,          // 0.0 .. 1.0
+  hudOpacity: 0.92,            // 0.2 .. 1.0
+  reducedMotion: false,
+  reducedProcessingMode: false,
+  adaptivePerformance: true,
+  enableScanPulse: true,
+  enableRecognitionPulse: true,
+  enableTrackingLinks: true,
+  enablePanelTransitions: true,
 });
 
 export const DEFAULT_AR_SETTINGS = Object.freeze({
@@ -1182,8 +1206,8 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     icon: '◎',
     accent: 'gold',
     status: SERVICE_STATUS.READY,
-    description: 'Live local Camera System & HUD active. Face/Iris AI, Face Scan, Eye Challenge, and AR Filters staged next.',
-    actionLabel: 'Open Camera HUD',
+    description: 'Unified Vision & Perception Hub: Camera, Enhanced Perception, Digital Overlays, Tracking, Target Selection, AR Interface & Diagnostics.',
+    actionLabel: 'Open Vision Hub',
   }),
   Object.freeze({
     id: APP_MODES.COMMUNICATION,
@@ -1287,6 +1311,7 @@ export const STORAGE_KEYS = Object.freeze({
   TRACKING_CONFIG: 'visual_tracking_config_v1',
   AR_SETTINGS: 'ar_interface_settings_v1',
   AR_CUSTOM_MODE: 'ar_custom_mode_v1',
+  VISION_FEEDBACK_SETTINGS: 'vision_feedback_settings_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
   INDEXED_DB_VERSION: 8,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',

@@ -82,8 +82,8 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.16.0-dev`
-- **Current Stage:** `Phase 03 — Vision & Perception (Milestone 05 Complete)`
+- **Current Version:** `0.17.0-dev`
+- **Current Stage:** `Phase 03 — Vision & Perception (COMPLETE — Milestones 01–06)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
@@ -92,7 +92,8 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
   - `Phase 03 · Milestone 03` — Visual Information Tracking (`TrackingIdManager` collision-free temporary session IDs, deterministic IoU + proximity `DetectionAssociationEngine`, 5-state lifecycle `New / Active / Temporarily Missing / Reacquired / Expired`, image-space `MovementVisualizer` integrated directly into `OverlayRenderingEngine`, IndexedDB `v7` `tracking_history`, Visual Tracking Dashboard)
   - `Phase 03 · Milestone 04` — Target Identification & Visual Selection (Touch & Mouse `ObjectSelectionEngine` reusing `OverlayCoordinateManager`, Single & Multi-Select modes, Smart Overlap Disambiguation Picker, non-destructive COCO `CategoryFilterManager`, Selected Target Highlighting in `OverlayRenderingEngine`, live-updating Selected Object Information Panel, IndexedDB `v8` `selection_history`)
   - `Phase 03 · Milestone 05` — Augmented Reality Interface (`ARInterfaceEngine` & `ARVisualElementsRenderer` on independent Canvas 2D layer `#ar-canvas` synchronized with Camera, Recognition, Tracking & Selection; 6 AR Modes `Standard / Intelligence / Arcane / Cyber / Minimal / Custom` with LocalStorage persistence; Floating AR Callouts with auto-repositioning & per-object hide/restore; AR Markers; Spatial Connection Lines; 3 AR Grid styles; Digital Labels with custom annotations; Optional Visual Effects honoring Reduced Motion & Performance Profiles; AR Session Manager & Fullscreen preview)
-- **Next Milestone:** `Phase 03 · Milestone 06` (awaiting approval)
+  - `Phase 03 · Milestone 06` — Advanced Visual Feedback & Integration (`VisualFeedbackEngine` with all 5 official Advanced Visual Indicators, `VisualDiagnosticsEngine` with 11 non-invasive diagnostic checks & troubleshooting guidance, `VisionSessionManager` coordinating all Phase 03 modules with `RollingFpsMeter`, optional memory telemetry, Reduced Processing Mode & Adaptive Performance step-down, Unified Vision & Perception Hub Dashboard)
+- **Next Phase:** `Phase 04 — Communication` (awaiting explicit approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

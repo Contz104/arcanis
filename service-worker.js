@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v12';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -88,6 +88,9 @@ const STATIC_ASSETS = [
   './js/vision/category-filter.js',
   './js/vision/object-selection-engine.js',
   './js/vision/ar-interface-engine.js',
+  './js/vision/visual-feedback-engine.js',
+  './js/vision/visual-diagnostics.js',
+  './js/vision/vision-session-manager.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -130,6 +133,7 @@ const STATIC_ASSETS = [
   './js/ui/tracking-view.js',
   './js/ui/selection-view.js',
   './js/ui/ar-view.js',
+  './js/ui/vision-dashboard-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',

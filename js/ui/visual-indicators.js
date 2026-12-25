@@ -65,7 +65,28 @@ export function computeVisualIndicators(state) {
     indicators.push({ id: 'object-detected', label: `Object Detected (${objCount})`, severity: 'cyan' });
   }
 
-  // 6. Information Updated
+  // 6. Tracking, Selection & AR Indicators (Phase 03 M03–M06 Integration)
+  if (state.tracking?.active) {
+    const activeTrk = state.tracking.counts?.active || 0;
+    indicators.push({ id: 'tracking-active', label: `Tracking (${activeTrk})`, severity: 'cyan' });
+  }
+  const selCount = Array.isArray(state.selection?.selectedIds) ? state.selection.selectedIds.length : 0;
+  if (selCount > 0) {
+    indicators.push({
+      id: 'target-selected',
+      label: selCount > 1 ? `${selCount} Selected` : 'Target Selected',
+      severity: 'purple',
+    });
+  }
+  if (state.ar?.sessionActive) {
+    indicators.push({
+      id: 'ar-session',
+      label: state.ar.sessionPaused ? 'AR Paused' : 'AR Active',
+      severity: state.ar.sessionPaused ? 'warn' : 'ready',
+    });
+  }
+
+  // 7. Information Updated
   if (state.realtime?.eventsProcessed > 0) {
     indicators.push({ id: 'info-updated', label: 'Information Updated', severity: 'ready' });
   }

@@ -280,6 +280,27 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.AR_MODE_CHANGED, ({ label, modeId }) => {
       this.record('AR', `AR mode switched to ${label || modeId}.`, 'info');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.VISION_SESSION_STARTED, ({ sessionId }) => {
+      this.record('Vision', `Unified Vision session started (${sessionId || 'active'}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.VISION_SESSION_STOPPED, ({ reason }) => {
+      this.record('Vision', `Unified Vision session stopped (${reason || 'user'}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.VISION_SESSION_RESET, () => {
+      this.record('Vision', 'Visual session reset cleanly.', 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.VISION_DIAGNOSTICS_COMPLETED, ({ overallHealth, summary }) => {
+      const detail = summary ? `${summary.pass}/${summary.total} pass` : '';
+      this.record('Diagnostics', `Vision diagnostics completed (${overallHealth}${detail ? ` · ${detail}` : ''}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.VISION_PERFORMANCE_ADAPTED, ({ profileId, reason }) => {
+      this.record('Perf', `Adaptive performance set to ${profileId} (${reason || 'tuned'}).`, 'warn');
+    });
   }
 
   /**

@@ -24,6 +24,7 @@ import { DigitalOverlayView } from './overlay-view.js';
 import { VisualTrackingView } from './tracking-view.js';
 import { VisualSelectionView } from './selection-view.js';
 import { ARInterfaceView } from './ar-view.js';
+import { VisionDashboardView } from './vision-dashboard-view.js';
 
 export class UIManager {
   /**
@@ -57,6 +58,9 @@ export class UIManager {
     trackingEngine,
     selectionEngine,
     arEngine,
+    visionSessionManager,
+    visualFeedbackEngine,
+    visualDiagnosticsEngine,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -172,6 +176,12 @@ export class UIManager {
       arEngine,
       stateManager: this.appState,
     });
+    this.visionDashboardView = new VisionDashboardView({
+      sessionManager: visionSessionManager,
+      feedbackEngine: visualFeedbackEngine,
+      diagnosticsEngine: visualDiagnosticsEngine,
+      stateManager: this.appState,
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -221,6 +231,7 @@ export class UIManager {
     this.trackingView.init();
     this.selectionView.init();
     this.arView.init();
+    this.visionDashboardView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -255,6 +266,7 @@ export class UIManager {
     this.trackingView.render(state);
     this.selectionView.render(state);
     this.arView.render(state);
+    this.visionDashboardView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -273,6 +285,7 @@ export class UIManager {
     this.trackingView.destroy();
     this.selectionView.destroy();
     this.arView.destroy();
+    this.visionDashboardView.destroy();
   }
 
   /**
