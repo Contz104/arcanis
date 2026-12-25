@@ -24,10 +24,13 @@ export const MODULE_META = Object.freeze({
 const TASK_CAPABILITY_MAP = Object.freeze({
   'data-analysis': 'data-processing',
   'data-processing': 'data-processing',
+  'statistical-analysis': 'data-processing',
+  'data-transformation': 'information-processing',
   'pattern-analysis': 'pattern-analysis',
   'event-correlation': 'pattern-analysis',
   'information-processing': 'information-processing',
   'information-normalization': 'information-processing',
+  'information-extraction': 'information-processing',
   'vision-frame': 'vision-processing',
   'vision-processing': 'vision-processing',
   'tactical-summary': 'tactical-summary',

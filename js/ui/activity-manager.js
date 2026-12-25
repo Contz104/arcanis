@@ -151,6 +151,18 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.PWA_UPDATE_AVAILABLE, () => {
       this.record('PWA', 'New ARCANIS Service Worker update ready to apply.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.ANALYSIS_COMPLETED, ({ analysisType, processingMethod, durationMs }) => {
+      this.record('Analysis', `Completed ${analysisType} (${processingMethod}, ${durationMs}ms).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ANALYSIS_FAILED, ({ analysisType, status }) => {
+      this.record('Analysis', `Analysis ${analysisType} ended with status ${status}.`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ANALYSIS_HISTORY_CLEARED, () => {
+      this.record('Analysis', 'Cleared local analysis history.', 'warn');
+    });
   }
 
   /**

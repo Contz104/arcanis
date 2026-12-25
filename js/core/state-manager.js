@@ -137,6 +137,14 @@ export function createInitialState() {
       lastDiagnosticUpdate: null,
       lastTask: null,
       fallbackCount: 0,
+      analysis: {
+        totalTasks: 0,
+        completedTasks: 0,
+        failedTasks: 0,
+        latestTimestamp: null,
+        latestResult: null,
+        history: [],
+      },
     },
     serviceWorker: {
       supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,

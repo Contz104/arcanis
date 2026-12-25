@@ -7,6 +7,7 @@
  */
 
 import {
+  ANALYSIS_TYPES,
   APP_CONFIG,
   APP_MODES,
   INIT_STATES,
@@ -30,6 +31,10 @@ import { NetworkStatusManager, MODULE_META as networkServiceMeta } from '../serv
 import { PWAService, MODULE_META as pwaServiceMeta } from '../services/pwa-service.js';
 import { LocalProcessingEngine, MODULE_META as localEngineMeta } from '../intelligence/local-processing-engine.js';
 import { ProcessingPipeline, MODULE_META as pipelineMeta } from '../intelligence/processing-pipeline.js';
+import { DataAnalysisEngine, MODULE_META as dataAnalysisEngineMeta } from '../intelligence/data-analysis-engine.js';
+import { MODULE_META as statAnalyzerMeta } from '../intelligence/statistical-analyzer.js';
+import { MODULE_META as patternAnalyzerMeta } from '../intelligence/pattern-analyzer.js';
+import { MODULE_META as infoProcessorMeta } from '../intelligence/information-processor.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
@@ -37,6 +42,8 @@ import { UIManager } from '../ui/ui-manager.js';
 import { StatusManager } from '../ui/status-manager.js';
 import { ActivityManager } from '../ui/activity-manager.js';
 import { MODULE_META as intelligenceViewMeta } from '../ui/intelligence-view.js';
+import { MODULE_META as dataAnalysisViewMeta } from '../ui/data-analysis-view.js';
+import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -113,6 +120,12 @@ export class ArcanisApp {
       providerManager: this.aiProviderService,
       eventManager: this.eventManager,
       stateManager: this.stateManager,
+    });
+    this.dataAnalysisEngine = new DataAnalysisEngine({
+      processingPipeline: this.processingPipeline,
+      storageService: this.storageService,
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
     });
     this.cameraManager = new CameraManager({
       stateManager: this.stateManager,
@@ -212,7 +225,13 @@ export class ArcanisApp {
       aiProviderMeta,
       localEngineMeta,
       pipelineMeta,
+      dataAnalysisEngineMeta,
+      statAnalyzerMeta,
+      patternAnalyzerMeta,
+      infoProcessorMeta,
       intelligenceViewMeta,
+      dataAnalysisViewMeta,
+      visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
       { name: 'DashboardView', implemented: true },
@@ -257,6 +276,8 @@ export class ArcanisApp {
 
       await this.refreshIntelligenceDiagnostics({ silent: true });
 
+      await this.dataAnalysisEngine.init();
+
       this.stateManager.updateSlice('intelligence', { initialized: true });
       this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, {
         counts: this.aiProviderService.getCounts(),
@@ -269,8 +290,11 @@ export class ArcanisApp {
   }
 
   _bindIntelligenceHistoryPersistence() {
+    const analysisManagedTypes = new Set(Object.values(ANALYSIS_TYPES));
     const saveTask = async (envelope) => {
       if (!envelope || !this.stateManager.getSlice('settings').privacy.diagnosticLogging) return;
+      // Avoid duplicate persistence: DataAnalysisEngine persists its own richer analysis records
+      if (analysisManagedTypes.has(envelope.taskType)) return;
       try {
         await this.storageService.putRecord(STORAGE_STORES.INTELLIGENCE_HISTORY, {
           id: envelope.taskId,
@@ -350,6 +374,7 @@ export class ArcanisApp {
       cameraManager: this.cameraManager,
       providerManager: this.aiProviderService,
       processingPipeline: this.processingPipeline,
+      dataAnalysisEngine: this.dataAnalysisEngine,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

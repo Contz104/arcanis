@@ -169,7 +169,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.6.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.7.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -289,9 +289,160 @@
             </section>
           </div>
 
-          <!-- VIEW 1B: INTELLIGENCE INFRASTRUCTURE & DIAGNOSTICS (MILESTONE 04) -->
+          <!-- VIEW 1B: INTELLIGENCE — DATA ANALYSIS (PHASE 02 M01) & INFRASTRUCTURE (PHASE 01 M04) -->
           <div class="view-section" data-view="intelligence" hidden>
-            <!-- AI Infrastructure & Provider Manager -->
+            <!-- Phase 02 Milestone 01: Data Analysis Overview -->
+            <section class="hud-panel" aria-labelledby="da-overview-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 02 · Milestone 01</p>
+                  <h2 id="da-overview-heading" class="hud-section-title">Data Analysis &amp; Information Processing</h2>
+                </div>
+                <span class="hud-status hud-status--ready">RULE-BASED LOCAL</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Total Analysis Tasks</span>
+                    <span id="da-overview-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Completed Tasks</span>
+                    <span id="da-overview-completed" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Failed Tasks</span>
+                    <span id="da-overview-failed" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Latest Analysis</span>
+                    <span id="da-overview-latest" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Data Input & Analysis Tools Panel -->
+            <section class="hud-panel" aria-labelledby="da-input-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Structured Input</p>
+                  <h2 id="da-input-heading" class="hud-section-title">Data Input &amp; Analysis Tools</h2>
+                </div>
+                <span id="da-validation-badge" class="hud-status hud-status--muted">AWAITING INPUT</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <label for="da-input-json" class="sr-only">JSON Dataset Input</label>
+                <textarea
+                  id="da-input-json"
+                  class="da-textarea"
+                  spellcheck="false"
+                  placeholder='Paste valid JSON here (e.g. [18, 22, 24, 29], [{"category":"camera","value":24}], or image metadata)...'
+                ></textarea>
+                <p id="da-validation-message" class="camera-privacy-note">
+                  Enter JSON data or load an on-demand sample dataset to analyze strictly on-device.
+                </p>
+
+                <div class="da-input-toolbar">
+                  <select id="da-sample-select" class="hud-select" aria-label="Sample dataset presets">
+                    <option value="numeric">Sample: Numeric Series</option>
+                    <option value="events">Sample: Structured App Events</option>
+                    <option value="imageMeta">Sample: Image Metadata</option>
+                  </select>
+                  <div class="intel-actions-row" style="margin-top:0;">
+                    <button id="btn-da-load-sample" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Load Sample</button>
+                    <button id="btn-da-load-activity" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Use App Activity</button>
+                    <button id="btn-da-clear-input" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear</button>
+                  </div>
+                </div>
+
+                <div class="da-tools-grid" role="group" aria-label="Analysis Tools">
+                  <button type="button" class="hud-btn hud-btn--primary hud-btn--sm da-tool-btn" data-analysis-type="statistical-analysis">
+                    Statistical Analysis
+                  </button>
+                  <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm da-tool-btn" data-analysis-type="data-transformation">
+                    Data Transformation
+                  </button>
+                  <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm da-tool-btn" data-analysis-type="pattern-analysis">
+                    Pattern Analysis
+                  </button>
+                  <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm da-tool-btn" data-analysis-type="information-extraction">
+                    Info Extraction
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Results & Visualizations Panel -->
+            <section class="hud-panel" aria-labelledby="da-results-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Standardized Output</p>
+                  <h2 id="da-results-heading" class="hud-section-title">Analysis Results</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="da-result-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">✦</span>
+                  <h3 class="hud-empty-state__title">No Analysis Run Yet</h3>
+                  <p class="hud-empty-state__desc">
+                    Provide valid JSON input above and choose one of the four local analysis tools to view structured summaries and charts.
+                  </p>
+                </div>
+
+                <div id="da-result-content" hidden>
+                  <div id="da-result-meta" class="da-result-meta"></div>
+                  <div id="da-result-error" class="camera-error-box" role="alert" hidden></div>
+                  <p id="da-result-summary" class="da-result-summary"></p>
+                  <div id="da-result-viz" class="da-viz-stack"></div>
+                  <details class="da-json-details">
+                    <summary>Inspect Raw Standardized Result Envelope (JSON)</summary>
+                    <pre id="da-result-json" class="intel-task-output"></pre>
+                  </details>
+                </div>
+              </div>
+            </section>
+
+            <!-- Analysis History Panel -->
+            <section class="hud-panel" aria-labelledby="da-history-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · intelligence_history</p>
+                  <h2 id="da-history-heading" class="hud-section-title">Analysis History</h2>
+                </div>
+                <button id="btn-da-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear History
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="da-history-search" type="search" class="hud-input" placeholder="Search history records…" aria-label="Search analysis history">
+                  <select id="da-history-type-filter" class="hud-select" aria-label="Filter by analysis type">
+                    <option value="all">All Types</option>
+                    <option value="statistical-analysis">Statistical Analysis</option>
+                    <option value="data-transformation">Data Transformation</option>
+                    <option value="pattern-analysis">Pattern Analysis</option>
+                    <option value="information-extraction">Info Extraction</option>
+                  </select>
+                </div>
+
+                <ul id="da-history-list" class="da-history-list" hidden></ul>
+
+                <div id="da-history-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Stored Analysis Records</h3>
+                  <p class="hud-empty-state__desc">
+                    Completed analysis records saved locally (when Diagnostic Task History is enabled in Privacy settings) will appear here.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- AI Infrastructure & Provider Manager (Phase 01 Milestone 04 — Preserved) -->
             <section class="hud-panel" aria-labelledby="intel-providers-heading">
               <header class="hud-panel__header">
                 <div>
@@ -1018,7 +1169,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.6.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.7.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

@@ -10,7 +10,10 @@
  *   D. Information Processing (structured normalization & metadata attachment)
  */
 
-import { SERVICE_STATUS } from '../utils/constants.js';
+import { ANALYSIS_TYPES, SERVICE_STATUS } from '../utils/constants.js';
+import { StatisticalAnalyzer } from './statistical-analyzer.js';
+import { PatternAnalyzer } from './pattern-analyzer.js';
+import { InformationProcessor } from './information-processor.js';
 
 export const MODULE_META = Object.freeze({
   name: 'LocalProcessingEngine',
@@ -23,6 +26,9 @@ export class LocalProcessingEngine {
     this._ready = false;
     /** @type {Map<string, Function>} */
     this._visionTasks = new Map();
+    this.statisticalAnalyzer = new StatisticalAnalyzer();
+    this.patternAnalyzer = new PatternAnalyzer();
+    this.informationProcessor = new InformationProcessor();
     this._categories = [
       {
         id: 'data-processing',
@@ -108,7 +114,22 @@ export class LocalProcessingEngine {
       throw new Error('LocalProcessingEngine is not initialized.');
     }
 
+    const taskType = task.taskType;
     const capability = task.requiredCapability || task.taskType;
+
+    // Phase 02 dedicated analysis task types
+    if (taskType === ANALYSIS_TYPES.STATISTICAL) {
+      return this.statisticalAnalyzer.analyze(task.input);
+    }
+    if (taskType === ANALYSIS_TYPES.TRANSFORMATION) {
+      return this.informationProcessor.transformAndOrganize(task.input);
+    }
+    if (taskType === ANALYSIS_TYPES.EXTRACTION) {
+      return this.informationProcessor.extractInformation(task.input);
+    }
+    if (taskType === ANALYSIS_TYPES.PATTERN && !task.input?.bounds) {
+      return this.patternAnalyzer.analyze(task.input);
+    }
 
     switch (capability) {
       case 'data-processing':

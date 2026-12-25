@@ -13,6 +13,7 @@ import { ModalManager } from './modal-manager.js';
 import { SettingsManager } from './settings.js';
 import { CameraControls } from '../camera/camera-controls.js';
 import { IntelligenceView } from './intelligence-view.js';
+import { DataAnalysisView } from './data-analysis-view.js';
 
 export class UIManager {
   /**
@@ -33,6 +34,7 @@ export class UIManager {
     cameraManager,
     providerManager,
     processingPipeline,
+    dataAnalysisEngine,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -61,6 +63,13 @@ export class UIManager {
       processingPipeline,
       onRefreshDiagnostics,
       onNavigate: (mode) => this.navigationManager.navigate(mode),
+    });
+    this.dataAnalysisView = new DataAnalysisView({
+      dataAnalysisEngine,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      modalManager: this.modalManager,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
@@ -100,6 +109,7 @@ export class UIManager {
     this.navigationManager.init();
     this.dashboardView.init();
     this.intelligenceView.init();
+    this.dataAnalysisView.init();
     this.cameraControls.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -123,6 +133,7 @@ export class UIManager {
     this.navigationManager.render(state);
     this.dashboardView.render(state);
     this.intelligenceView.render(state);
+    this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);

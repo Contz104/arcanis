@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.6.0-dev',
-  PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 06 — PWA Foundation & Offline Support',
+  VERSION: '0.7.0-dev',
+  PHASE: 'Phase 02 — Intelligence & Information',
+  MILESTONE: 'Milestone 01 — Data Analysis & Information Processing',
 });
 
 export const PATHS = Object.freeze({
@@ -50,6 +50,12 @@ export const SYSTEM_EVENTS = Object.freeze({
   PWA_INSTALLED: 'pwa:installed',
   PWA_UPDATE_AVAILABLE: 'pwa:update-available',
   PWA_CACHE_UPDATED: 'pwa:cache-updated',
+  ANALYSIS_STARTED: 'analysis:started',
+  ANALYSIS_COMPLETED: 'analysis:completed',
+  ANALYSIS_FAILED: 'analysis:failed',
+  ANALYSIS_CANCELLED: 'analysis:cancelled',
+  ANALYSIS_RESULT_SAVED: 'analysis:result-saved',
+  ANALYSIS_HISTORY_CLEARED: 'analysis:history-cleared',
   TOAST_SHOW: 'ui:toast',
   CAMERA_REQUEST: 'camera:request',
   CAMERA_STARTED: 'camera:started',
@@ -100,6 +106,20 @@ export const CAPABILITY_STATES = Object.freeze({
   UNSUPPORTED: 'UNSUPPORTED',
   LIMITED: 'LIMITED',
   UNKNOWN: 'UNKNOWN',
+});
+
+export const ANALYSIS_TYPES = Object.freeze({
+  STATISTICAL: 'statistical-analysis',
+  TRANSFORMATION: 'data-transformation',
+  PATTERN: 'pattern-analysis',
+  EXTRACTION: 'information-extraction',
+});
+
+export const PROCESSING_METHODS = Object.freeze({
+  RULE_BASED: 'Rule-Based Local',
+  LOCAL_AI: 'Local AI',
+  EXTERNAL_AI: 'External AI',
+  SIMULATED: 'Simulated',
 });
 
 export const PWA_STATUSES = Object.freeze({

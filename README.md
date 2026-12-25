@@ -82,16 +82,12 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.6.0-dev`
-- **Current Stage:** `Phase 01 — Core System (COMPLETE)`
+- **Current Version:** `0.7.0-dev`
+- **Current Stage:** `Phase 02 — Intelligence & Information (Milestone 01 Complete)`
 - **Completed Milestones:**
-  - `Milestone 01` — Project Foundation & Architecture
-  - `Milestone 02` — Interface & HUD Development
-  - `Milestone 03` — Camera System Implementation
-  - `Milestone 04` — Core Intelligence Infrastructure
-  - `Milestone 05` — Core Settings & Storage
-  - `Milestone 06` — PWA Foundation & Offline Support (Original PNG Icons, Versioned `service-worker.js`, Offline Fallback, `NetworkStatusManager`, `PWAService` Install/Update Lifecycle)
-- **Next Stage:** `Phase 02` (awaiting approval)
+  - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
+  - `Phase 02 · Milestone 01` — Data Analysis & Information Processing (`StatisticalAnalyzer`, `PatternAnalyzer`, `InformationProcessor`, `DataAnalysisEngine`, Reusable Visualizations, IndexedDB Analysis History)
+- **Next Milestone:** `Phase 02 · Milestone 02` (awaiting approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).
