@@ -20,13 +20,14 @@
   --color-status-warn: #F59E0B;
   --color-status-alert: #FF4D6D;
 
-  /* Borders & Glows */
-  --border-subtle: rgba(0, 229, 255, 0.18);
-  --border-purple: rgba(139, 92, 246, 0.28);
-  --border-gold: rgba(212, 175, 55, 0.45);
-  --glow-cyan: 0 0 18px rgba(0, 229, 255, 0.22);
-  --glow-purple: 0 0 22px rgba(139, 92, 246, 0.24);
-  --glow-gold: 0 0 16px rgba(212, 175, 55, 0.25);
+  /* Borders & Glows (Black & Arcane Gold Primary, Cyan & Purple Supporting Accents) */
+  --border-subtle: rgba(212, 175, 55, 0.24);
+  --border-cyan: rgba(0, 229, 255, 0.26);
+  --border-purple: rgba(139, 92, 246, 0.3);
+  --border-gold: rgba(212, 175, 55, 0.58);
+  --glow-gold: 0 0 18px rgba(212, 175, 55, 0.24);
+  --glow-cyan: 0 0 16px rgba(0, 229, 255, 0.2);
+  --glow-purple: 0 0 22px rgba(139, 92, 246, 0.22);
 
   /* Typography */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

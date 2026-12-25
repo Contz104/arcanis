@@ -1,566 +1,710 @@
-# ARCANIS — MASTER GAME & APPLICATION DESIGN DOCUMENT (MASTER GDD)
+# ARCANIS — MASTER DESIGN DOCUMENT (MASTER GDD)
 
-**Full Title:** ARCANIS — The Arcane Vision Engine  
+**Full Name:** ARCANIS — The Arcane Vision Engine  
+**Product Direction:** Personal Intelligence & Computer Vision Platform  
 **Tagline:** *See Beyond the Visible.*  
-**Version:** 3.0 (Official ARCANIS Identity & Full Creative Features Specification)  
+**Version:** 4.0 (Official Platform Expansion — Seven-Domain Architecture & Strict Free AI Policy)  
 **Developer:** Starless Studio  
-**Project Category:** AI-Powered Camera & Vision Tracking Platform  
+**Project Category:** Personal Intelligence, AI-Powered Camera & Computer Vision Platform  
 **Application Format:** Progressive Web App (PWA)  
 **Primary Platform:** Android Smartphone (Android Chrome Priority)  
 **Secondary Platform:** Desktop Browser (Chrome, Edge, Firefox, Safari)  
-**Hosting Target:** HTTPS Static Hosting / GitHub Pages Compatible  
-**Document Status:** Official Baseline — Single Source of Truth for All Future ARCANIS Development  
+**Live Deployment URL:** https://contz104.github.io/arcanis/  
+**Repository:** https://github.com/Contz104/arcanis  
+**Document Status:** Official Single Source of Truth — Approved Platform Baseline  
 
 ---
 
-## 1. OFFICIAL PROJECT IDENTITY & PRODUCT VISION
+## 1. PRODUCT VISION & OFFICIAL DIRECTION
 
-### 1.1 Product Definition
-**ARCANIS — The Arcane Vision Engine** is a lightweight, modular, privacy-first, AI-powered camera and computer vision **Progressive Web App (PWA)** developed by **Starless Studio**. It combines real-time face detection, 478-point facial landmark tracking, precision left/right iris tracking, blink detection, gaze estimation, futuristic-arcane scanning HUDs, an interactive eye-tracking mini-game, local vision analytics, and landmark-anchored augmented reality filters — all running locally inside a mobile or desktop web browser.
+### 1.1 Evolution of ARCANIS
+**ARCANIS — The Arcane Vision Engine** began as a lightweight AI-powered camera and computer vision PWA focused on real-time face detection, iris tracking, eye tracking, interactive vision challenges, local analytics, and AR filters. With Version 4.0, ARCANIS officially expands into a comprehensive **Personal Intelligence & Computer Vision Platform** while preserving **100% of all previously approved vision features and all four Creative Features**.
 
-### 1.2 Concept & Aesthetic Philosophy
-ARCANIS merges **cutting-edge client-side computer vision** with **arcane fantasy aesthetics**. Rather than feeling like a sterile clinical camera utility, the interface evokes an **ancient magical vision apparatus powered by advanced optical technology** — crisp holographic telemetry panels accented by subtle arcane geometry, glowing cyan/purple energy lines, and restrained arcane gold highlights.
+### 1.2 Original Identity & Inspiration
+ARCANIS is conceptually inspired by the general idea of an intelligent personal vision assistant such as **IRIS** from *Ejen Ali*. However, ARCANIS is strictly an **original Starless Studio creation** with its own distinct brand identity, arcane-technological lore/terminology, modular web architecture, visual design language, UI layouts, and implementation.
 
-### 1.3 Project Lineage
-ARCANIS evolves from an initial native Android prototype (CameraX + ML Kit real-time face counting with front/back camera switching). All original core capabilities — live camera preview, front/back lens switching, real-time face detection, and face counting — are fully preserved and elevated into a zero-install, cross-platform PWA architecture with MediaPipe Face Landmarker and four officially integrated Creative Features.
+### 1.3 Ten Platform Pillars
+ARCANIS unifies ten cohesive capabilities inside a single privacy-first PWA:
+1. **Artificial Intelligence** — Local-first on-device inference and strictly free AI provider abstraction.
+2. **Computer Vision** — Face, landmark, iris, blink, gaze, and supported object/environment perception.
+3. **Environmental Awareness** — Camera-derived visual scene signals and optional authorized spatial context.
+4. **Information Processing** — Modular local analytics, rule-based synthesis, and structured telemetry pipelines.
+5. **Communication** — Centralized system notifications, local module/simulated agent messaging, and user-consented sharing.
+6. **Mission Assistance** — Personal productivity, objective tracking, tactical summaries, and simulation workflows.
+7. **Augmented Reality** — Landmark-anchored and object-anchored Canvas 2D visual overlays and filter suites.
+8. **Personal Dashboard** — Unified personal intelligence workspace combining vision, mission, performance, and system telemetry.
+9. **Device Synchronization** — Multi-session state continuity, local export/import, and extensible sync interfaces.
+10. **Experimental Intelligence Systems** — Override Mode, ARCANIS Atlas, ARCANIS Neo, and Neural Synchronization simulations.
 
----
-
-## 2. OFFICIAL VISUAL IDENTITY & DESIGN SYSTEM
-
-### 2.1 Theme Direction
-- **Theme:** **Arcane Fantasy Technology**
-- **Mood:** Mystical, high-precision, atmospheric, clean, and effortless to operate on a smartphone screen.
-- **Golden Rule of Usability:** Visual flair must **never** obstruct the live camera feed, obscure facial tracking targets, or compromise text legibility. Readability, touch ergonomics, and smooth frame pacing always come first.
-
-### 2.2 Official Colour Palette
+### 1.4 Official Visual Identity (Arcane Fantasy Technology)
+ARCANIS feels like an **ancient magical vision apparatus powered by advanced optical and analytical technology**. Usability, readability, and smooth mobile frame pacing always take priority over excessive decoration.
 
 | Token | CSS Variable | Hex Value | Official Usage |
 | :--- | :--- | :--- | :--- |
-| **Almost Black** | `--color-bg-primary` | `#0B0B16` | Primary app canvas, fullscreen backdrop, deep viewport frame |
-| **Dark Panel** | `--color-surface-panel` | `#1A1A2E` | Holographic cards, modals, navigation dock, settings & statistics panels |
-| **Electric Cyan** | `--color-accent-cyan` | `#00E5FF` | Primary interactive highlights, active HUD brackets, scan lines, iris reticles |
-| **Mystic Purple** | `--color-accent-purple` | `#8B5CF6` | Secondary arcane glow, aura effects, scan completion transitions, secondary charts |
-| **Arcane Gold** | `--color-accent-gold` | `#D4AF37` | Sparingly used prestige accents: titles, active crests, Master tier badges, high-score seals |
-| **Main Text** | `--color-text-main` | `#E6E6F0` | Primary body copy, HUD labels, metrics, accessibility-compliant text |
-| **Muted Text** | `--color-text-muted` | `#9CA3B8` | Secondary captions, timestamps, unit labels, subtle hints |
-| **Semantic Success** | `--color-status-ok` | `#10F5A0` | Camera ready, AI loaded, target lock hit |
-| **Semantic Alert** | `--color-status-alert` | `#FF4D6D` | Permission denied, tracking lost, critical warnings |
-
-### 2.3 Design Principles & UI Styling
-- **Holographic Panels:** Translucent `#1A1A2E` cards (`rgba(26, 26, 46, 0.82)`) with `1px` cyan/purple hairlines, crisp inner borders, and controlled backdrop blur (automatically disabled in Performance Mode).
-- **Arcane Geometry:** Subtle SVG corner runes, concentric orbital rings around irises, and hairline sigil dividers — kept low-opacity (`8%–20%`) so the live video feed remains sharp.
-- **Gold Restraint:** `#D4AF37` is reserved exclusively for brand crests, milestone/rank highlights, and primary action borders so it feels ceremonial rather than noisy.
-- **Typography:** Clean geometric display/UI sans-serif paired with tabular monospace (`font-variant-numeric: tabular-nums`) for FPS counters, timers, face counts, and gaze coordinates to prevent layout jitter as numbers update.
-- **Mobile-First Ergonomics:** Full dynamic viewport (`100dvh`), safe-area inset padding (`env(safe-area-inset-*)`), thumb-reachable bottom controls, and minimum `44×44px` touch targets.
+| **Almost Black** | `--color-bg-primary` | `#0B0B16` | Primary app canvas, viewport backdrop, PWA splash/theme background |
+| **Dark Panel** | `--color-surface-panel` | `#1A1A2E` | Holographic panels, dashboard cards, drawers, modals, nav dock |
+| **Electric Cyan** | `--color-accent-cyan` | `#00E5FF` | Primary interactive highlights, active HUD brackets, scan beams, iris reticles |
+| **Mystic Purple** | `--color-accent-purple` | `#8B5CF6` | Secondary arcane accents, spectral/aura glows, secondary data visualizations |
+| **Arcane Gold** | `--color-accent-gold` | `#D4AF37` | Sparingly used ceremonial accents: brand crests, rank seals, priority badges |
+| **Main Text** | `--color-text-main` | `#E6E6F0` | High-contrast primary copy, metrics, labels |
+| **Muted Text** | `--color-text-muted` | `#9A9CB8` | Secondary captions, timestamps, disclaimers, subtitles |
+| **Semantic Active / OK** | `--color-status-ok` | `#10F5A0` | Active camera dot, AI ready, completed objectives, target locks |
+| **Semantic Warning** | `--color-status-warn` | `#F59E0B` | Quota limits, degraded FPS, caution alerts |
+| **Semantic Alert** | `--color-status-alert` | `#FF4D6D` | Permission denied, simulated anomaly alert, emergency shutdown |
 
 ---
 
-## 3. OFFICIAL FEATURE SPECIFICATION
+## 2. COMPLETE SEVEN-DOMAIN SYSTEM ARCHITECTURE
 
-### 3.1 Section A — Core Vision Features (Mandatory)
+ARCANIS is organized into **seven major development domains**, each owning isolated modules, explicit interfaces, dependencies, and staged delivery milestones.
 
-1. **Real-Time Face Detection**
-   - Detects human faces in live camera frames using MediaPipe Face Landmarker.
-   - Displays live visible face count and optional clean face bounding boxes.
-2. **Face Landmark Detection**
-   - Extracts all 478 normalized 3D facial landmarks per detected face (jawline, brows, nose bridge, lips, eye contours, and iris points).
-   - Supports toggling raw/stylized landmark overlays cleanly.
-3. **Multiple Face Tracking**
-   - Supports simultaneous tracking of multiple faces (configurable by Performance Profile, e.g., `1–4` faces) with lightweight nearest-centroid ID persistence across frames.
-4. **Iris Tracking**
-   - Isolates MediaPipe left iris landmarks (`468–472`) and right iris landmarks (`473–477`).
-   - Computes real-time iris center coordinates `(x, y)` and approximate iris radius in viewport space.
-5. **Left and Right Eye Tracking**
-   - Tracks upper/lower eyelid contours and inner/outer eye corners independently for left and right eyes.
-   - Calculates eye aspect metrics and normalized relative iris offsets inside each eye socket.
-6. **Blink Detection**
-   - Detects independent left-eye, right-eye, and simultaneous blinks using MediaPipe face blendshapes (`eyeBlinkLeft`, `eyeBlinkRight`) with Eye Aspect Ratio (EAR) geometric fallback.
-   - Applies hysteresis thresholds and refractory debouncing to prevent double-counting a single blink.
-7. **Gaze Direction Estimation**
-   - Estimates approximate directional gaze (`Center`, `Left`, `Right`, `Up`, `Down`, and normalized screen coordinates `(gx, gy)`) by combining relative iris position within eye bounds with lightweight head-pose compensation and exponential smoothing.
-   - Explicitly treated as approximate vision-based estimation rather than clinical infrared eye-tracking hardware.
-8. **Real-Time HUD Visualization**
-   - Synchronized HTML5 Canvas 2D overlay delivering crisp, non-intrusive arcane-tech telemetry (camera active indicator, AI status pill, live FPS readout, active mode header, mirror-accurate coordinate projection).
+### 2.1 Technology Stack (Preserved & Strictly Lightweight)
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (**ES Modules**, zero heavy frameworks like React/Vue/Angular).
+- **Camera & Media:** WebRTC (`navigator.mediaDevices.getUserMedia`).
+- **On-Device Computer Vision:** MediaPipe Tasks Vision (`Face Landmarker`, plus optional open-source `Object Detector` / `Hand Landmarker` where supported).
+- **Graphics Rendering:** Single synchronized **HTML5 Canvas 2D** rendering pipeline.
+- **Persistence:** `LocalStorage` (settings, profiles, calibration) + `IndexedDB` (session history, face scan history, missions, saved Atlas locations, local logs).
+- **PWA & Hosting:** `manifest.json`, `service-worker.js`, Cache Storage API, HTTPS / GitHub Pages relative-path deployment (`./`).
 
----
+### 2.2 The Seven Development Domains
 
-### 3.2 Section B — Official Creative Features (Mandatory Core Scope)
+| # | Domain | Primary Engines / Modules | Core Responsibility |
+| :--- | :--- | :--- | :--- |
+| **1** | **Core System** | `app.js`, `state.js`, `camera/*`, `ai/ai-provider-manager.js`, `utils/local-data-manager.js`, `utils/performance.js`, `ui/*`, PWA shell | App bootstrap, centralized reactive state, explicit camera lifecycle, shared storage, Free AI provider abstraction, 7+ mode navigation, PWA foundation |
+| **2** | **Intelligence & Information** | `js/intelligence/*` (Intelligence Engine) | Local data analysis, visual recognition orchestration, centralized info display, real-time frame/data processing, rule-based threat/anomaly simulation, environmental scanning, tactical summaries |
+| **3** | **Vision & Perception** | `js/ai/*`, `js/rendering/*`, `js/features/*`, `js/vision/*` (Vision Engine) | Shared MediaPipe singleton, face/landmark/iris/blink/gaze tracking, auto-calibration, vision diagnostics, session manager, face scan history, target identification, AR overlays, and all 4 Creative Features |
+| **4** | **Communication** | `js/communication/*` (Communication Engine & Notification Manager) | Centralized system notifications, local module/simulated agent messaging, mission updates, user-consented information export/sharing, secure modular data exchange interfaces |
+| **5** | **Mission Assistance** | `js/mission/*` (Mission Engine) | Personal productivity & simulation missions, objective tracking, 6 mission states, explicit-permission geolocation, non-biometric agent profiles, tactical & situation assessment |
+| **6** | **Advanced System Features** | `js/advanced/*`, `js/dashboard/*`, `js/sync/*`, `js/hardware/*` | Override Mode, ARCANIS Atlas, ARCANIS Neo (Personal Dashboard & modular widgets), Neural Synchronization simulation, Device Synchronization, future hardware adapters |
+| **7** | **Integration & Optimization** | Cross-domain QA, `service-worker.js`, `utils/performance.js` | System integration, 3 performance profiles, offline caching, privacy/security verification, responsive mobile & desktop QA, release prep |
 
-All four Creative Features below are **officially approved, permanent core features** of ARCANIS — not optional add-ons.
-
----
-
-#### Creative Feature 1: FACE SCAN MODE
-A dedicated arcane-futuristic visual facial scanning experience. It is strictly a **visual scanning HUD** and performs **no biometric identity recognition** or facial authentication.
-
-**Functional Requirements:**
-- **Vertical & Horizontal Animated Scanning Lines:** Glowing cyan/purple sweep beams moving dynamically across each detected face's bounding region.
-- **Face-Anchored Tracking:** Every bounding box, scan beam, landmark lattice, and progress ring dynamically tracks the moving face in real time (never pinned statically to screen center).
-- **Face Bounding Boxes & Arcane Reticles:** Smoothly interpolated corner brackets with subtle arcane notch geometry.
-- **Facial Landmark Visualization:** Progressive illumination of facial contours, eye rings, and key geometric nodes during active scanning.
-- **Scanning Progress Animation:** Continuous `0% → 100%` progress ring/bar synced with landmark analysis.
-- **Face Information Panel:** Compact non-biometric HUD readout per detected face (e.g., `ENTITY #01`, landmark lock count `478 PTS`, eye state, scan progress `%`, stability index).
-- **Multi-Face Support:** Supports independent scanning state machines and visual overlays for multiple faces simultaneously.
-- **Scan Completion State:** Distinct visual lock pulse (Electric Cyan → Mystic Purple → Arcane Gold seal accent) when scan reaches `100%`.
-
-**Official Scanning State Machine:**
-
-| State | Entry Condition | Visual & HUD Behavior |
-| :--- | :--- | :--- |
-| `INITIALIZING SCANNER` | Camera starting or MediaPipe model initializing | Pulsing arcane ring + `"INITIALIZING SCANNER"` status indicator |
-| `SEARCHING FOR TARGET` | Camera active & AI ready; no faces currently locked | Subtle viewport perimeter sweep + `"SEARCHING FOR TARGET"` |
-| `FACE DETECTED` | Face enters viewport (brief lock-on stabilization ~350ms) | Brackets snap smoothly around face bounds + `"FACE DETECTED"` |
-| `ANALYZING LANDMARKS` | Face held steady in frame; progress advances `0% → 100%` | Vertical & horizontal scan lines sweep across face + landmarks illuminate + progress bar fills |
-| `SCAN COMPLETE` | Scan reaches `100%` while face remains tracked | Arcane Gold/Cyan lock pulse + `"SCAN COMPLETE"` badge + persistent face telemetry card |
-| `TARGET LOST` *(Grace Fallback)* | Tracked face exits frame for >600ms | Smooth bracket fade-out before returning cleanly to `SEARCHING FOR TARGET` |
-
----
-
-#### Creative Feature 2: EYE TRACKING CHALLENGE
-An interactive vision mini-game driven by MediaPipe eye and iris gaze estimation, styled as an arcane focus trial.
-
-> **Engineering Note:** Webcam-based gaze estimation is approximate. Target hit zones, dwell confirmation, calibration offsets, and touch fallback controls are designed to ensure fair, enjoyable gameplay on real Android smartphones.
-
-**Core Gameplay Loop:**
-1. **Challenge Lobby:** Select Difficulty (**Novice**, **Adept**, **Master**), configure **Gaze Sensitivity**, review/launch **Basic Eye Calibration**, or toggle **Touch Fallback Mode**.
-2. **Basic Eye Calibration Step:**
-   - Guides the player to focus briefly on 5 reference runes (Center, Top, Bottom, Left, Right).
-   - Records personal iris-offset boundaries and resting neutral gaze point, storing calibration in memory/LocalStorage for the session.
-3. **Active Trial:**
-   - Glowing arcane rune targets spawn across distinct screen sectors (preventing consecutive spawns in the exact same location).
-   - A subtle gaze reticle tracks the player's estimated look zone.
-   - Focusing gaze inside the target radius fills a luminous dwell ring; completing the dwell confirms target selection.
-   - **Anti-Duplicate Scoring Lock:** Immediately marks a hit target as consumed/locked on selection so a single focus event can never trigger repeated points.
-   - Live HUD displays **Score**, **Countdown Timer**, **Accuracy Indicator (%)**, and active **Combo/Streak**.
-4. **Results Screen:**
-   - Displays Final Score, Targets Captured, Accuracy Percentage, Difficulty Rank Badge (Arcane Gold accent for Master/high scores), plus **Play Again**, **Recalibrate**, and **Change Difficulty** buttons.
-
-**Official Difficulty Levels:**
-
-| Difficulty | Target Size (Viewport Min-Dim) | Dwell Lock Time | Target Active Window | Session Duration | Base Points |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Novice** | Large (`24%`) | Forgiving (`350ms`) | Generous (`5.0s`) | `45s` | `100 pts` |
-| **Adept** | Medium (`18%`) | Balanced (`450ms`) | Moderate (`3.5s`) | `45s` | `175 pts` |
-| **Master** | Small (`13%`) | Strict (`550ms`) | Fast (`2.3s`) | `60s` | `300 pts` |
-
-**Accessibility & Fallback Requirements:**
-- **Sensitivity Settings:** Adjustable horizontal/vertical gaze gain (`0.5x – 2.0x`) and smoothing filter (`Low / Medium / High`).
-- **Touch-Based Fallback Controls:** Players can tap targets directly if gaze tracking is unavailable, lighting is poor, or they enable Touch Fallback manually — ensuring the game remains 100% playable on every device.
-
----
-
-#### Creative Feature 3: VISION STATISTICS
-A dedicated local-only analytics dashboard providing live operational telemetry and session summaries without transmitting any data off-device.
-
-**Tracked Metric Groups:**
-
-| Category | Metrics Included |
-| :--- | :--- |
-| **Face Analytics** | `Current Faces`, `Total Faces Detected` (cumulative entry events), `Maximum Simultaneous Faces` |
-| **Eye Analytics** | `Total Blinks`, `Left Eye Blinks` (where available), `Right Eye Blinks` (where available), live Blink Rate (`blinks/min`) |
-| **Performance Analytics** | `Average FPS`, Current AI Inference FPS, Canvas Render FPS, `Camera Resolution` (`W × H`), `AI Model Status` (`Idle / Loading / Ready / Cached / Error`), Active Performance Profile |
-| **Session Analytics** | `Tracking Duration` (`HH:MM:SS`), Session Start Timestamp, `Session Summary` card, Rolling Activity Overview |
-
-**Dashboard UI & Storage Requirements:**
-- **Live Counters:** Tabular-numeric holographic cards inside `#1A1A2E` containers with Electric Cyan & Mystic Purple accents.
-- **Simple Charts:** Lightweight custom HTML5 Canvas / inline SVG sparklines & bar graphs (FPS history, face count timeline, left vs. right blink distribution) with zero external charting libraries.
-- **Throttled UI Updates:** Dashboard DOM refreshes at a controlled cadence (`250ms–500ms`) only while the dashboard is open to avoid unnecessary reflows/re-renders.
-- **Reset Statistics:** Dedicated **Reset Statistics** button (with confirmation safeguard) that zeros active counters, clears live charts, and optionally clears saved local session history.
-- **Local Persistence Architecture:**
-  - **LocalStorage:** Persists user settings, selected performance profile, preferred AR filter, gaze sensitivity, and calibration parameters.
-  - **IndexedDB:** Stores optional local session history snapshots (start time, duration, total faces, peak faces, total blinks, average FPS) so users can inspect past sessions locally with full wipe control.
-
----
-
-#### Creative Feature 4: AR FILTER MODE
-A real-time, landmark-anchored augmented reality filter engine rendered locally via **HTML5 Canvas 2D**.
-
-**Official Initial Filter Presets (Plus No-Filter / Off Option):**
-
-| Preset Name | Primary Aesthetic | Landmark Attachments & Visual Layers |
-| :--- | :--- | :--- |
-| **Arcane Vision** *(Default)* | Signature ARCANIS | Rotating arcane gold/cyan geometric eye runes anchored to irises, subtle holographic face sigil frame, ambient floating mana motes |
-| **Cyber Scanner** | High-Tech Tactical HUD | Precision cyan face wireframe grid, orbital eye crosshairs, animated telemetry ticks, periodic horizontal scan shimmer |
-| **Mystic Aura** | Ethereal Fantasy Energy | Soft layered Mystic Purple & Electric Cyan halo around facial contour, drifting perimeter arcane particles, subtle brow crest |
-| **Holographic Mask** | Translucent Geometric Mesh | Stylized polygonal mask traced dynamically onto facial landmarks (cheekbones, nose bridge, jawline, brow ridge) |
-| **Iris Glow** | Focused Ocular Enhancement | Luminous glowing iris rings, animated energy connection arc between left & right pupils, crisp digital eye highlights |
-| **Spectral Vision** | Ghostly Arcane Pulse | High-contrast cyan/violet facial contour echoes, ethereal eye trails, slow-pulsing spectral particles around head perimeter |
-| **None (No Filter)** | Clean Camera | Disables all AR layers for unobstructed live view |
-
-**Functional & Controls Requirements:**
-- **Live Filter Preview:** Instant real-time rendering directly over the live camera stream.
-- **Real-Time Filter Selection:** Horizontal touch-scrollable preset carousel at bottom of viewport; zero camera restart on switch.
-- **Enable / Disable Individual Effects:** Granular toggle switches for **Face Effects**, **Eye Effects**, **HUD Effects**, and **Particle Effects**.
-- **Adjustable Effect Intensity:** Continuous slider (`0% – 100%`) dynamically scaling opacity, glow radius, line thickness, and particle density.
-- **Landmark Attachment:** Face effects anchor strictly to facial mesh coordinates (scaling with face size & head tilt); eye effects anchor strictly to left/right eye & iris landmarks.
-- **Multi-Face Support:** Applies active filters across multiple detected faces where performance allows (automatically scaling particle budgets for secondary faces).
-
----
-
-## 4. APPLICATION MODES & MOBILE-FIRST NAVIGATION
-
-### 4.1 Official 7 Application Modes
-
-1. **Camera Mode** — Clean live preview, explicit camera start/stop control, Front/Back flip, face count pill, optional bounding box.
-2. **Face Scan Mode** — Dedicated scanner HUD, vertical/horizontal face-anchored scan beams, state indicator, per-face telemetry panel.
-3. **Iris Tracking Mode** — Precision eye contour & iris reticle view, left/right blink indicator, live gaze direction compass.
-4. **Eye Tracking Challenge** — Fullscreen game arena with lobby/difficulty selector, calibration overlay, target HUD, and results modal.
-5. **Vision Statistics** — Dedicated scrollable analytics dashboard panel with live counters, charts, session history, and Reset button.
-6. **AR Filter Mode** — Live camera view with preset selector carousel, intensity slider, and collapsible effect-layer toggles.
-7. **Settings** — Dedicated panel for Performance Profile (`Performance / Balanced / Quality`), camera resolution preference, gaze sensitivity, front-camera mirror toggle, PWA install button, storage/history clear, and privacy disclosures.
-
-### 4.2 Mobile Navigation Pattern
-- **Primary (Android Smartphone):** Compact **bottom navigation rail** with horizontal swipe/scroll or 5 primary quick-tabs + compact **"More / Drawer"** trigger so all 7 modes are accessible within one thumb tap without crowding small `360px` screens.
-- **Top Minimal Status Bar:** Brand crest (`ARCANIS`), live **Camera Activity Indicator** (glowing green/cyan dot when camera tracks are active), AI status pill, and quick **Flip Camera** / **Stop Camera** controls.
-- **Desktop Browser Layout:** Responsive adaptation placing the navigation dock cleanly along the left sidebar or centered floating glass dock while keeping the camera canvas centered at optimal aspect ratio.
-- **Persistent Camera Rule:** Switching between any of the 7 modes never tears down or restarts an active camera stream.
-
----
-
-## 5. TECHNICAL ARCHITECTURE
-
-### 5.1 Technology Stack
-- **Markup:** Semantic HTML5
-- **Styling:** Modular CSS3 with CSS Custom Properties, Flexbox, CSS Grid, `100dvh`, and `env(safe-area-inset-*)`
-- **Scripting:** Vanilla JavaScript (ES2022+ **ES Modules**, zero build-step mandatory requirement, zero heavy frameworks)
-- **Camera API:** WebRTC `navigator.mediaDevices.getUserMedia`
-- **AI Engine:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`) with local/cached WASM runtime (`wasm/`) and model (`models/face_landmarker.task`)
-- **Graphics Engine:** Single synchronized **HTML5 Canvas 2D** rendering pipeline
-- **Storage:** `LocalStorage` (settings, calibration, preferences) + `IndexedDB` (optional local session history)
-- **PWA Stack:** `manifest.json`, `service-worker.js`, Cache Storage API, HTTPS / GitHub Pages relative-path deployment
-
-### 5.2 Core Architecture Rule — Shared Single Inference Pipeline
+### 2.3 High-Level Platform Data Flow
 
 ```text
-                [Explicit User Action: Activate Camera]
-                                   │
-                                   ▼
-                 [camera/camera-manager.js + controls]
-                   (Persistent WebRTC <video> Stream)
-                                   │
-                                   ▼  (RAF Loop — Paused when tab hidden)
-                 [ai/face-landmarker.js (SINGLETON)]
-              (1 MediaPipe inference pass per video frame)
-                                   │
-                                   ▼
-                    [ai/face-processor.js]
-           ├── Face Bounds, Pose & Multi-Face IDs
-           ├── ai/iris-tracker.js     ──► Left/Right Iris Centers & Radii
-           ├── ai/blink-detector.js   ──► Left/Right/Total Blink Events
-           └── ai/gaze-estimator.js   ──► Calibrated Gaze (x, y) & Direction
-                                   │
-          ┌────────────────────────┴────────────────────────┐
-          ▼ (Shared Immutable VisionFrame Payload)          ▼ (Always-On Local Telemetry)
-  [Active Mode Feature Manager]               [features/vision-statistics.js]
-   ├── features/face-scan.js                    (Counters, FPS, Duration,
-   ├── features/eye-challenge.js                 LocalStorage + IndexedDB)
-   └── features/ar-filter-manager.js
+                [Explicit User Consent Gates: Camera / Geolocation]
+                                         │
+          ┌──────────────────────────────┴──────────────────────────────┐
+          ▼                                                             ▼
+[Domain 1: Core System]                                    [Domain 1: Local Data Manager]
+ ├── camera-manager.js (Persistent MediaStream)             ├── LocalStorage (Settings/Calib)
+ ├── state.js (Centralized Reactive Store)                  └── IndexedDB (History/Missions/Atlas)
+ ├── ai-provider-manager.js (STRICT FREE AI ONLY)
+ └── performance.js (Performance / Balanced / Quality)
           │
-          ▼
-  [rendering/canvas-renderer.js]  (Single Clear + Layer Composite @ 30 FPS target)
-   ├── rendering/face-overlay.js
-   ├── rendering/iris-overlay.js
-   ├── rendering/hud-renderer.js
-   ├── rendering/scan-renderer.js
-   └── rendering/filter-renderer.js
+          ▼ (Single Shared AI Pass per Frame — Zero Duplicate Model Instances)
+[Domain 3: Vision Engine] ──────────────────────────────► [Domain 2: Intelligence Engine]
+ ├── face-landmarker.js (Singleton)                         ├── information-processor.js
+ ├── object-detector.js (Optional/Lazy)                     ├── data-analyzer.js
+ ├── iris-tracker / blink-detector / gaze-estimator         ├── environmental-scanner.js
+ ├── vision-session-manager.js & vision-diagnostics.js      ├── threat-simulator.js (Rule-Based)
+ ├── Shared Analytics Core (Vision + Performance Stats)     └── tactical-analyzer.js
+ └── 4 Creative Features (Scan, Challenge, Stats, AR)                │
+          │                                                          │
+          ▼                                                          ▼
+[Canvas 2D Overlay Pipeline] ◄───────────┬───────────────── [Domain 4: Communication Engine]
+ ├── face/iris/hud/scan/filter/ar        │                   ├── notification-manager.js
+ └── advanced-hud-renderer.js            │                   ├── agent-comm.js (Local/Sim)
+                                         │                   └── info-sharing.js / data-exchange.js
+          ┌──────────────────────────────┴──────────────────────────────┐
+          ▼                                                             ▼
+[Domain 5: Mission Engine]                                 [Domain 6: Advanced Systems]
+ ├── mission-manager.js & objective-tracker.js              ├── override-mode.js
+ ├── location-service.js (Explicit Permission)              ├── arcanis-atlas.js (Free Map + Fallback)
+ ├── agent-profile.js (Non-Biometric IDs)                   ├── arcanis-neo.js & personal-dashboard.js
+ └── situation-assessor.js                                  ├── neural-sync.js (Simulated + Gestures)
+                                                            ├── device-sync-manager.js
+                                                            └── hardware-adapter.js (Future Spec)
 ```
 
-**Strict Architectural Invariants:**
-1. **Single AI Instance:** Exactly one `FaceLandmarker` instance exists for the entire application lifecycle; all modes read from the same processed `VisionFrame` object.
-2. **Zero Mode-Switch Camera Restarts:** Changing modes updates `state.activeMode` and swaps active feature/renderer callbacks while leaving the `<video>` stream untouched.
-3. **Strict Module Boundaries:** `app.js` coordinates boot, event wiring, and the main frame scheduler; no feature logic or drawing code is placed in `app.js`.
-4. **Relative Path Discipline:** Every fetch, model path, WASM path, icon path, and Service Worker registration uses relative URLs (`./models/face_landmarker.task`, `./wasm`, `./service-worker.js`) for seamless **GitHub Pages subdirectory** deployment.
-
-### 5.3 Official Module Responsibilities
-
-| Layer | Module File | Clear Responsibility |
-| :--- | :--- | :--- |
-| **Core** | `js/app.js` | Application bootstrap, module initialization, RAF loop coordinator, `visibilitychange` lifecycle |
-| **Core** | `js/state.js` | Centralized reactive state container (active mode, camera status, AI status, settings, active profile) |
-| **Camera** | `js/camera/camera-manager.js` | Explicit `getUserMedia` activation, track cleanup (`track.stop()`), resolution constraints, mirror state |
-| **Camera** | `js/camera/camera-controls.js` | Front/back camera switching (`user` / `environment`), device enumeration, permission & error recovery |
-| **AI** | `js/ai/face-landmarker.js` | Singleton MediaPipe Face Landmarker loader, WASM/model resolution, GPU/CPU delegate fallback, inference execution |
-| **AI** | `js/ai/face-processor.js` | Coordinate normalization, front-camera mirror projection, bounding box extraction, multi-face ID association |
-| **AI** | `js/ai/iris-tracker.js` | Left/right eye & iris landmark extraction (`468–477`), pupil center & radius calculation |
-| **AI** | `js/ai/blink-detector.js` | Left/right/total blink state machine using blendshapes + EAR fallback with debounce |
-| **AI** | `js/ai/gaze-estimator.js` | Calibration storage/application, iris-to-socket offset mapping, sensitivity gain & exponential smoothing |
-| **Rendering** | `js/rendering/canvas-renderer.js` | Master Canvas 2D lifecycle, DPR scaling, resize/orientation sync, layered render dispatch |
-| **Rendering** | `js/rendering/face-overlay.js` | Face bounding boxes, facial landmark points/mesh subsets, face count markers |
-| **Rendering** | `js/rendering/iris-overlay.js` | Iris circles, eye contour outlines, gaze reticle & direction indicators |
-| **Rendering** | `js/rendering/hud-renderer.js` | Arcane-tech framing elements, mode HUD accents, target brackets, visual badges |
-| **Rendering** | `js/rendering/scan-renderer.js` | Vertical/horizontal face-anchored scanning lines, progress bars, completion bursts |
-| **Rendering** | `js/rendering/filter-renderer.js` | Renders all 6 AR filter presets + particle pool + intensity scaling |
-| **Features** | `js/features/face-scan.js` | Multi-face scanning state machine (`INITIALIZING SCANNER` → `SCAN COMPLETE`) & per-face telemetry |
-| **Features** | `js/features/eye-challenge.js` | Challenge state machine, Novice/Adept/Master rules, target spawner, dwell lock, anti-double-score, touch fallback |
-| **Features** | `js/features/vision-statistics.js` | Real-time counters, rolling FPS/activity buffers, session clock, IndexedDB session history |
-| **Features** | `js/features/ar-filter-manager.js` | Active preset state, individual effect layer toggles, intensity value, particle lifecycle management |
-| **UI** | `js/ui/ui-manager.js` | 7-mode navigation controller, panel/drawer transitions, responsive layout hooks |
-| **UI** | `js/ui/settings.js` | Settings panel bindings, Performance Profile switching, LocalStorage persistence |
-| **UI** | `js/ui/statistics-ui.js` | Throttled DOM card updater, lightweight SVG/Canvas sparklines & bar charts, Reset button handler |
-| **UI** | `js/ui/status-manager.js` | Camera active indicator, AI download/cache banners, permission dialogs, toast notifications |
-| **Utils** | `js/utils/constants.js` | Centralized app config, mode IDs, states, performance profiles, filter presets, relative paths |
-| **Utils** | `js/utils/helpers.js` | Clamping, linear interpolation (`lerp`), formatting, secure-context helpers |
-| **Utils** | `js/utils/performance.js` | FPS rolling calculator, frame-time budgeting, DPR capping, adaptive inference throttling |
+### 2.4 Non-Duplication & Shared Service Rules
+- **Single Vision Inference Instance:** All vision modes, intelligence analyzers, and AR overlays read from one shared MediaPipe `FaceLandmarker` pipeline (`VisionFrame`). Optional object/hand models load lazily only when enabled and respect active performance profiles.
+- **Unified Analytics Engine:** `Vision Statistics` and `Performance Statistics` share one centralized analytics aggregator (`vision-statistics.js` + `utils/performance.js`) exposing domain-specific views without duplicate counters or timers.
+- **Zero Mode-Switch Camera Restarts:** Switching across Camera, Face Scan, Iris Tracking, Eye Challenge, Vision Statistics, AR Filters, Mission, Atlas, Dashboard, or Override never stops/restarts an active `MediaStream`.
+- **Single Notification Bus:** Camera status, AI model status, quota alerts, mission updates, and rule-based alerts route through one centralized `NotificationManager` / `StatusManager`.
 
 ---
 
-## 6. OFFICIAL PROJECT FOLDER STRUCTURE
+## 3. COMPLETE FEATURE CATALOGUE
+
+### 3.1 Domain 1 — Core System
+- **Foundation Architecture (Milestone 01 — Completed):** Modular ES Module structure, Arcane Fantasy Technology CSS design system, centralized `constants.js` and `state.js`, 7-mode mobile-first navigation rail, valid `manifest.json`, and foundational `service-worker.js`.
+- **Camera Engine & Controls:** Explicit user-activated `getUserMedia` (`480p–720p`), Front/Back lens flip, front-camera mirror synchronization, visible camera-active indicator, and strict `track.stop()` teardown.
+- **AI Provider Manager:** Centralized free-only AI routing with quota detection and automatic local fallback.
+- **Local Data Manager:** Unified persistence wrapper over `LocalStorage` and `IndexedDB` with full user wipe/reset controls.
+- **Performance Profile Engine:** **Performance Mode**, **Balanced Mode**, and **Quality Mode** dynamically governing resolution, AI FPS cap, max faces, Canvas DPR, and particle budgets.
+
+---
+
+### 3.2 Domain 2 — Intelligence & Information (Full 8-Attribute Specification)
+
+Every official feature in the Intelligence & Information subsystem is documented across all 8 required specification dimensions below.
+
+#### 2.1 Data Analysis
+1. **Description:** Processes locally collected ARCANIS datasets (vision sessions, blink patterns, FPS trends, challenge accuracy, mission completion rates) using deterministic JavaScript statistical algorithms.
+2. **Purpose:** Transforms raw telemetry into meaningful personal trends, summaries, and actionable insights without requiring cloud servers.
+3. **User Interaction:** Viewed automatically inside the Personal Dashboard and Vision/Intelligence panels; users can select time windows (Current Session vs. Saved History) and trigger fresh summaries.
+4. **Required Technology:** Vanilla JavaScript statistical functions (moving averages, min/max/percentiles, trend deltas), `IndexedDB`, Canvas/SVG sparklines.
+5. **Implementation Feasibility:** **A — FULLY IMPLEMENTABLE**.
+6. **Dependencies:** Local Data Manager, Unified Analytics Engine, Vision Session Manager, Mission Engine (optional enrichment).
+7. **Limitations:** Limited to locally stored browser data; clearing site data erases historical trends unless exported.
+8. **Fallback Implementation:** If `IndexedDB` is unavailable (e.g., strict private browsing), operates seamlessly on in-memory current-session metrics only.
+
+#### 2.2 Visual Recognition
+1. **Description:** Identifies supported visual elements in camera frames by combining MediaPipe Face Landmarker with an optional, lazily loaded open-source MediaPipe Object Detector (COCO-class general object categories).
+2. **Purpose:** Enables ARCANIS to label general environmental items and facial geometry locally in real time.
+3. **User Interaction:** Users toggle Visual Recognition on/off from the Intelligence/Vision controls; recognized categories appear as non-intrusive temporary Canvas labels with confidence scores.
+4. **Required Technology:** MediaPipe Tasks Vision (`FaceLandmarker`, `ObjectDetector` with lightweight EfficientDet-Lite0 int8 model), WebRTC, HTML5 Canvas 2D.
+5. **Implementation Feasibility:** **B — LIMITED IMPLEMENTATION** (constrained to supported pre-trained object categories and mobile CPU/GPU budget).
+6. **Dependencies:** Camera Manager, MediaPipe WASM runtime, Performance Profile Manager.
+7. **Limitations:** Cannot recognize arbitrary custom objects, brand names, or human identities; accuracy drops in low light or motion blur; running object + face detection together reduces FPS on low-end Android phones.
+8. **Fallback Implementation:** Automatically throttles object detection to low cadence (`2–5 FPS`) or falls back to Face/Landmark-only recognition in Performance Mode or when the object model is not downloaded.
+
+#### 2.3 Information Display
+1. **Description:** Centralized arcane-holographic information hub presenting structured live readouts from Vision, Intelligence, Communication, and Mission modules.
+2. **Purpose:** Prevents cluttered overlapping overlays by consolidating active context into clean, readable, collapsible cards.
+3. **User Interaction:** Tap HUD summary pills or open the Information Drawer/Personal Dashboard to inspect live feedouts, pin/unpin widgets, or dismiss alerts.
+4. **Required Technology:** Semantic HTML5, CSS3 Grid/Flexbox, Vanilla JS event subscriptions (`state.js`), throttled DOM rendering.
+5. **Implementation Feasibility:** **A — FULLY IMPLEMENTABLE**.
+6. **Dependencies:** `state.js`, UI Manager, Notification Manager.
+7. **Limitations:** Small mobile screens (`360px` width) restrict simultaneous visible widgets.
+8. **Fallback Implementation:** Automatically collapses into a compact single-card tabbed drawer on narrow mobile viewports.
+
+#### 2.4 Real-Time Analysis
+1. **Description:** Runs continuous, frame-throttled local analysis over live camera metadata (brightness/lighting quality, motion stability, face count changes, attention/gaze state) and active system telemetry.
+2. **Purpose:** Supplies instant contextual awareness (e.g., warning when lighting is too dim for accurate iris tracking or when FPS degrades).
+3. **User Interaction:** Runs passively when Vision is active; surfaces compact live indicators in the HUD and Vision Diagnostics panel.
+4. **Required Technology:** HTML5 Canvas downsampled luminance sampling (`32×24` offscreen canvas), MediaPipe frame outputs, `requestAnimationFrame` timestamp gating.
+5. **Implementation Feasibility:** **A — FULLY IMPLEMENTABLE**.
+6. **Dependencies:** Camera Manager, Face Processor, Performance Monitor.
+7. **Limitations:** Must stay ultra-lightweight (`< 2ms` per tick) so it never competes with MediaPipe inference on Android.
+8. **Fallback Implementation:** Reduces sampling rate to `1–2 Hz` or pauses frame pixel checks entirely in Performance Mode while retaining metadata-only analysis.
+
+#### 2.5 Threat Detection *(Rule-Based Anomaly / Simulated Alert System)*
+1. **Description:** A strictly bounded **rule-based anomaly detector and simulation alert module** that flags configurable local triggers (e.g., sudden multi-face entry into frame, abrupt motion spike, prolonged tracking loss, camera obstruction/darkness, or user-configured mission simulation alerts).
+2. **Purpose:** Provides an authentic personal-intelligence alert experience and practical tracking anomaly warnings without making false safety claims.
+3. **User Interaction:** Users toggle anomaly rules or simulation scenarios on/off, view alert status badges (`NOMINAL`, `NOTICE`, `ANOMALY`), and acknowledge/clear alerts.
+4. **Required Technology:** Deterministic JavaScript rule engine, Face Processor outputs, frame luminance/motion delta checks, Notification Manager.
+5. **Implementation Feasibility:** **C — SIMULATION / ALTERNATIVE** (explicitly **not** real-world physical threat, weapon, or security detection).
+6. **Dependencies:** Real-Time Analysis, Face Processor, Notification Manager.
+7. **Limitations:** **Cannot and must never claim reliable real-world threat, danger, or security detection.** Optical-only browser heuristics are strictly informational/simulated.
+8. **Fallback Implementation:** When camera is inactive, operates purely as a mission/system status monitor (e.g., alerting on offline state, high latency, or overdue mission objectives).
+
+#### 2.6 Environmental Scanning
+1. **Description:** Camera-assisted ambient visual inspection that estimates scene lighting level, frame clarity/contrast, visible object categories (when Object Detector is active), and optional authorized geolocation summary.
+2. **Purpose:** Gives users a futuristic "scan surroundings" mode displaying real measurable camera/environment attributes with transparent technical boundaries.
+3. **User Interaction:** Trigger an Environmental Scan sweep from the Intelligence/Vision controls; Canvas animates a wide scan grid and outputs a structured Environment Readout Card.
+4. **Required Technology:** Offscreen Canvas luminance/histogram analysis, optional MediaPipe Object Detector, optional browser Geolocation API (explicit consent).
+5. **Implementation Feasibility:** **B — LIMITED IMPLEMENTATION** (standard phone cameras lack LiDAR/depth/thermal/chemical sensors in web browsers).
+6. **Dependencies:** Camera Manager, Visual Recognition (optional), Location Service (optional).
+7. **Limitations:** Browser APIs do not expose ambient temperature, true 3D depth maps (without WebXR depth support), or RF signals; output is strictly optical + optional GPS coordinates.
+8. **Fallback Implementation:** If Object Detector or Geolocation is unavailable/denied, provides optical lighting/contrast/stability analysis and manual environment tagging.
+
+#### 2.7 Information Processing
+1. **Description:** A modular middleware pipeline (`js/intelligence/information-processor.js`) that ingests heterogeneous events from Vision, Mission, Location, and System modules, normalizes schemas, deduplicates noise, and publishes structured `IntelPacket` objects.
+2. **Purpose:** Decouples raw sensors/AI outputs from UI displays, tactical summaries, and storage so every subsystem speaks one consistent data contract.
+3. **User Interaction:** Operates transparently under the hood; advanced diagnostics and event throughput are inspectable in Override Mode / Vision Diagnostics.
+4. **Required Technology:** Vanilla JavaScript ES Modules, lightweight Pub/Sub event bus, ring buffers.
+5. **Implementation Feasibility:** **A — FULLY IMPLEMENTABLE**.
+6. **Dependencies:** `state.js`, Local Data Manager.
+7. **Limitations:** Single-threaded main-loop execution unless offloaded to Web Workers in later optimization stages.
+8. **Fallback Implementation:** Drops non-critical telemetry packets under heavy load (backpressure shedding) to preserve smooth camera rendering.
+
+#### 2.8 Tactical Analysis
+1. **Description:** Generates structured contextual briefs and next-action suggestions by combining active Mission Assistance data (priorities, incomplete objectives, timers, saved locations) with current local vision/system telemetry using deterministic rules — optionally enhanced by a strictly free AI provider if available and enabled by the user.
+2. **Purpose:** Delivers concise personal intelligence summaries ("Situation Briefs") tailored to what the user is currently tracking or working on.
+3. **User Interaction:** View auto-refreshed Tactical Brief card inside Mission Assistance / Personal Dashboard, or tap "Generate Brief" for an on-demand synthesis.
+4. **Required Technology:** Rule-based JavaScript template/scoring engine + optional `AIProviderManager` (strict Free AI Policy).
+5. **Implementation Feasibility:** **A — FULLY IMPLEMENTABLE** (local rule engine) / **B — LIMITED IMPLEMENTATION** (optional free cloud AI subject to free-tier quotas).
+6. **Dependencies:** Information Processing, Mission Engine, AI Provider Manager.
+7. **Limitations:** Local rule engine produces structured deterministic summaries rather than open-ended conversational reasoning; optional free cloud AI depends on internet access and strict free quota limits.
+8. **Fallback Implementation:** Always defaults to the 100% local deterministic JavaScript Tactical Rule Engine whenever offline, unconfigured, or when any free AI quota is exhausted.
+
+---
+
+### 3.3 Domain 3 — Vision & Perception (All Approved & New Features Preserved)
+
+#### A. Preserved Core Vision & Diagnostic Systems (18 Features — 100% Retained)
+1. **Face Detection** — Multi-face detection via singleton MediaPipe `FaceLandmarker`.
+2. **Face Tracking** — Smooth cross-frame face bounding box tracking with nearest-centroid ID persistence.
+3. **Iris Tracking** — Left (`468–472`) & right (`473–477`) iris center & radius extraction.
+4. **Eye Movement Tracking** — Continuous horizontal/vertical iris displacement tracking within eye sockets.
+5. **Blink Detection** — Left-eye, right-eye, and simultaneous blink detection (blendshapes + EAR fallback + debounce).
+6. **Gaze Estimation** — Approximate directional & screen-space gaze estimation with smoothing.
+7. **Multi-Face Tracking** — Simultaneous tracking of multiple faces (profile-capped `1–4` faces).
+8. **Face Landmark Visualization** — Toggleable 478-point facial mesh/subset rendering.
+9. **AR Face Filters** — Landmark-attached facial visual effects.
+10. **Advanced Eye Tracking** — Combined iris + eyelid openness + head-pose compensated gaze refinement.
+11. **Auto Calibration** — Automatic neutral-gaze baseline drift adaptation during normal viewing (complementing manual 5-point calibration).
+12. **Vision Diagnostics** — Dedicated health readout showing camera constraints, actual stream resolution, lighting quality, AI delegate (GPU/CPU), inference latency, dropped frames, and model cache status.
+13. **Vision Session Manager** — Explicit lifecycle controller managing session start/pause/resume/stop, active duration clock, and snapshot archiving to `IndexedDB`.
+14. **Face Scan History** — Local-only non-biometric log of completed Face Scan Mode sessions (timestamp, face count, scan duration, landmark lock score) stored in `IndexedDB` with one-tap clear.
+15. **Performance Statistics** — Live & historical camera FPS, AI inference FPS, Canvas FPS, frame time (`ms`), and active Performance Profile telemetry (powered by the shared Unified Analytics Engine).
+16. **Eye Tracking Challenge** — Full interactive gaze mini-game (Creative Feature 2).
+17. **AR Overlay System** — Layered Canvas 2D compositor supporting both facial landmark anchors and object bounding anchors.
+18. **Advanced HUD** — High-precision arcane-tech HUD components with telemetry arcs, confidence bars, and adaptive density.
+
+#### B. Expanded Vision & Perception Capabilities (7 New Official Features)
+1. **Enhanced Visual Perception:** Merges face, facial landmark, iris, and (when enabled) object detection payloads into a single unified perceptual frame.
+2. **Digital Overlay:** Renders clean vector HUD telemetry, labels, reticles, and status graphics onto the shared HTML5 Canvas 2D surface.
+3. **Target Identification:** Uses optional MediaPipe Object Detector to display **temporary category labels** (e.g., `PHONE · 88%`, `LAPTOP · 91%`) — strictly category-level detection, **never** personal identity recognition.
+4. **Visual Information Tracking:** Tracks detected object bounding boxes between frames using lightweight IoU / centroid association so overlays move smoothly without jitter.
+5. **Environmental Awareness:** Combines optical brightness, scene contrast, face/object presence, and optional authorized location context with transparent limitation notices.
+6. **Augmented Reality Interface:** Unified AR coordinate system supporting both 478-point face/eye anchors and 2D object bounding-box anchors.
+7. **Advanced Visual Feedback:** Color-coded, accessible status indicators for AI readiness, per-detection confidence meters, tracking lock stability, and degraded-lighting warnings.
+
+#### C. Four Official Creative Features (Mandatory Core Scope — Fully Preserved)
+1. **Face Scan Mode:** Vertical & horizontal face-anchored scan beams, bounding boxes, progressive facial landmark visualization, per-face telemetry panel, multi-face support, non-biometric visual-only design, and scanning states (`INITIALIZING SCANNER`, `SEARCHING FOR TARGET`, `FACE DETECTED`, `ANALYZING LANDMARKS`, `SCAN COMPLETE`, plus graceful target-loss fallback).
+2. **Eye Tracking Challenge:** Target generation, approximate gaze-based target selection with dwell lock & anti-duplicate scoring, score system, countdown timer, accuracy indicator, **Novice / Adept / Master** difficulty levels, basic 5-point calibration + Auto Calibration option, sensitivity settings, results screen, and **touch-based fallback controls**.
+3. **Vision Statistics:** Live counters & simple Canvas/SVG charts for Current Faces, Total Faces Detected, Maximum Simultaneous Faces, Total/Left/Right Blinks, Tracking Duration, Average FPS, Camera Resolution, AI Model Status, Session Summary, `LocalStorage` settings, `IndexedDB` optional history, and Reset Statistics.
+4. **AR Filter Mode:** Live HTML5 Canvas 2D landmark-attached filters with all 6 official initial presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**) + **None**, real-time switching, enable/disable individual effect layers (Face, Eye, HUD, Particles), adjustable intensity (`0%–100%`), particle pooling, and multi-face support.
+
+---
+
+### 3.4 Domain 4 — Communication
+1. **Agent Communication:** Local communication console & internal message bus enabling structured interaction with ARCANIS subsystems (e.g., running system commands, querying tactical summaries, interacting with simulated ARCANIS operational personas).
+2. **Remote Communication:** Modular transport abstraction (`js/communication/remote-comm.js`) prepared for future peer/remote messaging. Implemented **only** if a genuinely free, secure, zero-billing mechanism is available (e.g., manual WebRTC SDP copy/paste peer exchange or future self-hosted free signaling); remains cleanly stubbed/disabled otherwise.
+3. **Information Sharing:** Allows users to explicitly export or share **non-sensitive** summaries (JSON/Markdown mission briefs, Vision Statistics summaries, challenge scores) using the Web Share API (`navigator.share`) or local file download — never camera frames or raw biometric/landmark dumps.
+4. **Mission Updates:** Structured notifications triggered when mission statuses change, objectives are completed, or deadlines approach.
+5. **System Notifications:** Centralized toast & notification inbox covering camera activation/shutdown, AI model load/cache state, performance warnings, free-AI quota notices, and mission alerts.
+6. **Data Transmission:** Strictly typed, sanitized local/export data exchange interfaces (`DataPacket`) enforcing privacy filters that strip all video/image/landmark payloads before any external sharing or sync action.
+
+---
+
+### 3.5 Domain 5 — Mission Assistance
+> **Scope Notice:** Mission Assistance is a **personal productivity, task planning, and sci-fi/arcane simulation workspace** — never a real-world combat, tactical weapons, or covert surveillance tool.
+
+1. **Mission Information:** Interactive mission cards stored locally in `IndexedDB`, displaying title, codename, priority (`LOW`, `NORMAL`, `HIGH`, `CRITICAL`), description, tags, timestamps, and linked location markers.
+2. **Objective Tracking:** Checklist-based sub-objectives per mission with creation, reordering, progress bar calculation (`0%–100%`), and completion toggles.
+3. **Tactical Information:** Contextual panel surfacing relevant mission notes, objective progress, linked Atlas marker distance (if location authorized), and quick action shortcuts.
+4. **Mission Status State Machine:** Official states:
+   - `INACTIVE` · `ACTIVE` · `IN PROGRESS` · `COMPLETED` · `FAILED` · `PAUSED`
+5. **Location Information:** Integrates the browser **Geolocation API** (`navigator.geolocation`) **strictly after explicit user action & permission grant**, displaying approximate coordinates/accuracy with an instant revoke/clear option.
+6. **Agent Identification:** User-created local operator profiles (codename, avatar crest, temporary randomly generated session Agent ID such as `ARC-7F4A`) stored in `LocalStorage` — **strictly zero biometric identity recognition**.
+7. **Situation Assessment:** Rule-based local engine synthesizing active mission statuses, overdue/remaining objectives, current system health, and environmental readiness into a clean Situation Assessment card.
+
+---
+
+### 3.6 Domain 6 — Advanced System Features
+
+#### A. Override Mode
+An experimental control & diagnostics console giving power users direct transparent oversight of ARCANIS:
+- Instant application mode switching & controlled feature-flag toggling.
+- Live System Diagnostics (module health, memory estimate where supported, FPS, storage usage).
+- Live Permission Status Display (`camera`, `geolocation`, `notifications` via Permissions API where supported).
+- **Emergency Camera Shutdown:** Single high-visibility red/gold control that immediately halts AI inference, executes `track.stop()` on all active `MediaStreamTrack`s, clears `<video>.srcObject`, and blanks the Canvas.
+- **Safe Reset Functionality:** Granular reset options (Reset Active State, Clear Session Stats, Clear LocalStorage/IndexedDB, Unregister Service Worker) with confirmation prompts.
+- **Security Rule:** Strictly respects all browser & OS security boundaries; never attempts to bypass permissions or consent.
+
+#### B. ARCANIS Atlas
+An experimental spatial mapping and environmental context module:
+- Interactive map view built with free, open-source mapping tools (e.g., **Leaflet.js** + OpenStreetMap standard tiles under fair-use attribution, loaded only when online and when the user opens Atlas).
+- Displays current user location **only after explicit Geolocation permission**.
+- Supports creating, naming, editing, and deleting **Saved Locations** and **Location Markers** stored locally in `IndexedDB`, linkable to Mission Assistance cards.
+- Environmental information panel showing coordinates, altitude/heading (if reported by device), and user notes.
+- **Mandatory Restriction / Offline Fallback:** Because free public map tile servers have strict usage policies and require internet access, ARCANIS Atlas includes a built-in **Arcane Coordinate Grid Fallback** (pure HTML5 Canvas 2D tactical radar/grid plotting saved markers by relative bearing and distance offline with zero external map API calls).
+
+#### C. ARCANIS Neo
+The next-generation interface evolution built on top of the ARCANIS Arcane Fantasy Technology design system:
+- **Personal Dashboard:** Unified command center aggregating live Vision status, active Mission summary, quick-launch Creative Features, Vision/Performance telemetry, and recent Notifications.
+- **Modular Widgets & Customizable Panels:** Toggleable, reorderable dashboard cards saved to `LocalStorage`.
+- **Advanced HUD & Dynamic Layouts:** Adaptive portrait/landscape/desktop HUD presets (Compact Mobile HUD, Tactical Split Desktop HUD, Minimal Focus HUD).
+- **Enhanced Visual Feedback:** Smooth CSS/Canvas micro-animations, confidence rings, and clear state transitions (respecting `prefers-reduced-motion` and Performance Mode).
+
+#### D. Neural Synchronization *(Simulated Interaction & Alternative Control System)*
+> **Transparency Disclaimer:** Neural Synchronization is strictly a **camera-based alternative interaction and simulation system**. ARCANIS **does not** perform brain-computer interfacing (BCI), EEG reading, or direct neural signal processing.
+
+- **Camera-to-Interface Synchronization:** Visualizes real-time tracking lock state as a stylized "Sync Coherence %" meter derived from face/iris tracking stability.
+- **Gaze-Controlled Interface Experiments:** Experimental hands-free UI focus/dwell navigation driven by calibrated approximate gaze estimation (with instant touch override).
+- **Gesture-Based Interaction:** Optional MediaPipe `HandLandmarker` gesture recognition (e.g., open palm = pause/stop, pinch = select, peace sign = switch mode) loaded lazily on capable devices.
+- **Device Synchronization Status & Calibration:** Displays active input channels (Touch, Gaze, Gesture, Paired Sync) and calibration state.
+- **Future Hardware Adapter Ready:** Exposes standardized input events so future compatible external peripherals can plug in cleanly.
+
+---
+
+### 3.7 Additional Integrated Systems (Zero Duplication)
+
+| System | Module Owner | Integration & De-Duplication Strategy |
+| :--- | :--- | :--- |
+| **Personal Dashboard** | `js/dashboard/personal-dashboard.js` | Aggregates read-only snapshots from `state.js`, Vision Statistics, Mission Engine, and Notification Manager |
+| **Vision Session Manager** | `js/vision/vision-session-manager.js` | Single authoritative timer & session lifecycle shared by Vision Statistics, Performance Statistics, and Face Scan History |
+| **Face Scan History** | `js/vision/face-scan-history.js` | Logs non-biometric completion summaries from `face-scan.js` into `IndexedDB` |
+| **Performance Statistics** | `js/utils/performance.js` + `js/features/vision-statistics.js` | Shares the Unified Analytics Engine with Vision Statistics; exposes dedicated Performance view without duplicate loops |
+| **Auto Calibration** | `js/ai/auto-calibration.js` | Extends `gaze-estimator.js` with gentle neutral-point drift tracking; complements manual 5-point calibration |
+| **Vision Diagnostics** | `js/vision/vision-diagnostics.js` | Consumes Camera Manager, AI Landmarker, and Performance Monitor metrics for troubleshooting |
+| **Device Synchronization** | `js/sync/device-sync-manager.js` | Local multi-tab sync (`BroadcastChannel`), JSON profile/mission export-import backup, and future cloud-free sync adapter |
+| **Advanced HUD** | `js/rendering/hud-renderer.js` + `js/advanced/arcanis-neo.js` | Shared arcane-tech HUD renderer scaled by active mode and performance profile |
+| **AR Overlay System** | `js/rendering/ar-overlay-system.js` | Unified Canvas 2D layer manager coordinating Face Overlays, Iris Overlays, Scan Beams, Object Boxes, and AR Filters |
+
+---
+
+## 4. COMPLETE FEATURE FEASIBILITY MATRIX
+
+Every requested feature is preserved and classified into one of four official feasibility tiers:
+- **A — FULLY IMPLEMENTABLE:** Achievable today with standard Web APIs, Vanilla JS, and free technologies.
+- **B — LIMITED IMPLEMENTATION:** Achievable with accuracy, hardware, quota, or browser constraints.
+- **C — SIMULATION / ALTERNATIVE:** Conceptual sci-fi capability realized as an honest functional simulation or practical alternative.
+- **D — FUTURE HARDWARE / RESEARCH:** Requires dedicated external sensors, smart glasses, or future hardware/APIs (architecture prepared via adapter interface).
+
+| Domain | Feature | Class | Practical Implementation & Fallback |
+| :--- | :--- | :---: | :--- |
+| **Core** | PWA Shell, Manifest, Offline Cache, GitHub Pages | **A** | Standard Web App Manifest + `service-worker.js` with relative `./` paths |
+| **Core** | Explicit WebRTC Camera & Front/Back Flip | **A** | `getUserMedia` + `facingMode` toggle + strict `track.stop()` |
+| **Core** | Local Data Manager (`LocalStorage` + `IndexedDB`) | **A** | Safe wrapper with in-memory fallback for restricted private tabs |
+| **Core** | Performance Profiles (`Performance/Balanced/Quality`) | **A** | Dynamic resolution, FPS gating, DPR cap, and particle limits |
+| **Core** | Centralized Free AI Provider Abstraction | **A** | Local-first router with strict zero-billing guardrails & quota fallback |
+| **Intelligence** | Data Analysis | **A** | Deterministic Vanilla JS statistical algorithms on local session/mission data |
+| **Intelligence** | Visual Recognition | **B** | MediaPipe Face Landmarker + lazy COCO Object Detector; fallback to face-only in Performance Mode |
+| **Intelligence** | Information Display | **A** | Centralized collapsible holographic drawer & dashboard cards |
+| **Intelligence** | Real-Time Analysis | **A** | Throttled offscreen luminance/stability checks + metadata analysis |
+| **Intelligence** | Threat Detection | **C** | Rule-based local anomaly & simulation alert system (never real-world threat detection) |
+| **Intelligence** | Environmental Scanning | **B** | Optical brightness/contrast + optional object tags & GPS (no browser depth/thermal sensors) |
+| **Intelligence** | Information Processing | **A** | Modular `IntelPacket` normalization & Pub/Sub pipeline |
+| **Intelligence** | Tactical Analysis | **A / B** | 100% local deterministic rule summaries (**A**); optional free cloud AI enrichment (**B**, falls back to local) |
+| **Vision** | Face Detection, Face Tracking & Multi-Face Tracking | **A** | Singleton MediaPipe `FaceLandmarker` + centroid ID tracking |
+| **Vision** | Face Landmark Visualization & Iris Tracking | **A** | MediaPipe 478 landmarks including `468–477` irises on Canvas 2D |
+| **Vision** | Eye Movement Tracking & Blink Detection | **A** | Blendshapes (`eyeBlinkLeft/Right`) + EAR fallback + debounce |
+| **Vision** | Gaze Estimation & Advanced Eye Tracking | **B** | Approximate webcam iris-offset + head-pose compensation; depends on lighting & camera angle |
+| **Vision** | Auto Calibration | **B** | Drift-based neutral gaze refinement; falls back to manual 5-point calibration |
+| **Vision** | Face Scan Mode & Face Scan History | **A** | Face-anchored vertical/horizontal scan HUD + non-biometric `IndexedDB` history |
+| **Vision** | Eye Tracking Challenge | **B** | Approximate gaze dwell game (`Novice/Adept/Master`) with mandatory touch fallback |
+| **Vision** | Vision Statistics & Performance Statistics | **A** | Unified local analytics engine + throttled Canvas/SVG charts + Reset |
+| **Vision** | AR Filter Mode & AR Overlay System | **A** | 6 Canvas 2D landmark-attached presets + intensity slider + pooled particles |
+| **Vision** | Enhanced Visual Perception & Digital Overlay | **A** | Unified VisionFrame combining face/iris/object data rendered on Canvas 2D |
+| **Vision** | Target Identification & Visual Information Tracking | **B** | General object category labels (non-biometric) + IoU inter-frame tracking; throttled on mobile |
+| **Vision** | Environmental Awareness | **B** | Camera optical heuristics + optional object/location context with transparent limits |
+| **Vision** | Vision Diagnostics, Session Manager & Advanced HUD | **A** | Centralized runtime diagnostics, session timer, and arcane HUD renderer |
+| **Comm** | Agent Communication | **C** | Local command bus & simulated ARCANIS operational assistant interface |
+| **Comm** | Remote Communication | **B** | Modular transport interface; enabled only if free/secure peer transport is available, else local-only |
+| **Comm** | Information Sharing & Data Transmission | **A** | Web Share API / JSON export with strict privacy sanitizer stripping media/landmarks |
+| **Comm** | Mission Updates & System Notifications | **A** | Centralized toast + notification inbox |
+| **Mission** | Mission Information, Objective Tracking & Statuses | **A** | Local `IndexedDB` mission CRUD, progress bars, 6 official status states |
+| **Mission** | Tactical Information & Situation Assessment | **A** | Local deterministic synthesis from mission & telemetry state |
+| **Mission** | Location Information | **B** | Browser Geolocation API (explicit consent required; GPS accuracy varies indoors) |
+| **Mission** | Agent Identification | **C** | User-created operator profile & temporary non-biometric Agent ID |
+| **Advanced** | Override Mode | **A** | Power-user diagnostics, feature toggles, permission status, emergency camera stop, safe reset |
+| **Advanced** | ARCANIS Atlas | **B** | Free OSM/Leaflet map when online + built-in offline Canvas tactical coordinate grid fallback |
+| **Advanced** | ARCANIS Neo & Personal Dashboard | **A** | Modular customizable widgets, adaptive layouts, evolved arcane HUD |
+| **Advanced** | Neural Synchronization (Gaze/Gesture UI Sim) | **C** | Simulated coherence HUD + gaze-dwell & optional MediaPipe Hand gesture UI (strictly non-BCI) |
+| **Advanced** | Device Synchronization | **B** | Cross-tab `BroadcastChannel` + JSON backup sync; cloud sync only if free/secure backend exists later |
+| **Hardware** | Smart Glasses / True AR Optics / External Eye-Tracker / Wearable BCI | **D** | Abstract `HardwareAdapter` contract documented for future WebBluetooth/WebHID/WebXR hardware |
+
+---
+
+## 5. STRICT FREE AI POLICY & PROVIDER STRATEGY
+
+### 5.1 Non-Negotiable Zero-Cost Mandate
+**FREE AI ONLY. NO PAID API. NO PAID SUBSCRIPTION. NO AUTOMATIC BILLING.**
+
+Every contributor and module must obey these hard guardrails:
+1. **Never** integrate paid APIs or paid developer subscriptions.
+2. **Never** enable or trigger automatic billing, pay-as-you-go upgrades, or paid fallback tiers.
+3. **Never** use paid AI services even during local development or QA testing.
+4. **Never** embed or commit API keys, tokens, or secrets into frontend code or public GitHub repositories.
+5. **Never** silently switch providers to a paid tier when a free quota runs out.
+6. **Always** show a clear, user-friendly status notification when a free quota is reached (`"Free AI quota reached — switched to Local Engine"`).
+7. **Always** guarantee a fully working 100% local / non-AI fallback so ARCANIS never breaks offline or without cloud AI.
+8. **Never** force cloud AI into features (face detection, iris tracking, blink detection, stats, basic tactical summaries, AR filters) that already run faster and more privately on-device.
+
+### 5.2 Approved AI Priority Hierarchy
+
+| Priority | Tier | Approved Usage & Constraints |
+| :---: | :--- | :--- |
+| **1 (Default for Vision & Core)** | **Local On-Device Open-Source AI & Traditional JS Algorithms** | MediaPipe Tasks Vision (`FaceLandmarker`, optional `ObjectDetector` / `HandLandmarker`), deterministic JS analytics, rule-based tactical & anomaly engines. **Zero cost, zero latency, 100% private, works offline.** |
+| **2 (Optional Cloud Text/Intel)** | **Google Gemini Free Tier** *(Strict No-Billing Only)* | Only if genuinely available under zero-billing free tier; requires user-configured personal free key stored locally (never committed to GitHub) or a verified free serverless proxy without billing enabled. Automatically disables and falls back to Local Engine on HTTP `429` / quota exhaustion. |
+| **3 (Conditional)** | **ChatGPT Free** | Only via officially supported free integration methods if any exist. **Never assume ChatGPT Free provides free API access** (OpenAI API requires paid credits; therefore excluded unless an official zero-cost tier exists). |
+| **4 (Open Source)** | **Open-Source Self-Run / Browser AI Models** | Free-licensed open models (e.g., ONNX Runtime Web / MediaPipe / Transformers.js lightweight models) only when download size and Android RAM budgets remain safe. |
+
+### 5.3 Centralized `AIProviderManager` Abstraction
+Located at `js/ai/ai-provider-manager.js`, exposing a uniform contract (`analyzeText()`, `summarizeMission()`, `getStatus()`):
+- Default active provider: `local-rule-engine` (always available, zero network).
+- Optional free provider plugins register cleanly behind the same interface so providers can be swapped or disabled without changing a single line in Intelligence, Mission, or UI modules.
+- Built-in rate limiter, quota-exhausted circuit breaker, and transparent provider badge in the HUD (`AI: Local Engine` vs. `AI: Free Cloud [Active/Quota Reached]`).
+
+---
+
+## 6. PRIVACY & SECURITY PLAN
+
+1. **Explicit Consent Gates:** Both **Camera (`getUserMedia`)** and **Location (`navigator.geolocation`)** activate **strictly** after an explicit user button press — never silently on page load.
+2. **Always-Visible Hardware Indicators:** Dedicated top-bar pills clearly display when Camera or Location services are active.
+3. **Zero Automatic Recording & Zero Uploads:** ARCANIS never auto-records video, never captures background photos, and never uploads camera frames or facial landmarks to any external server.
+4. **Strict Non-Biometric Guarantee:** Neither Face Scan Mode, Target Identification, nor Agent Identification performs biometric identity recognition or stores facial recognition templates.
+5. **Emergency Camera Shutdown & Track Cleanup:** Both standard Stop Camera and Override Mode's Emergency Shutdown immediately stop all `MediaStreamTrack`s (`track.stop()`), detach `<video>.srcObject`, and pause AI inference.
+6. **User-Controlled Sharing Only:** Information Sharing explicitly previews non-sensitive text/JSON summaries before export and strips all media/landmark fields.
+7. **Zero Secrets in Repository:** `.gitignore` blocks `.env*`, `*.jks`, `*.keystore`, `*.key`, and `*.pem`; zero API keys may ever be hardcoded into `js/`.
+8. **Browser Security Respect:** Override Mode and Device Sync strictly operate within standard browser sandboxes — never attempting to bypass OS or browser permissions.
+9. **Safe Reset Controls:** Users can selectively or completely wipe `LocalStorage`, `IndexedDB` (sessions, scan history, missions, saved Atlas locations), and Service Worker caches at any time.
+
+---
+
+## 7. UPDATED PROJECT FOLDER STRUCTURE
+
+Preserves all completed **Stage 01 — Milestone 01** files inside `ARCANIS/` intact and maps future domain modules cleanly:
 
 ```text
 ARCANIS/
-├── index.html
-├── manifest.json
-├── service-worker.js
-├── MASTER_GDD.md
-├── README.md
+├── .github/workflows/static.yml   # [Active] GitHub Pages deployment workflow
+├── .gitignore                     # [Active]
+├── index.html                     # [Active — M01] Entry HTML shell
+├── manifest.json                  # [Active — M01] PWA Manifest (icons pending Stage 07)
+├── service-worker.js              # [Active — M01] Foundation SW (full caching in Stage 07)
+├── MASTER_GDD.md                  # [Active — v4.0] Official Single Source of Truth
+├── README.md                      # [Active — v4.0] Project overview & status
 │
 ├── assets/
-│   ├── icons/
-│   │   ├── icon-192.png
-│   │   ├── icon-512.png
-│   │   └── icon-maskable-512.png
-│   ├── images/                    # Arcane crest SVGs, subtle sigil overlays, OG preview
-│   ├── filters/                   # Pre-rendered glow sprites / arcane rune decals for Canvas
-│   └── fonts/                     # Optional self-hosted geometric & monospace webfonts
+│   ├── icons/                     # [Pending Stage 07] Production PWA PNG icons
+│   ├── images/                    # Arcane crests, sigils, UI graphics
+│   ├── filters/                   # Pre-rendered Canvas glow sprites / rune decals
+│   └── fonts/                     # Optional self-hosted fonts
 │
 ├── css/
-│   ├── main.css                   # Entry stylesheet importing/layering CSS modules & resets
-│   ├── theme.css                  # Official ARCANIS colour palette, arcane borders, glow tokens
-│   ├── camera.css                 # Fullscreen <video> + <canvas> stacking, mirror transforms
-│   ├── hud.css                    # Top bar, camera activity dot, live status pills, bottom nav
-│   ├── components.css             # Holographic cards, buttons, sliders, toggles, modals
-│   ├── modes.css                  # Face Scan telemetry, Eye Challenge targets, Filter carousel, Stats cards
-│   └── responsive.css             # Mobile-first breakpoints, landscape & desktop adaptations
+│   ├── theme.css                  # [Active — M01] Official Arcane Fantasy Tech tokens
+│   ├── main.css                   # [Active — M01] Reset & app shell
+│   ├── camera.css                 # [Active — M01] Viewport video & canvas stacking
+│   ├── hud.css                    # [Active — M01] Header, status pills, mobile nav
+│   ├── components.css             # [Active — M01] Holographic cards, buttons, toasts
+│   ├── modes.css                  # [Active — M01] Mode overlays & feature cards
+│   ├── responsive.css             # [Active — M01] Mobile-first & desktop adaptations
+│   └── dashboard.css              # [Planned — Stage 06] ARCANIS Neo widgets & Atlas layout
 │
 ├── js/
-│   ├── app.js
-│   ├── state.js
+│   ├── main.js                    # [Active — M01] Entry bootstrapper
+│   ├── app.js                     # [Active — M01] Core AppManager re-export
+│   ├── state.js                   # [Active — M01] Shared StateManager singleton
 │   │
-│   ├── camera/
-│   │   ├── camera-manager.js
-│   │   └── camera-controls.js
+│   ├── core/                      # [Active — M01] Core System Managers
+│   │   ├── app.js                 # Application lifecycle manager (ArcanisApp)
+│   │   ├── event-manager.js       # Centralized Pub/Sub event bus
+│   │   ├── state-manager.js       # Global reactive state store
+│   │   └── system-manager.js      # Capabilities, module registry, readiness & errors
 │   │
-│   ├── ai/
-│   │   ├── face-landmarker.js
-│   │   ├── face-processor.js
-│   │   ├── iris-tracker.js
-│   │   ├── blink-detector.js
-│   │   └── gaze-estimator.js
+│   ├── services/                  # [Active — M01] Foundational Platform Services
+│   │   ├── storage-service.js     # Unified LocalStorage + IndexedDB (memory fallback)
+│   │   ├── permission-service.js  # Read-only Web Permissions query service
+│   │   └── ai-provider-service.js # Provider-independent Strict Free AI registry
 │   │
-│   ├── rendering/
-│   │   ├── canvas-renderer.js
-│   │   ├── face-overlay.js
-│   │   ├── iris-overlay.js
-│   │   ├── hud-renderer.js
-│   │   ├── scan-renderer.js
-│   │   └── filter-renderer.js
+│   ├── camera/                    # [Stage 01]
+│   │   ├── camera-manager.js      # [Staged M01] Explicit getUserMedia & track teardown
+│   │   └── camera-controls.js     # [Staged M01] Front/back flip & permission handling
 │   │
-│   ├── features/
-│   │   ├── face-scan.js
-│   │   ├── eye-challenge.js
-│   │   ├── vision-statistics.js
-│   │   └── ar-filter-manager.js
+│   ├── ai/                        # [Stage 01–03]
+│   │   ├── face-landmarker.js     # [Staged M01] Singleton MediaPipe Face Landmarker
+│   │   ├── face-processor.js      # [Staged M01] VisionFrame normalization & multi-face IDs
+│   │   ├── iris-tracker.js        # [Staged M01] Left/right iris extraction
+│   │   ├── blink-detector.js      # [Staged M01] Blendshape/EAR blink detection
+│   │   ├── gaze-estimator.js      # [Staged M01] Calibrated approximate gaze estimation
+│   │   ├── auto-calibration.js    # [Planned — Stage 03] Neutral gaze drift adaptation
+│   │   ├── object-detector.js     # [Planned — Stage 02] Optional lazy MediaPipe Object Detector
+│   │   ├── hand-tracker.js        # [Planned — Stage 06] Optional lazy MediaPipe Hand gestures
+│   │   └── ai-provider-manager.js # [Planned — Stage 01] Strict Free AI provider abstraction
 │   │
-│   ├── ui/
-│   │   ├── ui-manager.js
-│   │   ├── settings.js
-│   │   ├── status-manager.js
-│   │   └── statistics-ui.js
+│   ├── intelligence/              # [Planned — Stage 02] Intelligence & Information Engine
+│   │   ├── information-processor.js
+│   │   ├── data-analyzer.js
+│   │   ├── real-time-analyzer.js
+│   │   ├── environmental-scanner.js
+│   │   ├── threat-simulator.js    # Rule-based anomaly / simulated alert engine
+│   │   └── tactical-analyzer.js
 │   │
-│   └── utils/
-│       ├── constants.js
-│       ├── helpers.js
-│       └── performance.js
+│   ├── vision/                    # [Planned — Stage 03] Extended Vision Services
+│   │   ├── vision-session-manager.js
+│   │   ├── vision-diagnostics.js
+│   │   ├── face-scan-history.js
+│   │   └── target-tracker.js      # Inter-frame object tracking (IoU/centroid)
+│   │
+│   ├── rendering/                 # [Stage 01–03] Single Canvas 2D Pipeline
+│   │   ├── canvas-renderer.js     # [Staged M01]
+│   │   ├── face-overlay.js        # [Staged M01]
+│   │   ├── iris-overlay.js        # [Staged M01]
+│   │   ├── hud-renderer.js        # [Staged M01]
+│   │   ├── scan-renderer.js       # [Staged M01]
+│   │   ├── filter-renderer.js     # [Staged M01]
+│   │   └── ar-overlay-system.js   # [Planned — Stage 03] Unified landmark + object AR composer
+│   │
+│   ├── features/                  # [Stage 03] Four Official Creative Features
+│   │   ├── face-scan.js           # [Staged M01] Creative Feature 01
+│   │   ├── eye-challenge.js       # [Staged M01] Creative Feature 02
+│   │   ├── vision-statistics.js   # [Staged M01] Creative Feature 03 (Unified Analytics Core)
+│   │   └── ar-filter-manager.js   # [Staged M01] Creative Feature 04
+│   │
+│   ├── communication/             # [Planned — Stage 04] Communication Engine
+│   │   ├── notification-manager.js
+│   │   ├── agent-comm.js
+│   │   ├── info-sharing.js
+│   │   ├── data-exchange.js
+│   │   └── remote-comm.js
+│   │
+│   ├── mission/                   # [Planned — Stage 05] Mission Assistance Engine
+│   │   ├── mission-manager.js
+│   │   ├── objective-tracker.js
+│   │   ├── location-service.js
+│   │   ├── agent-profile.js
+│   │   └── situation-assessor.js
+│   │
+│   ├── advanced/                  # [Planned — Stage 06] Advanced System Features
+│   │   ├── override-mode.js
+│   │   ├── arcanis-atlas.js
+│   │   ├── arcanis-neo.js
+│   │   └── neural-sync.js
+│   │
+│   ├── dashboard/                 # [Planned — Stage 06]
+│   │   └── personal-dashboard.js
+│   │
+│   ├── sync/                      # [Planned — Stage 06]
+│   │   └── device-sync-manager.js
+│   │
+│   ├── hardware/                  # [Planned — Future Hardware Adapter Contract]
+│   │   └── hardware-adapter.js
+│   │
+│   ├── ui/                        # [Stage 01–06]
+│   │   ├── ui-manager.js          # [Active — M01]
+│   │   ├── status-manager.js      # [Active — M01]
+│   │   ├── settings.js            # [Staged M01]
+│   │   └── statistics-ui.js       # [Staged M01]
+│   │
+│   └── utils/                     # [Stage 01]
+│       ├── constants.js           # [Active — M01]
+│       ├── helpers.js             # [Active — M01]
+│       ├── performance.js         # [Active — M01]
+│       └── local-data-manager.js  # [Planned — Stage 01] Unified LocalStorage + IndexedDB
 │
-├── models/
-│   └── face_landmarker.task       # Local/cached MediaPipe Face Landmarker model
-│
-└── wasm/
-    ├── vision_wasm_internal.js    # MediaPipe Tasks Vision WASM loader
-    └── vision_wasm_internal.wasm  # MediaPipe Tasks Vision WASM binary
+├── models/                        # MediaPipe .task models (face_landmarker.task, optional object model)
+└── wasm/                          # MediaPipe Vision WASM runtime
 ```
 
 ---
 
-## 7. PERFORMANCE REQUIREMENTS & OPTIMIZATION PROFILES
+## 8. SEVEN-STAGE DEVELOPMENT ROADMAP & DEPENDENCIES
 
-### 7.1 Baseline Performance Targets
-- **Camera Stream:** `30 FPS` target (`480p–720p` initial constraints: ideal `1280×720` or `640×480` depending on profile).
-- **AI Inference:** `15–20 FPS` steady target on mid-range Android smartphones (decoupled from Canvas redraw via timestamp gating so camera & UI remain smooth).
-- **Canvas Rendering:** `30 FPS` target with smooth landmark interpolation (`lerp`) between AI ticks.
-- **Memory Discipline:** Pre-allocated particle pools, zero per-frame DOM mutations inside render loops, no `ctx.shadowBlur` per landmark vertex on mobile GPUs (use pre-rendered radial glow sprites or dual-pass alpha strokes).
-- **Background Power Saving:** Automatic pause of AI inference and Canvas loops when `document.visibilityState === 'hidden'`; clean resume on return.
+### 8.1 Cross-Stage Dependency Map
 
-### 7.2 Official Three Performance Profiles
+```text
+STAGE 01 (Core System: Camera + State + Local Data + MediaPipe Singleton + Free AI Abstraction)
+   │
+   ├──► STAGE 02 (Intelligence & Information: Processor + Data Analysis + Visual Recog + Threat Sim + Tactical)
+   │       │
+   ├──► STAGE 03 (Vision & Perception: Iris/Blink/Gaze + 4 Creative Features + Diagnostics + AR Overlays)
+   │       │                                          │
+   │       └──────────────┬───────────────────────────┘
+   │                      ▼
+   ├──► STAGE 04 (Communication: Notifications + Local Agent Comm + Info Sharing + Data Exchange)
+   │                      │
+   │                      ▼
+   ├──► STAGE 05 (Mission Assistance: Missions + Objectives + Location + Agent Profiles + Situation Assessment)
+   │                      │
+   │                      ▼
+   └──► STAGE 06 (Advanced Systems: Override Mode + ARCANIS Atlas + ARCANIS Neo Dashboard + Neural Sync + Device Sync)
+                          │
+                          ▼
+        STAGE 07 (Integration & Optimization: Full QA + 3 Performance Profiles + Offline PWA + Release)
+```
 
-| Profile | Target Resolution | AI Inference Cap | Max Faces | Canvas DPR Cap | Particle Pool Cap | Visual Polish |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Performance Mode** | `480p` (`640×480`) | `15 FPS` | `1–2` | `1.0` | Low (`20`) | Disables glass blur & heavy glows; minimal landmark subset; built for older/low-RAM Android phones |
-| **2. Balanced Mode** *(Default)* | `720p` (`1280×720` / `960×540`) | `20 FPS` | `2–3` | `1.5` | Medium (`50`) | Full arcane HUD, smooth animations, balanced filter effects; ideal for standard Android smartphones |
-| **3. Quality Mode** | `720p+` (`1280×720`) | `25–30 FPS` | `4` | `min(DPR, 2.0)` | High (`100`) | Full landmark detail, richest AR presets & glow sprites; ideal for flagship Android & Desktop |
+### 8.2 Detailed Stage & Milestone Breakdown
 
-Additionally, `js/utils/performance.js` monitors rolling inference time and can automatically step down particle density or suggest switching to **Performance Mode** if sustained inference drops below `12 FPS`.
+#### STAGE 01 — CORE SYSTEM
+*Deliverable: Working ARCANIS Camera + Face Detection MVP & Core Platform Infrastructure*
+- **Milestone 1.1 — Project Setup & Architecture** *(COMPLETED — `v0.1.0-dev`)*: Modular folder layout, Arcane Fantasy Technology CSS, `index.html`, `manifest.json`, foundation `service-worker.js`, `constants.js`, `state.js`, UI navigation shell, and 19 staged module placeholders.
+- **Milestone 1.2 — Camera Engine & Explicit Permissions:** Implement `camera-manager.js` and `camera-controls.js` (explicit user activation, `480p–720p`, Front/Back lens flip, front mirroring, live camera indicator, `track.stop()` teardown, permission error UX).
+- **Milestone 1.3 — MediaPipe Singleton & Basic Face Detection:** Bundle/configure `face-landmarker.js`, `face-processor.js`, `canvas-renderer.js`, `face-overlay.js`, and `hud-renderer.js` for real-time face detection, face counter, bounding boxes, and basic landmarks.
+- **Milestone 1.4 — Local Data Manager & Free AI Provider Abstraction:** Implement `local-data-manager.js` (`LocalStorage` + `IndexedDB`) and `ai-provider-manager.js` (defaulting to local deterministic engine with strict Free AI guardrails).
 
----
+#### STAGE 02 — INTELLIGENCE & INFORMATION
+*Depends on: Stage 01 (M1.1–M1.4)*  
+*Deliverable: Functional Local Intelligence Engine & Centralized Information Panel*
+- **Milestone 2.1 — Information Processing & Local Data Analysis:** Build `information-processor.js` (`IntelPacket` pipeline) and `data-analyzer.js`.
+- **Milestone 2.2 — Real-Time Analysis & Centralized Information Display:** Implement `real-time-analyzer.js` (lighting/stability heuristics) and unified Information Display panel.
+- **Milestone 2.3 — Visual Recognition & Environmental Scanning:** Integrate optional lazy MediaPipe `object-detector.js` and `environmental-scanner.js` with low-device fallback.
+- **Milestone 2.4 — Rule-Based Threat/Anomaly Simulation & Tactical Analysis:** Build `threat-simulator.js` (explicitly labeled rule-based anomaly/simulation) and `tactical-analyzer.js` (local rule engine + optional free AI hook).
 
-## 8. PRIVACY & SECURITY SPECIFICATION
+#### STAGE 03 — VISION & PERCEPTION
+*Depends on: Stage 01 (M1.1–M1.4), optionally consumes Stage 02 object outputs*  
+*Deliverable: Complete Vision Suite & All Four Official Creative Features*
+- **Milestone 3.1 — Iris Tracking, Blink Detection, Gaze Estimation & Auto Calibration:** Implement `iris-tracker.js`, `iris-overlay.js`, `blink-detector.js`, `gaze-estimator.js`, `auto-calibration.js`, and Iris Tracking Mode.
+- **Milestone 3.2 — Face Scan Mode & Face Scan History (Creative Feature 01):** Implement `face-scan.js`, `scan-renderer.js`, and `face-scan-history.js` (`IndexedDB` non-biometric log).
+- **Milestone 3.3 — Eye Tracking Challenge (Creative Feature 02):** Implement `eye-challenge.js` (5-point calibration, `Novice/Adept/Master`, gaze sensitivity, anti-double-score lock, timer/accuracy/results, touch fallback).
+- **Milestone 3.4 — Unified Analytics Engine: Vision Statistics & Performance Statistics (Creative Feature 03):** Implement `vision-statistics.js`, `statistics-ui.js`, and `vision-session-manager.js` with throttled live cards, lightweight charts, and Reset Statistics.
+- **Milestone 3.5 — AR Filter Mode & AR Overlay System (Creative Feature 04):** Implement `ar-filter-manager.js`, `filter-renderer.js` (all 6 presets + None, layer toggles, intensity slider, pooled particles), and `ar-overlay-system.js`.
+- **Milestone 3.6 — Target Identification, Visual Tracking & Vision Diagnostics:** Implement `target-tracker.js` (temporary category labels + inter-frame tracking) and `vision-diagnostics.js`.
 
-ARCANIS enforces strict **Privacy-by-Design** rules across every layer:
+#### STAGE 04 — COMMUNICATION
+*Depends on: Stage 01 (State & Storage), Stage 02 (Intel Packets)*  
+*Deliverable: Centralized Notifications, Local Agent Console & Privacy-Safe Sharing*
+- **Milestone 4.1 — Centralized System Notification Manager:** Upgrade `status-manager.js` + `notification-manager.js` for camera, AI, quota, anomaly, and mission notifications.
+- **Milestone 4.2 — Agent Communication (Local & Simulated):** Build `agent-comm.js` local command & simulated ARCANIS dialogue console.
+- **Milestone 4.3 — Information Sharing & Data Transmission:** Build `info-sharing.js` and `data-exchange.js` (privacy sanitizer + Web Share API / JSON download).
+- **Milestone 4.4 — Remote Communication Interface:** Establish `remote-comm.js` secure free-transport architecture (disabled by default until a free/secure transport is enabled).
 
-1. **Explicit User Activation Only:** The camera is **never** activated automatically on initial page load. The user must click/tap an explicit **Activate Camera / Awaken Vision** control first.
-2. **Persistent Camera Activity Indicator:** Whenever any `MediaStreamTrack` is live, a clear visual indicator (`LIVE` dot + label) remains visible in the top HUD bar.
-3. **Zero Automatic Recording:** ARCANIS never records video or captures background snapshots automatically.
-4. **Zero Cloud Uploads:** No video frames, images, facial landmarks, iris vectors, or analytics are ever uploaded to any server or third-party analytics service.
-5. **No Biometric Identity Recognition:** Face Scan Mode and tracking systems perform geometric visual tracking only — never facial recognition, identity matching, or biometric template storage.
-6. **Strict Track Teardown:** When the user taps Stop Camera, closes the app, or revokes access, every track in the active `MediaStream` is immediately terminated via `track.stop()` and `<video>.srcObject = null`.
-7. **Full Local Data Control:** Users can reset live session statistics and purge all stored `LocalStorage` settings / `IndexedDB` session history at any time from Vision Statistics or Settings.
+#### STAGE 05 — MISSION ASSISTANCE
+*Depends on: Stage 01 (IndexedDB), Stage 02 (Tactical Analyzer), Stage 04 (Mission Updates)*  
+*Deliverable: Personal Mission Productivity & Simulation Workspace*
+- **Milestone 5.1 — Mission Cards, Statuses & Objective Tracking:** Build `mission-manager.js` (`INACTIVE`, `ACTIVE`, `IN PROGRESS`, `COMPLETED`, `FAILED`, `PAUSED`) and `objective-tracker.js`.
+- **Milestone 5.2 — Agent Identification Profiles:** Build `agent-profile.js` (local user profiles + temporary non-biometric Agent IDs).
+- **Milestone 5.3 — Explicit-Permission Location Information:** Build `location-service.js` with explicit consent gate and coordinate readout.
+- **Milestone 5.4 — Tactical Information & Situation Assessment:** Build `situation-assessor.js` connecting mission progress with Intelligence Engine summaries.
 
----
+#### STAGE 06 — ADVANCED SYSTEM FEATURES
+*Depends on: Stages 01–05*  
+*Deliverable: Override Mode, ARCANIS Atlas, ARCANIS Neo Dashboard, Neural Sync & Device Sync*
+- **Milestone 6.1 — Override Mode:** Build `override-mode.js` (mode switcher, feature toggles, diagnostics, permission display, Emergency Camera Shutdown, Safe Reset).
+- **Milestone 6.2 — ARCANIS Atlas:** Build `arcanis-atlas.js` (free OSM/Leaflet map + saved locations + mission markers + offline Canvas tactical grid fallback).
+- **Milestone 6.3 — ARCANIS Neo & Personal Dashboard:** Build `arcanis-neo.js`, `personal-dashboard.js`, and `css/dashboard.css` (customizable widgets, adaptive layouts, evolved Advanced HUD).
+- **Milestone 6.4 — Neural Synchronization Simulation & Device Synchronization:** Build `neural-sync.js` (coherence visualization, gaze-dwell UI experiments, optional lazy `hand-tracker.js` gestures) and `device-sync-manager.js` (`BroadcastChannel` + JSON export/import).
 
-## 9. PWA & GITHUB PAGES DEPLOYMENT SPECIFICATION
-
-### 9.1 Progressive Web App Requirements
-- **Web App Manifest (`manifest.json`):**
-  - `name`: `"ARCANIS — The Arcane Vision Engine"`
-  - `short_name`: `"ARCANIS"`
-  - `description`: `"See Beyond the Visible. AI-powered real-time face & iris tracking, interactive vision playground, and arcane AR experience."`
-  - `start_url`: `"./index.html"`
-  - `scope`: `"./"`
-  - `display`: `"standalone"`
-  - `orientation`: `"portrait-primary"` (gracefully responsive in landscape/desktop)
-  - `background_color`: `"#0B0B16"`
-  - `theme_color`: `"#0B0B16"`
-  - Icons: `192×192`, `512×512`, and `maskable 512×512` PNGs in `./assets/icons/`.
-- **Service Worker (`service-worker.js`):**
-  - Pre-caches the offline application shell (`./index.html`, `./manifest.json`, `./css/*`, `./js/*`, `./assets/icons/*`).
-  - Caches MediaPipe WASM runtime files (`./wasm/*`) and AI model (`./models/face_landmarker.task`) using a Cache-First / Stale-While-Revalidate strategy once successfully downloaded so subsequent launches work offline.
-  - Uses versioned cache keys (`arcanis-shell-v1`, `arcanis-ai-assets-v1`) with automatic cleanup of old caches on `activate`.
-
-### 9.2 GitHub Pages Subdirectory Compatibility
-- **No Root-Absolute URLs:** Never reference `/css/main.css`, `/js/app.js`, `/models/face_landmarker.task`, or `/service-worker.js`.
-- **Relative Path Enforcement:** Always resolve paths relative to `new URL('./', import.meta.url)` or `self.registration.scope` inside `service-worker.js` so deployment at both root domains and GitHub Pages subpaths (e.g., `https://contz104.github.io/arcanis/`) works identically without 404 errors.
-- **HTTPS Requirement:** Camera access (`getUserMedia`) and Service Workers require HTTPS (provided automatically by GitHub Pages, and supported on `localhost` for local testing).
-
----
-
-## 10. THREE-PHASE DEVELOPMENT ROADMAP
-
-Development strictly follows incremental, verifiable milestones. Each milestone must pass its test cases before advancing.
-
-### PHASE 01 — FOUNDATION
-**Deliverable:** *Functional ARCANIS Camera MVP*
-
-- **Milestone 1.1 — Project Architecture & Arcane Base UI:**
-  - Create official `ARCANIS/` folder structure and CSS architecture (`main.css`, `theme.css`, `camera.css`, `hud.css`, `components.css`, `modes.css`, `responsive.css`).
-  - Implement official Arcane Fantasy Technology visual tokens (`#0B0B16`, `#00E5FF`, `#8B5CF6`, `#D4AF37`, `#1A1A2E`, `#E6E6F0`), top status bar, camera activity indicator, and 7-mode mobile navigation shell.
-- **Milestone 1.2 — Explicit Camera Engine & Controls:**
-  - Implement `camera-manager.js` and `camera-controls.js` (explicit user activation gate, `getUserMedia` `480p–720p`, Front/Back lens flip, front-camera mirroring, clean `track.stop()` teardown, permission denial & error UI).
-- **Milestone 1.3 — MediaPipe Singleton & Face Detection Core:**
-  - Bundle/load MediaPipe Face Landmarker (`face-landmarker.js`, `face-processor.js`, `models/face_landmarker.task`, `wasm/`).
-  - Implement `canvas-renderer.js`, `face-overlay.js`, and `hud-renderer.js` for real-time face detection, live face counter, bounding boxes, basic facial landmarks, and AI model loading status.
-
-### PHASE 02 — VISION & CREATIVE FEATURES
-**Deliverable:** *Complete ARCANIS Vision & Creative Feature Experience*
-
-- **Milestone 2.1 — Iris Tracking, Blink Detection & Gaze Core:**
-  - Implement `iris-tracker.js`, `iris-overlay.js`, `blink-detector.js`, and `gaze-estimator.js`.
-  - Deliver dedicated **Iris Tracking Mode** showing left/right iris reticles, blink indicators, and live approximate gaze direction.
-- **Milestone 2.2 — Face Scan Mode:**
-  - Implement `face-scan-manager.js` and `scan-renderer.js`.
-  - Deliver vertical & horizontal face-anchored scan beams, progressive landmark visualization, multi-face support, per-face info panel, and smooth state transitions (`INITIALIZING SCANNER` → `SEARCHING FOR TARGET` → `FACE DETECTED` → `ANALYZING LANDMARKS` → `SCAN COMPLETE`).
-- **Milestone 2.3 — Eye Tracking Challenge:**
-  - Implement `eye-challenge-manager.js` and challenge UI.
-  - Deliver 5-point basic eye calibration, **Novice / Adept / Master** difficulty levels, gaze sensitivity settings, dwell target lock, anti-duplicate scoring lock, countdown timer, accuracy indicator, results screen, and touch-based fallback controls.
-- **Milestone 2.4 — Vision Statistics Dashboard:**
-  - Implement `vision-statistics-manager.js`, `statistics-ui.js`, and `utils/storage.js` (`LocalStorage` + `IndexedDB`).
-  - Deliver real-time throttled dashboard cards (Face, Eye/Blink, Performance, Session), lightweight Canvas/SVG charts, session summary, local history, and Reset Statistics control.
-- **Milestone 2.5 — AR Filter Mode:**
-  - Implement `ar-filter-manager.js` and `filter-renderer.js`.
-  - Deliver all 6 official presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**) + **None**, live switching, individual layer toggles, intensity slider (`0%–100%`), landmark-attached particles, and multi-face scaling.
-- **Milestone 2.6 — Settings & Cross-Mode Integration:**
-  - Implement `settings-manager.js` and `ui-manager.js` unifying all 7 modes with zero camera restarts on mode switch.
-
-### PHASE 03 — PWA & OPTIMIZATION
-**Deliverable:** *Release-Ready ARCANIS PWA*
-
-- **Milestone 3.1 — PWA Manifest, Service Worker & Offline Caching:**
-  - Finalize `manifest.json`, icons, and `service-worker.js` caching app shell, `wasm/`, and `models/face_landmarker.task` with relative GitHub Pages path support.
-- **Milestone 3.2 — Performance Profiles & Mobile Tuning:**
-  - Implement `utils/performance.js` supporting **Performance Mode**, **Balanced Mode**, and **Quality Mode**, background visibility pause/resume, particle pooling, and memory audit.
-- **Milestone 3.3 — Cross-Platform QA, Bug Fixing & Release Prep:**
-  - Execute full Android Chrome & Desktop Browser testing checklist, verify GitHub Pages subdirectory deployment, resolve defects, and publish ARCANIS v1.0 release.
+#### STAGE 07 — INTEGRATION & OPTIMIZATION
+*Depends on: Stages 01–06*  
+*Deliverable: Release-Ready ARCANIS v1.0 PWA*
+- **Milestone 7.1 — Cross-Domain Integration & Lifecycle Hardening:** Audit state flows, background tab pausing (`visibilitychange`), memory leaks, and zero camera restarts across all modes.
+- **Milestone 7.2 — Performance Profile Tuning:** Calibrate **Performance Mode**, **Balanced Mode**, and **Quality Mode** on real mid-range/low-end Android smartphones.
+- **Milestone 7.3 — Full PWA Packaging & Offline Caching:** Add production PNG icons to `assets/icons/`, update `manifest.json`, upgrade `service-worker.js` to cache app shell + `wasm/` + `models/`, verify GitHub Pages subdirectory paths.
+- **Milestone 7.4 — End-to-End QA, Privacy Audit & Release Prep:** Execute full Testing Strategy across Android Chrome & Desktop browsers, fix defects, tag v1.0.
 
 ---
 
-## 11. COMPREHENSIVE TESTING CHECKLIST
+## 9. TESTING STRATEGY & VERIFICATION CHECKLIST
 
-### 11.1 Foundation, Camera & Privacy (Phase 01)
-- [ ] Camera does **not** activate automatically on page load; requires explicit user tap/click.
-- [ ] Active camera displays clear visual camera-activity indicator at all times.
-- [ ] Stopping camera executes `track.stop()` on all tracks and clears `<video>.srcObject`.
-- [ ] Permission denial displays clear recovery guidance without crashing the UI.
-- [ ] Front camera is mirrored accurately (video + Canvas aligned); back camera is unmirrored and aligned.
-- [ ] Flip Camera switches smoothly without leaking tracks or crashing MediaPipe.
-- [ ] Switching across all 7 modes never restarts the active camera stream.
-- [ ] Only one MediaPipe `FaceLandmarker` instance is created for the entire session.
-- [ ] Network inspection confirms zero image, video, or biometric uploads.
+### 9.1 Stage-Gated Verification Rules
+- Every milestone is verified independently before proceeding to the next.
+- No feature is marked complete without verifying its **fallback path** (permission denied, offline mode, low-FPS device, free-AI quota exhausted).
 
-### 11.2 Core Vision & Iris Tracking
-- [ ] Single and multiple faces are detected with accurate face counter and bounding boxes.
-- [ ] Facial landmarks align accurately during head rotation, scale changes, and orientation shifts.
-- [ ] Left and right iris rings track pupil movement smoothly.
-- [ ] Left-eye, right-eye, and simultaneous blinks register cleanly without double-counting.
-- [ ] Approximate gaze vector responds consistently to horizontal and vertical eye movement.
-
-### 11.3 Face Scan Mode
-- [ ] Vertical and horizontal scan lines stay anchored to the moving face (not fixed to viewport).
-- [ ] Multiple faces display independent scanning progress, bounding boxes, and telemetry cards.
-- [ ] All states (`INITIALIZING SCANNER`, `SEARCHING FOR TARGET`, `FACE DETECTED`, `ANALYZING LANDMARKS`, `SCAN COMPLETE`, plus graceful target-loss fallback) transition smoothly without rapid flicker.
-- [ ] Scan completion displays distinct visual lock effect and face info panel.
-
-### 11.4 Eye Tracking Challenge
-- [ ] Basic eye calibration completes smoothly and persists for the challenge session.
-- [ ] **Novice**, **Adept**, and **Master** levels visibly adjust target size, dwell time, and pace.
-- [ ] Gaze sensitivity slider noticeably adjusts responsiveness.
-- [ ] Target hit increments score strictly once (anti-duplicate scoring verified).
-- [ ] Countdown timer, accuracy indicator, results screen, and Restart work accurately.
-- [ ] Touch-based fallback controls allow full gameplay when gaze tracking is unavailable or enabled manually.
-
-### 11.5 Vision Statistics
-- [ ] Current Faces, Total Faces Detected, and Maximum Simultaneous Faces update accurately.
-- [ ] Total Blinks, Left Eye Blinks, and Right Eye Blinks tally correctly.
-- [ ] Average FPS, current inference FPS, camera resolution, AI model status, and tracking duration report accurately.
-- [ ] Live counters and simple charts update smoothly without layout thrashing.
-- [ ] Settings persist via `LocalStorage`; optional session history persists via `IndexedDB`.
-- [ ] Reset Statistics clears counters, charts, and (when confirmed) local session history.
-
-### 11.6 AR Filter Mode
-- [ ] All 6 presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**) plus **None** render cleanly and switch in real time.
-- [ ] Face and eye effects remain tightly anchored to landmarks during movement and tilt.
-- [ ] Individual effect layers can be enabled/disabled independently.
-- [ ] Effect intensity slider smoothly scales opacity, glow, and particle density.
-- [ ] Multi-face rendering stays stable without severe frame drops.
-
-### 11.7 PWA, Performance Profiles & Deployment (Phase 03)
-- [ ] **Performance Mode**, **Balanced Mode**, and **Quality Mode** apply expected resolution, FPS cap, DPR, and particle changes.
-- [ ] Minimizing Android Chrome or locking screen pauses AI inference and resumes cleanly on return.
-- [ ] PWA installs cleanly on Android Chrome ("Add to Home Screen" / Install App) and opens in standalone dark theme (`#0B0B16`).
-- [ ] Offline launch loads app shell and cached WASM/model assets after initial successful load.
-- [ ] GitHub Pages subdirectory deployment resolves all CSS, JS, icons, `service-worker.js`, `wasm/`, and `models/` paths with zero 404s.
-- [ ] Responsive layout passes visual inspection on Android portrait (`360×800`), Android landscape, tablet, and desktop viewports.
+### 9.2 Master Verification Checklist
+- **Stage 01 — Core System & Privacy:**
+  - [ ] Camera never activates on load; requires explicit user tap; visible active dot appears; Stop & Emergency Shutdown call `track.stop()`.
+  - [ ] Front/back flip & mirroring align `<video>` and `<canvas>` accurately; mode switches never restart camera.
+  - [ ] Single `FaceLandmarker` instance verified; zero paid AI endpoints or secrets in codebase.
+- **Stage 02 — Intelligence & Information:**
+  - [ ] Local Data Analysis computes accurate metrics and handles empty/private-tab storage cleanly.
+  - [ ] Visual Recognition displays temporary category labels and degrades gracefully in Performance Mode.
+  - [ ] Threat Detection clearly communicates rule-based/simulated status and never claims real-world threat guarantees.
+  - [ ] Tactical Analysis works 100% locally offline and handles free-AI quota errors cleanly.
+- **Stage 03 — Vision & Perception (Including 4 Creative Features):**
+  - [ ] Face Scan Mode animates face-anchored vertical/horizontal scan beams across multiple faces through all official states and logs non-biometric history.
+  - [ ] Eye Tracking Challenge calibration, `Novice/Adept/Master`, sensitivity, anti-double-score lock, timer/accuracy/results, and touch fallback all pass.
+  - [ ] Vision Statistics & Performance Statistics share one analytics core, update without layout thrashing, persist cleanly, and reset completely.
+  - [ ] AR Filter Mode renders all 6 presets + None anchored to landmarks with working intensity slider, layer toggles, and acceptable Android FPS.
+- **Stage 04 — Communication:**
+  - [ ] System Notifications display camera, AI, quota, and mission events without blocking controls.
+  - [ ] Information Sharing strips all camera/landmark data before Web Share / JSON export.
+- **Stage 05 — Mission Assistance:**
+  - [ ] Mission CRUD, 6 status transitions, objective progress bars, and local agent profiles persist in `IndexedDB`/`LocalStorage`.
+  - [ ] Geolocation activates only after explicit user consent and recovers cleanly if denied.
+- **Stage 06 — Advanced Systems:**
+  - [ ] Override Mode toggles, diagnostics, permission readouts, Emergency Camera Shutdown, and Safe Reset operate strictly inside browser security limits.
+  - [ ] ARCANIS Atlas plots authorized/saved markers and seamlessly switches to the offline Canvas tactical grid when offline or map tiles are restricted.
+  - [ ] ARCANIS Neo Personal Dashboard widgets customize and persist across reloads on mobile & desktop.
+  - [ ] Neural Synchronization clearly presents itself as a simulation/alternative interaction mode with touch fallback.
+- **Stage 07 — Integration, PWA & Deployment:**
+  - [ ] Performance/Balanced/Quality profiles visibly adjust resolution, FPS cap, DPR, and particles.
+  - [ ] Offline launch loads app shell + cached `wasm/` + `models/` on Android Chrome after first load.
+  - [ ] GitHub Pages subdirectory (`https://contz104.github.io/arcanis/`) loads with zero 404s and zero console errors.
 
 ---
 
-## 12. NON-NEGOTIABLE DEVELOPMENT RULES
+## 10. FUTURE HARDWARE INTEGRATION PLAN (CLASS D ARCHITECTURE)
 
-1. **Official Identity:** All branding, UI labels, docs, metadata, and code comments use **ARCANIS — The Arcane Vision Engine** (*"See Beyond the Visible."*).
-2. **All Four Creative Features Are Mandatory:** Face Scan Mode, Eye Tracking Challenge, Vision Statistics, and AR Filter Mode are permanent core features.
-3. **Shared Single AI Pipeline:** Never instantiate multiple MediaPipe Face Landmarker instances; share one `VisionFrame` payload across all modes.
-4. **No Heavy Frameworks:** Strictly Vanilla HTML5, CSS3, and ES Modules.
-5. **Strict Modularity:** Keep all features decoupled into their designated `camera/`, `ai/`, `rendering/`, `features/`, `ui/`, and `utils/` modules.
-6. **Privacy First:** Explicit user camera activation, visible active indicator, 100% local AI processing, zero uploads, zero biometric identity recognition.
-7. **Incremental Execution:** Build and test milestone by milestone; never dump all phases at once.
-8. **Android-First Performance:** Optimize every Canvas pass, particle pool, and layout for mobile GPUs and Chrome on Android.
-9. **GitHub Pages Ready:** Use strictly relative paths everywhere for seamless static subdirectory hosting.
-10. **Living Single Source of Truth:** Keep `MASTER_GDD.md` updated whenever architecture, features, or roadmap milestones evolve.
+To keep ARCANIS forward-compatible without blocking current PWA delivery, `js/hardware/hardware-adapter.js` defines an optional, zero-dependency adapter contract for future hardware experiments:
+
+- **Adapter Interface (`HardwareAdapter`):** `id`, `name`, `capabilities` (`['display', 'gaze', 'gesture', 'sensor']`), `isSupported()`, `connect()`, `disconnect()`, and normalized event emission into `state.js` and `neural-sync.js`.
+- **Target Future Web Standards:**
+  - **WebXR Device API:** Future spatial AR glasses / passthrough headsets (3D HUD projection).
+  - **WebBluetooth / WebHID:** Future wearable gesture rings, smart-glass companion buttons, or external peripheral controllers.
+  - **External Eye-Tracking / Companion Sensors:** Plug-in precision gaze providers that can replace approximate webcam gaze inside `gaze-estimator.js` seamlessly.
+- **Standalone Guarantee:** ARCANIS requires **zero** external hardware; every core, creative, intelligence, mission, and advanced feature remains 100% functional on a standard Android smartphone or desktop browser.

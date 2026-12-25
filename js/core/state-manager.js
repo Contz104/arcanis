@@ -1,0 +1,165 @@
+/**
+ * ARCANIS — The Arcane Vision Engine
+ * Core State Manager (Centralized Reactive Global Store)
+ *
+ * Manages global application state, tracks active mode and system readiness,
+ * and broadcasts controlled state updates through EventManager.
+ */
+
+import {
+  AI_STATES,
+  APP_CONFIG,
+  APP_MODES,
+  CAMERA_STATES,
+  INIT_STATES,
+  PERFORMANCE_PROFILES,
+  SYSTEM_EVENTS,
+} from '../utils/constants.js';
+
+export function createInitialState() {
+  return {
+    app: {
+      name: APP_CONFIG.NAME,
+      fullName: APP_CONFIG.FULL_NAME,
+      version: APP_CONFIG.VERSION,
+      phase: APP_CONFIG.PHASE,
+      milestone: APP_CONFIG.MILESTONE,
+      initStatus: INIT_STATES.UNINITIALIZED,
+    },
+    system: {
+      readiness: 'booting',
+      capabilities: {},
+      modules: {},
+      lastError: null,
+      storageMode: 'checking',
+      indexedDbReady: false,
+      aiProvider: 'none',
+    },
+    mode: {
+      current: APP_MODES.CAMERA,
+      previous: null,
+    },
+    camera: {
+      status: CAMERA_STATES.STANDBY,
+      facingMode: 'user',
+      isMirrored: true,
+      resolution: { width: 0, height: 0 },
+    },
+    ai: {
+      status: AI_STATES.UNLOADED,
+      modelReady: false,
+      lastInferenceMs: 0,
+    },
+    permissions: {
+      camera: 'unknown',
+      geolocation: 'unknown',
+      notifications: 'unknown',
+    },
+    performance: {
+      profileId: PERFORMANCE_PROFILES.BALANCED.id,
+      currentAiFps: 0,
+      averageAiFps: 0,
+      canvasFps: 0,
+    },
+    faceDetection: {
+      isTracking: false,
+      currentFaceCount: 0,
+      lastUpdatedAt: null,
+    },
+    serviceWorker: {
+      supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
+      status: 'pending',
+    },
+  };
+}
+
+export class StateManager {
+  /**
+   * @param {import('./event-manager.js').EventManager | null} [eventManager]
+   */
+  constructor(eventManager = null) {
+    this._state = createInitialState();
+    this._listeners = new Set();
+    this._eventManager = eventManager;
+  }
+
+  /**
+   * Attach an EventManager instance so state mutations also emit bus events.
+   * @param {import('./event-manager.js').EventManager} eventManager
+   */
+  attachEventManager(eventManager) {
+    this._eventManager = eventManager;
+  }
+
+  /**
+   * Return the current application state snapshot.
+   */
+  getState() {
+    return this._state;
+  }
+
+  /**
+   * Return a specific top-level state slice.
+   * @param {string} sliceKey
+   */
+  getSlice(sliceKey) {
+    return this._state[sliceKey];
+  }
+
+  /**
+   * Merge a partial patch into a top-level slice and notify subscribers.
+   * @param {string} sliceKey
+   * @param {Record<string, unknown>} patch
+   */
+  updateSlice(sliceKey, patch) {
+    if (!(sliceKey in this._state)) {
+      throw new Error(`[ARCANIS StateManager] Unknown state slice: "${sliceKey}"`);
+    }
+
+    const previousSlice = this._state[sliceKey];
+    const nextSlice = { ...previousSlice, ...patch };
+    this._state = {
+      ...this._state,
+      [sliceKey]: nextSlice,
+    };
+
+    for (const listener of Array.from(this._listeners)) {
+      try {
+        listener(this._state, sliceKey);
+      } catch (error) {
+        console.error(`[ARCANIS StateManager] Subscriber error on slice "${sliceKey}":`, error);
+      }
+    }
+
+    if (this._eventManager) {
+      this._eventManager.emit(SYSTEM_EVENTS.STATE_CHANGED, {
+        slice: sliceKey,
+        state: this._state,
+      });
+    }
+  }
+
+  /**
+   * Reset state back to initial defaults (useful for safe resets / testing).
+   */
+  reset() {
+    this._state = createInitialState();
+    for (const listener of Array.from(this._listeners)) {
+      try {
+        listener(this._state, '*');
+      } catch (error) {
+        console.error('[ARCANIS StateManager] Subscriber error on reset:', error);
+      }
+    }
+  }
+
+  /**
+   * Subscribe directly to state updates. Returns an unsubscribe function.
+   * @param {(state: ReturnType<typeof createInitialState>, changedSlice: string) => void} listener
+   * @returns {() => void}
+   */
+  subscribe(listener) {
+    this._listeners.add(listener);
+    return () => this._listeners.delete(listener);
+  }
+}

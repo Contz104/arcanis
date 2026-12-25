@@ -1,6 +1,6 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Status & Notification Manager (Foundation)
+ * Status & Notification Manager (Phase 01 — Milestone 01)
  */
 
 import {
@@ -10,6 +10,13 @@ import {
   MODE_METADATA,
 } from '../utils/constants.js';
 import { getPerformanceProfile } from '../utils/performance.js';
+
+const READINESS_MAP = Object.freeze({
+  booting: { text: 'System Booting', variant: 'warn' },
+  ready: { text: 'Core Ready', variant: 'active' },
+  degraded: { text: 'Degraded Mode', variant: 'warn' },
+  error: { text: 'System Error', variant: 'error' },
+});
 
 const CAMERA_LABEL_MAP = Object.freeze({
   [CAMERA_STATES.STANDBY]: { text: 'Camera Standby', variant: 'idle' },
@@ -21,7 +28,7 @@ const CAMERA_LABEL_MAP = Object.freeze({
 });
 
 const AI_LABEL_MAP = Object.freeze({
-  [AI_STATES.UNLOADED]: { text: 'AI Unloaded', variant: 'idle' },
+  [AI_STATES.UNLOADED]: { text: 'AI Standby', variant: 'idle' },
   [AI_STATES.LOADING]: { text: 'Loading AI…', variant: 'warn' },
   [AI_STATES.READY]: { text: 'AI Ready', variant: 'active' },
   [AI_STATES.CACHED]: { text: 'AI Cached', variant: 'active' },
@@ -39,24 +46,30 @@ export class StatusManager {
   constructor() {
     this.elements = {
       appVersion: document.getElementById('app-version'),
+      systemPill: document.getElementById('status-system'),
       cameraPill: document.getElementById('status-camera'),
       aiPill: document.getElementById('status-ai'),
       readoutInit: document.getElementById('readout-init'),
       readoutMode: document.getElementById('readout-mode'),
-      readoutProfile: document.getElementById('readout-profile'),
+      readoutStorage: document.getElementById('readout-storage'),
+      readoutAiProvider: document.getElementById('readout-ai-provider'),
+      readoutCapabilities: document.getElementById('readout-capabilities'),
       readoutSw: document.getElementById('readout-sw'),
       toastRegion: document.getElementById('status-toast-region'),
     };
   }
 
   /**
-   * Synchronize status indicators with centralized application state.
+   * Synchronize status pills and foundation readouts with centralized state.
    * @param {object} state
    */
   render(state) {
     if (this.elements.appVersion) {
       this.elements.appVersion.textContent = state.app.version;
     }
+
+    const sysMeta = READINESS_MAP[state.system.readiness] || READINESS_MAP.booting;
+    this._applyPill(this.elements.systemPill, sysMeta.text, sysMeta.variant);
 
     const camMeta = CAMERA_LABEL_MAP[state.camera.status] || CAMERA_LABEL_MAP[CAMERA_STATES.STANDBY];
     this._applyPill(this.elements.cameraPill, camMeta.text, camMeta.variant);
@@ -65,7 +78,9 @@ export class StatusManager {
     this._applyPill(this.elements.aiPill, aiMeta.text, aiMeta.variant);
 
     if (this.elements.readoutInit) {
-      this.elements.readoutInit.textContent = INIT_LABEL_MAP[state.app.initStatus] || state.app.initStatus;
+      const profile = getPerformanceProfile(state.performance.profileId);
+      const initText = INIT_LABEL_MAP[state.app.initStatus] || state.app.initStatus;
+      this.elements.readoutInit.textContent = `${initText} (${profile.label})`;
     }
 
     if (this.elements.readoutMode) {
@@ -73,9 +88,23 @@ export class StatusManager {
       this.elements.readoutMode.textContent = modeInfo ? modeInfo.label : state.mode.current;
     }
 
-    if (this.elements.readoutProfile) {
-      const profile = getPerformanceProfile(state.performance.profileId);
-      this.elements.readoutProfile.textContent = profile.label;
+    if (this.elements.readoutStorage) {
+      const idbLabel = state.system.indexedDbReady ? ' + IDB' : '';
+      this.elements.readoutStorage.textContent = `${state.system.storageMode}${idbLabel}`;
+    }
+
+    if (this.elements.readoutAiProvider) {
+      this.elements.readoutAiProvider.textContent = state.system.aiProvider || 'Free Policy Ready';
+    }
+
+    if (this.elements.readoutCapabilities) {
+      const caps = state.system.capabilities || {};
+      const checks = [
+        caps.cameraApi ? 'Cam' : null,
+        caps.canvas2d ? 'Canvas' : null,
+        caps.webAssembly ? 'WASM' : null,
+      ].filter(Boolean);
+      this.elements.readoutCapabilities.textContent = checks.length > 0 ? checks.join(' · ') : 'Checking…';
     }
 
     if (this.elements.readoutSw) {
@@ -88,7 +117,7 @@ export class StatusManager {
    * @param {string} message
    * @param {number} durationMs
    */
-  showToast(message, durationMs = 2600) {
+  showToast(message, durationMs = 2800) {
     if (!this.elements.toastRegion) return;
 
     const toast = document.createElement('div');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0B16">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="ARCANIS — The Arcane Vision Engine. See Beyond the Visible. Privacy-first AI camera, face & iris tracking, interactive vision playground, and AR experience PWA by Starless Studio.">
+  <meta name="description" content="ARCANIS — The Arcane Vision Engine. See Beyond the Visible. Personal Intelligence & Computer Vision PWA by Starless Studio.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
 <body>
-  <div id="arcanis-app" class="app-shell" data-mode="camera" data-profile="balanced">
+  <div id="arcanis-app" class="app-shell" data-mode="camera" data-profile="balanced" data-readiness="booting">
     <!-- Top Arcane HUD Header -->
     <header class="hud-header" role="banner">
       <div class="brand-lockup">
@@ -37,18 +37,22 @@
       </div>
 
       <div class="hud-status-group" aria-live="polite">
+        <span id="status-system" class="status-pill status-pill--warn" title="Core system readiness">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">System Booting</span>
+        </span>
         <span id="status-camera" class="status-pill status-pill--idle" title="Camera status">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-label">Camera Standby</span>
         </span>
         <span id="status-ai" class="status-pill status-pill--idle" title="AI Engine status">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-label">AI Unloaded</span>
+          <span class="status-label">AI Standby</span>
         </span>
       </div>
     </header>
 
-    <!-- Primary Viewport & Overlay Workspace -->
+    <!-- Primary Application Container -->
     <main class="app-main" role="main">
       <!-- Vision Stage (Camera + Canvas Layers) -->
       <section id="vision-stage" class="vision-stage" aria-label="Arcane Vision Viewport">
@@ -65,7 +69,7 @@
           aria-label="Real-time vision overlay canvas"
         ></canvas>
 
-        <!-- Foundational Standby Interface (Phase 01 — Milestone 01) -->
+        <!-- Foundational Shell Card (Phase 01 — Milestone 01) -->
         <div id="stage-standby" class="stage-standby">
           <article class="arcane-card standby-card">
             <div class="standby-crest" aria-hidden="true">
@@ -74,15 +78,15 @@
               <span class="crest-core">◈</span>
             </div>
 
-            <p class="eyebrow-tag">Starless Studio · v<span id="app-version">0.1.0-dev</span></p>
+            <p class="eyebrow-tag">Starless Studio · Core System v<span id="app-version">0.1.0-dev</span></p>
             <h2 class="standby-heading">ARCANIS — The Arcane Vision Engine</h2>
             <p class="standby-description">
-              Foundation architecture initialized. Camera activation, MediaPipe AI loading, and real-time vision modules are staged for upcoming Phase 01 &amp; Phase 02 milestones.
+              Personal Intelligence &amp; Computer Vision Platform foundation active. Core managers, event bus, storage layer, and Free AI provider service are initialized and awaiting Milestone 02.
             </p>
 
-            <dl class="system-readout" aria-label="Foundation System Status">
+            <dl class="system-readout" aria-label="Core System Status">
               <div class="readout-item">
-                <dt>Engine State</dt>
+                <dt>Core Status</dt>
                 <dd id="readout-init">Initializing…</dd>
               </div>
               <div class="readout-item">
@@ -90,8 +94,16 @@
                 <dd id="readout-mode">Camera Mode</dd>
               </div>
               <div class="readout-item">
-                <dt>Profile</dt>
-                <dd id="readout-profile">Balanced</dd>
+                <dt>Storage Layer</dt>
+                <dd id="readout-storage">Checking…</dd>
+              </div>
+              <div class="readout-item">
+                <dt>AI Provider</dt>
+                <dd id="readout-ai-provider">Checking…</dd>
+              </div>
+              <div class="readout-item">
+                <dt>Web Capabilities</dt>
+                <dd id="readout-capabilities">Checking…</dd>
               </div>
               <div class="readout-item">
                 <dt>PWA Worker</dt>
@@ -114,7 +126,7 @@
         </div>
       </section>
 
-      <!-- Dedicated Context Panel (Active Mode Info / Future Feature Panels) -->
+      <!-- Dedicated Context Panel (Navigation Placeholder Drawer) -->
       <aside
         id="mode-panel"
         class="mode-panel"
@@ -138,7 +150,7 @@
       </aside>
     </main>
 
-    <!-- Mobile-First 7-Mode Arcane Navigation Rail -->
+    <!-- Mobile-First Navigation Rail Placeholder -->
     <nav class="hud-nav" aria-label="ARCANIS Application Modes">
       <ul class="nav-list" role="tablist">
         <li class="nav-item" role="presentation">
@@ -191,6 +203,6 @@
   </div>
 
   <!-- Vanilla ES Module Entry Point -->
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>

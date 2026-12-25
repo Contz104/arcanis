@@ -97,10 +97,10 @@
 }
 
 .arcane-btn--primary {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 92, 246, 0.24));
-  border-color: rgba(0, 229, 255, 0.5);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(139, 92, 246, 0.24));
+  border-color: var(--border-gold);
   color: var(--color-text-main);
-  box-shadow: var(--glow-cyan);
+  box-shadow: var(--glow-gold);
 }
 
 .arcane-btn--ghost {

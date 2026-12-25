@@ -22,13 +22,13 @@
 
 .crest-ring--outer {
   inset: 0;
-  border: 1px solid rgba(0, 229, 255, 0.45);
-  box-shadow: var(--glow-cyan);
+  border: 1.5px solid var(--border-gold);
+  box-shadow: var(--glow-gold);
 }
 
 .crest-ring--inner {
   inset: 10px;
-  border: 1px dashed rgba(139, 92, 246, 0.55);
+  border: 1px dashed rgba(0, 229, 255, 0.5);
 }
 
 .crest-core {
@@ -123,7 +123,7 @@
 .mode-panel-title {
   margin: 0;
   font-size: 1rem;
-  color: var(--color-accent-cyan);
+  color: var(--color-accent-gold);
 }
 
 .mode-panel-body {

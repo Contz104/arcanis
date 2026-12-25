@@ -1,16 +1,17 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Main UI & 7-Mode Navigation Manager (Foundation)
+ * Main UI & Navigation Shell Manager (Phase 01 — Milestone 01)
  */
 
-import { APP_MODES, MODE_METADATA } from '../utils/constants.js';
+import { APP_MODES, MODE_METADATA, SYSTEM_EVENTS } from '../utils/constants.js';
 
 export class UIManager {
   /**
-   * @param {{ appState: import('../state.js').appState }} deps
+   * @param {{ appState: import('../core/state-manager.js').StateManager, eventManager?: import('../core/event-manager.js').EventManager | null }} deps
    */
-  constructor({ appState }) {
+  constructor({ appState, eventManager = null }) {
     this.appState = appState;
+    this.eventManager = eventManager;
     this.rootEl = document.getElementById('arcanis-app');
     this.navButtons = Array.from(document.querySelectorAll('.nav-btn[data-mode]'));
     this.modePanel = document.getElementById('mode-panel');
@@ -42,7 +43,7 @@ export class UIManager {
   }
 
   /**
-   * Switch active application mode cleanly in centralized state.
+   * Switch active application mode cleanly in centralized state and emit event.
    * @param {string} nextMode
    */
   selectMode(nextMode) {
@@ -59,6 +60,13 @@ export class UIManager {
       current: nextMode,
     });
 
+    if (this.eventManager) {
+      this.eventManager.emit(SYSTEM_EVENTS.MODE_CHANGED, {
+        previous: current,
+        current: nextMode,
+      });
+    }
+
     if (nextMode === APP_MODES.CAMERA) {
       this.hideModePanel();
     } else {
@@ -74,6 +82,7 @@ export class UIManager {
     if (this.rootEl) {
       this.rootEl.dataset.mode = state.mode.current;
       this.rootEl.dataset.profile = state.performance.profileId;
+      this.rootEl.dataset.readiness = state.system.readiness;
     }
 
     for (const button of this.navButtons) {
@@ -100,7 +109,7 @@ export class UIManager {
     summaryP.textContent = meta.summary;
 
     const statusP = document.createElement('p');
-    statusP.textContent = 'This module is scaffolded in the ARCANIS architecture and reserved for its scheduled development milestone.';
+    statusP.textContent = 'Module architecture is registered in SystemManager and reserved for its scheduled milestone.';
 
     const badge = document.createElement('span');
     badge.className = 'mode-panel-meta';

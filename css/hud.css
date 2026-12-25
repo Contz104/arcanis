@@ -119,14 +119,14 @@
 
 .nav-btn:hover {
   color: var(--color-text-main);
-  background: rgba(0, 229, 255, 0.06);
+  background: rgba(212, 175, 55, 0.08);
 }
 
 .nav-btn.is-active {
-  color: var(--color-accent-cyan);
-  background: rgba(0, 229, 255, 0.1);
-  border-color: var(--border-subtle);
-  box-shadow: var(--glow-cyan);
+  color: var(--color-accent-gold);
+  background: rgba(212, 175, 55, 0.12);
+  border-color: var(--border-gold);
+  box-shadow: var(--glow-gold);
 }
 
 .nav-icon {

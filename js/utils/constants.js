@@ -9,8 +9,27 @@ export const APP_CONFIG = Object.freeze({
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
   VERSION: '0.1.0-dev',
-  PHASE: 'Phase 01 — Foundation',
-  MILESTONE: 'Milestone 01 — Project Setup & Architecture',
+  PHASE: 'Phase 01 — Core System',
+  MILESTONE: 'Milestone 01 — Project Foundation & Architecture',
+});
+
+export const SYSTEM_EVENTS = Object.freeze({
+  APP_BOOTING: 'app:booting',
+  APP_READY: 'app:ready',
+  STATE_CHANGED: 'state:changed',
+  MODE_CHANGED: 'mode:changed',
+  CAPABILITIES_CHECKED: 'system:capabilities-checked',
+  SYSTEM_STATUS_UPDATED: 'system:status-updated',
+  SYSTEM_ERROR: 'system:error',
+  AI_PROVIDER_CHANGED: 'ai:provider-changed',
+});
+
+export const AI_POLICY = Object.freeze({
+  FREE_ONLY: true,
+  PAID_API_ALLOWED: false,
+  AUTO_BILLING_ALLOWED: false,
+  FRONTEND_SECRETS_ALLOWED: false,
+  LOCAL_FALLBACK_REQUIRED: true,
 });
 
 export const PATHS = Object.freeze({
@@ -150,7 +169,16 @@ export const AR_FILTER_PRESETS = Object.freeze([
 ]);
 
 export const STORAGE_KEYS = Object.freeze({
-  SETTINGS: 'arcanis_settings_v1',
-  CALIBRATION: 'arcanis_gaze_calibration_v1',
+  SETTINGS: 'settings_v1',
+  CALIBRATION: 'gaze_calibration_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
+  INDEXED_DB_VERSION: 1,
+});
+
+export const STORAGE_STORES = Object.freeze({
+  SESSIONS: 'sessions',
+  SCAN_HISTORY: 'scanHistory',
+  MISSIONS: 'missions',
+  ATLAS_LOCATIONS: 'atlasLocations',
+  LOGS: 'logs',
 });
