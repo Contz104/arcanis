@@ -35,6 +35,10 @@ import { DataAnalysisEngine, MODULE_META as dataAnalysisEngineMeta } from '../in
 import { MODULE_META as statAnalyzerMeta } from '../intelligence/statistical-analyzer.js';
 import { MODULE_META as patternAnalyzerMeta } from '../intelligence/pattern-analyzer.js';
 import { MODULE_META as infoProcessorMeta } from '../intelligence/information-processor.js';
+import { ObjectDetectionEngine, MODULE_META as objectDetectorMeta } from '../intelligence/object-detector.js';
+import { MODULE_META as objectClassifierMeta } from '../intelligence/object-classifier.js';
+import { VisualRecognitionManager, MODULE_META as recognitionManagerMeta } from '../intelligence/visual-recognition-manager.js';
+import { MODULE_META as detectionOverlayMeta } from '../rendering/detection-overlay.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
@@ -43,6 +47,7 @@ import { StatusManager } from '../ui/status-manager.js';
 import { ActivityManager } from '../ui/activity-manager.js';
 import { MODULE_META as intelligenceViewMeta } from '../ui/intelligence-view.js';
 import { MODULE_META as dataAnalysisViewMeta } from '../ui/data-analysis-view.js';
+import { MODULE_META as recognitionViewMeta } from '../ui/recognition-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -128,6 +133,17 @@ export class ArcanisApp {
       eventManager: this.eventManager,
     });
     this.cameraManager = new CameraManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
+    this.objectDetectionEngine = new ObjectDetectionEngine({
+      providerManager: this.aiProviderService,
+      localProcessingEngine: this.localProcessingEngine,
+    });
+    this.visualRecognitionManager = new VisualRecognitionManager({
+      objectDetector: this.objectDetectionEngine,
+      cameraManager: this.cameraManager,
+      storageService: this.storageService,
       stateManager: this.stateManager,
       eventManager: this.eventManager,
     });
@@ -229,8 +245,13 @@ export class ArcanisApp {
       statAnalyzerMeta,
       patternAnalyzerMeta,
       infoProcessorMeta,
+      objectDetectorMeta,
+      objectClassifierMeta,
+      recognitionManagerMeta,
+      detectionOverlayMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
+      recognitionViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -277,6 +298,7 @@ export class ArcanisApp {
       await this.refreshIntelligenceDiagnostics({ silent: true });
 
       await this.dataAnalysisEngine.init();
+      await this.visualRecognitionManager.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
       this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, {
@@ -375,6 +397,7 @@ export class ArcanisApp {
       providerManager: this.aiProviderService,
       processingPipeline: this.processingPipeline,
       dataAnalysisEngine: this.dataAnalysisEngine,
+      recognitionManager: this.visualRecognitionManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

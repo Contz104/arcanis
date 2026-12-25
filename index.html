@@ -169,7 +169,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.7.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.8.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -724,8 +724,153 @@
                   </div>
                 </div>
                 <p class="camera-privacy-note">
-                  Note: The LIVE indicator indicates an active local preview stream only. MediaPipe Face &amp; Iris AI detection is scheduled for the next milestone.
+                  Note: The LIVE indicator indicates an active local preview stream only. Visual Recognition below processes frames strictly on-device with zero uploads.
                 </p>
+              </div>
+            </section>
+
+            <!-- PHASE 02 MILESTONE 02: VISUAL RECOGNITION SYSTEM -->
+            <section class="hud-panel" aria-labelledby="recog-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 02 · Milestone 02</p>
+                  <h2 id="recog-dashboard-heading" class="hud-section-title">Visual Recognition System</h2>
+                </div>
+                <span class="hud-status hud-status--purple">NON-BIOMETRIC</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Recognition Status</span>
+                    <span id="recog-status-val" class="overview-metric__value overview-metric__value--cyan">IDLE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Model Status</span>
+                    <span id="recog-model-status-val" class="overview-metric__value overview-metric__value--warn">UNAVAILABLE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Processing Time</span>
+                    <span id="recog-time-val" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Inference Profile</span>
+                    <span id="recog-profile-val" class="overview-metric__value overview-metric__value--warn">Balanced (350ms · max 6)</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Objects In Frame</span>
+                    <span id="recog-count-val" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+
+                <div id="recog-error-banner" class="camera-error-box" role="alert" style="margin-top:12px;" hidden></div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-recog-init-model" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Load Detection Model
+                  </button>
+                  <button id="btn-recog-start" type="button" class="hud-btn hud-btn--primary hud-btn--sm" disabled>
+                    Start Live Recognition
+                  </button>
+                  <button id="btn-recog-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                    Pause
+                  </button>
+                  <button id="btn-recog-stop" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                    Stop
+                  </button>
+                </div>
+
+                <p class="camera-privacy-note">
+                  Model: <strong>EfficientDet-Lite0 (float16)</strong> · MediaPipe Tasks Vision (Apache 2.0 Free Open-Source · 80 COCO object categories). Predictions are probabilistic estimates, never biometric identification.
+                </p>
+              </div>
+            </section>
+
+            <!-- Image Upload Recognition Panel -->
+            <section class="hud-panel" aria-labelledby="recog-upload-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">On-Device Image Inspection</p>
+                  <h2 id="recog-upload-heading" class="hud-section-title">Image Upload Recognition</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">LOCAL DECODE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="recog-upload-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◎</span>
+                  <h3 class="hud-empty-state__title">No Image Selected</h3>
+                  <p class="hud-empty-state__desc">
+                    Choose a local JPEG, PNG, WebP, GIF, or BMP image to detect supported COCO object categories entirely on your device. Images are never uploaded.
+                  </p>
+                </div>
+
+                <div id="recog-upload-preview-wrap" class="recog-upload-wrap" hidden>
+                  <canvas id="recog-upload-canvas" class="recog-upload-canvas" aria-label="Uploaded image with object detection boxes"></canvas>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-recog-choose-img" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Choose Image
+                  </button>
+                  <input id="input-recog-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+                  <button id="btn-recog-run-img" type="button" class="hud-btn hud-btn--primary hud-btn--sm" disabled>
+                    Detect Objects
+                  </button>
+                  <button id="btn-recog-clear-img" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                    Clear Image
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Detected Objects & Categories Panel -->
+            <section class="hud-panel" aria-labelledby="recog-objects-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Temporary Session Labels</p>
+                  <h2 id="recog-objects-heading" class="hud-section-title">Detected Objects &amp; Categories</h2>
+                </div>
+                <button id="btn-recog-send-analysis" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                  Analyze Metadata
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="recog-objects-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">⌖</span>
+                  <h3 class="hud-empty-state__title">No Objects Detected Yet</h3>
+                  <p class="hud-empty-state__desc">
+                    Start live camera recognition or run detection on a local image to inspect temporary Object IDs, categories, confidence bands, and bounding boxes.
+                  </p>
+                </div>
+
+                <ul id="recog-objects-list" class="recog-objects-list" hidden></ul>
+                <div id="recog-categories-chart" class="da-viz-stack" style="margin-top:12px;"></div>
+              </div>
+            </section>
+
+            <!-- Recognition History Panel -->
+            <section class="hud-panel" aria-labelledby="recog-history-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · recognition_history</p>
+                  <h2 id="recog-history-heading" class="hud-section-title">Recognition History</h2>
+                </div>
+                <button id="btn-recog-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear History
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="recog-history-list" class="da-history-list" hidden></ul>
+                <div id="recog-history-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Recognition Sessions Stored</h3>
+                  <p class="hud-empty-state__desc">
+                    Only non-sensitive recognition metadata (categories, counts, timing, model) is stored locally — never raw video or uploaded image bytes.
+                  </p>
+                </div>
               </div>
             </section>
           </div>
@@ -1129,6 +1274,7 @@
                       <option value="app_activity">Activity History (app_activity)</option>
                       <option value="vision_sessions">Vision Sessions (vision_sessions)</option>
                       <option value="intelligence_history">Intelligence History (intelligence_history)</option>
+                      <option value="recognition_history">Recognition History (recognition_history)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -1169,7 +1315,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.7.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.8.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

@@ -6,7 +6,7 @@
  * Status Toasts via StateManager and EventManager without tight coupling.
  */
 
-import { APP_CONFIG, SYSTEM_EVENTS } from '../utils/constants.js';
+import { APP_CONFIG, APP_MODES, SYSTEM_EVENTS } from '../utils/constants.js';
 import { NavigationManager } from './navigation-manager.js';
 import { DashboardView } from './dashboard-view.js';
 import { ModalManager } from './modal-manager.js';
@@ -14,6 +14,7 @@ import { SettingsManager } from './settings.js';
 import { CameraControls } from '../camera/camera-controls.js';
 import { IntelligenceView } from './intelligence-view.js';
 import { DataAnalysisView } from './data-analysis-view.js';
+import { RecognitionView } from './recognition-view.js';
 
 export class UIManager {
   /**
@@ -35,6 +36,7 @@ export class UIManager {
     providerManager,
     processingPipeline,
     dataAnalysisEngine,
+    recognitionManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -70,6 +72,24 @@ export class UIManager {
       eventManager: this.eventManager,
       modalManager: this.modalManager,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
+    this.recognitionView = new RecognitionView({
+      recognitionManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      modalManager: this.modalManager,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+      onSendToDataAnalysis: (metadataJson) => {
+        if (this.dataAnalysisView.elements.inputTextarea) {
+          this.dataAnalysisView.elements.inputTextarea.value = metadataJson;
+          this.dataAnalysisView._validateLiveInput();
+        }
+        this.navigationManager.navigate(APP_MODES.INTELLIGENCE);
+        this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
+          message: 'Visual recognition metadata loaded into Data Analysis.',
+          variant: 'cyan',
+        });
+      },
     });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
@@ -111,6 +131,7 @@ export class UIManager {
     this.intelligenceView.init();
     this.dataAnalysisView.init();
     this.cameraControls.init();
+    this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
 
@@ -135,6 +156,7 @@ export class UIManager {
     this.intelligenceView.render(state);
     this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
+    this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
   }

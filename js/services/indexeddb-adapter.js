@@ -48,6 +48,14 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.RECOGNITION_HISTORY,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_inputType', keyPath: 'inputType', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [

@@ -82,12 +82,13 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.7.0-dev`
-- **Current Stage:** `Phase 02 — Intelligence & Information (Milestone 01 Complete)`
+- **Current Version:** `0.8.0-dev`
+- **Current Stage:** `Phase 02 — Intelligence & Information (Milestone 02 Complete)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
-  - `Phase 02 · Milestone 01` — Data Analysis & Information Processing (`StatisticalAnalyzer`, `PatternAnalyzer`, `InformationProcessor`, `DataAnalysisEngine`, Reusable Visualizations, IndexedDB Analysis History)
-- **Next Milestone:** `Phase 02 · Milestone 02` (awaiting approval)
+  - `Phase 02 · Milestone 01` — Data Analysis & Information Processing
+  - `Phase 02 · Milestone 02` — Visual Recognition System (MediaPipe Tasks Vision `ObjectDetector` + EfficientDet-Lite0 COCO 80-Class On-Device Model, Temporary Non-Biometric Labels, Multi-Object Bounding Box Overlay, Live Camera & Local Image Upload Recognition, IndexedDB `recognition_history`)
+- **Next Milestone:** `Phase 02 · Milestone 03` (awaiting approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

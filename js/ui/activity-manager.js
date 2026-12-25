@@ -163,6 +163,30 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.ANALYSIS_HISTORY_CLEARED, () => {
       this.record('Analysis', 'Cleared local analysis history.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_STARTED, ({ inputType }) => {
+      this.record('Vision', `Visual recognition started (${inputType}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_COMPLETED, ({ inputType, objectCount, processingDurationMs }) => {
+      this.record('Vision', `Recognition completed (${inputType}): ${objectCount} object(s) in ${processingDurationMs}ms.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_PAUSED, () => {
+      this.record('Vision', 'Live visual recognition paused.', 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_STOPPED, ({ reason }) => {
+      this.record('Vision', `Live visual recognition stopped (${reason}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_FAILED, ({ inputType, error }) => {
+      this.record('Vision', `Recognition error (${inputType}): ${error}`, 'error');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_HISTORY_CLEARED, () => {
+      this.record('Vision', 'Cleared local recognition history.', 'warn');
+    });
   }
 
   /**

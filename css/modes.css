@@ -804,3 +804,63 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Visual Recognition System (Phase 02 — Milestone 02) */
+.recog-upload-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: rgba(11, 11, 22, 0.78);
+  border: 1px solid var(--border-gold);
+}
+
+.recog-upload-wrap[hidden] {
+  display: none;
+}
+
+.recog-upload-canvas {
+  max-width: 100%;
+  max-height: 52dvh;
+  height: auto;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.recog-objects-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recog-object-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.65);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--color-accent-gold);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recog-object-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--color-text-main);
+}
+
+.recog-object-item__meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}

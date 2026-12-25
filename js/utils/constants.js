@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.7.0-dev',
+  VERSION: '0.8.0-dev',
   PHASE: 'Phase 02 — Intelligence & Information',
-  MILESTONE: 'Milestone 01 — Data Analysis & Information Processing',
+  MILESTONE: 'Milestone 02 — Visual Recognition System',
 });
 
 export const PATHS = Object.freeze({
@@ -56,6 +56,14 @@ export const SYSTEM_EVENTS = Object.freeze({
   ANALYSIS_CANCELLED: 'analysis:cancelled',
   ANALYSIS_RESULT_SAVED: 'analysis:result-saved',
   ANALYSIS_HISTORY_CLEARED: 'analysis:history-cleared',
+  RECOGNITION_STARTED: 'recognition:started',
+  RECOGNITION_COMPLETED: 'recognition:completed',
+  RECOGNITION_FAILED: 'recognition:failed',
+  RECOGNITION_PAUSED: 'recognition:paused',
+  RECOGNITION_STOPPED: 'recognition:stopped',
+  RECOGNITION_OBJECT_DETECTED: 'recognition:object-detected',
+  RECOGNITION_HISTORY_SAVED: 'recognition:history-saved',
+  RECOGNITION_HISTORY_CLEARED: 'recognition:history-cleared',
   TOAST_SHOW: 'ui:toast',
   CAMERA_REQUEST: 'camera:request',
   CAMERA_STARTED: 'camera:started',
@@ -120,6 +128,52 @@ export const PROCESSING_METHODS = Object.freeze({
   LOCAL_AI: 'Local AI',
   EXTERNAL_AI: 'External AI',
   SIMULATED: 'Simulated',
+});
+
+export const RECOGNITION_STATUSES = Object.freeze({
+  IDLE: 'IDLE',
+  LOADING_MODEL: 'LOADING MODEL',
+  MODEL_READY: 'MODEL READY',
+  RUNNING: 'RUNNING',
+  PAUSED: 'PAUSED',
+  STOPPED: 'STOPPED',
+  ERROR: 'ERROR',
+});
+
+export const RECOGNITION_MODEL_INFO = Object.freeze({
+  id: 'mediapipe-efficientdet-lite0',
+  name: 'EfficientDet-Lite0 (float16)',
+  version: '1.0',
+  library: 'MediaPipe Tasks Vision v0.10.14',
+  license: 'Apache 2.0 (Free Open-Source)',
+  categorySet: 'COCO (80 common object categories)',
+  esmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+  wasmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
+  modelUrl: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+});
+
+export const RECOGNITION_PROFILES = Object.freeze({
+  performance: Object.freeze({
+    id: 'performance',
+    label: 'Performance Mode',
+    intervalMs: 700,
+    maxResults: 4,
+    scoreThreshold: 0.45,
+  }),
+  balanced: Object.freeze({
+    id: 'balanced',
+    label: 'Balanced Mode',
+    intervalMs: 350,
+    maxResults: 6,
+    scoreThreshold: 0.35,
+  }),
+  quality: Object.freeze({
+    id: 'quality',
+    label: 'Quality Mode',
+    intervalMs: 180,
+    maxResults: 10,
+    scoreThreshold: 0.28,
+  }),
 });
 
 export const PWA_STATUSES = Object.freeze({
@@ -447,7 +501,7 @@ export const STORAGE_KEYS = Object.freeze({
   LAST_PAGE: 'last_page_v1',
   CALIBRATION: 'gaze_calibration_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 2,
+  INDEXED_DB_VERSION: 3,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -457,6 +511,7 @@ export const STORAGE_STORES = Object.freeze({
   APP_ACTIVITY: 'app_activity',
   VISION_SESSIONS: 'vision_sessions',
   INTELLIGENCE_HISTORY: 'intelligence_history',
+  RECOGNITION_HISTORY: 'recognition_history',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
