@@ -1,0 +1,156 @@
+/**
+ * ARCANIS — The Arcane Vision Engine
+ * Genuine System Activity History Manager (Milestone 02)
+ *
+ * Listens to real EventManager signals and renders chronological Activity Log
+ * items or the reusable Empty State component. Never fabricates fake events.
+ */
+
+import { SYSTEM_EVENTS } from '../utils/constants.js';
+
+const MAX_ENTRIES = 24;
+
+export class ActivityManager {
+  /**
+   * @param {{ stateManager: import('../core/state-manager.js').StateManager, eventManager: import('../core/event-manager.js').EventManager }} deps
+   */
+  constructor({ stateManager, eventManager }) {
+    this.stateManager = stateManager;
+    this.eventManager = eventManager;
+    this.listEl = null;
+    this.emptyEl = null;
+    this.clearBtn = null;
+    this._counter = 0;
+  }
+
+  /**
+   * Subscribe early to EventManager so boot-time events are genuinely captured.
+   */
+  attachListeners() {
+    this.eventManager.on(SYSTEM_EVENTS.APP_BOOTING, ({ version }) => {
+      this.record('System', `Application initialized (v${version}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAPABILITIES_CHECKED, (caps) => {
+      const count = Object.values(caps || {}).filter(Boolean).length;
+      this.record('Core', `Browser capabilities checked (${count} supported APIs detected).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.UI_LOADED, () => {
+      this.record('HUD', 'Interface and HUD components loaded.', 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.APP_READY, ({ readiness }) => {
+      this.record('Core', `Core system status: ${String(readiness).toUpperCase()}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MODE_CHANGED, ({ label }) => {
+      this.record('Nav', `Switched view to ${label}.`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MODULE_UNAVAILABLE, ({ label, status }) => {
+      this.record('Module', `${label} module is currently ${status}.`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SETTINGS_UPDATED, ({ summary }) => {
+      this.record('Settings', `Settings updated: ${summary}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.NETWORK_CHANGED, ({ online }) => {
+      this.record('Network', online ? 'Connection restored (ONLINE).' : 'Network offline detected (OFFLINE).', online ? 'info' : 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SYSTEM_ERROR, ({ context, message }) => {
+      this.record('Error', `${context}: ${message}`, 'error');
+    });
+  }
+
+  /**
+   * Bind DOM targets once the interface is mounted.
+   */
+  mount() {
+    if (typeof document === 'undefined') return;
+    this.listEl = document.getElementById('activity-log-list');
+    this.emptyEl = document.getElementById('activity-empty-state');
+    this.clearBtn = document.getElementById('btn-clear-activity');
+
+    if (this.clearBtn) {
+      this.clearBtn.addEventListener('click', () => {
+        this.clear();
+      });
+    }
+
+    this.render(this.stateManager.getState());
+  }
+
+  /**
+   * Append a genuine timestamped activity entry into centralized state.
+   * @param {string} category
+   * @param {string} message
+   * @param {'info' | 'warn' | 'purple' | 'error'} [level='info']
+   */
+  record(category, message, level = 'info') {
+    this._counter += 1;
+    const now = new Date();
+    const time = now.toTimeString().slice(0, 8);
+    const entry = {
+      id: `act-${this._counter}`,
+      category,
+      message,
+      level,
+      time,
+    };
+
+    const current = this.stateManager.getSlice('activity').entries || [];
+    const next = [entry, ...current].slice(0, MAX_ENTRIES);
+    this.stateManager.updateSlice('activity', { entries: next });
+    this.eventManager.emit(SYSTEM_EVENTS.ACTIVITY_RECORDED, entry);
+  }
+
+  /**
+   * Clear visible activity history and reveal the Empty State component.
+   */
+  clear() {
+    this.stateManager.updateSlice('activity', { entries: [] });
+  }
+
+  /**
+   * Render current activity entries into the Activity Panel.
+   * @param {object} state
+   */
+  render(state) {
+    if (!this.listEl || !this.emptyEl) return;
+
+    const entries = state.activity?.entries || [];
+    this.listEl.replaceChildren();
+
+    if (entries.length === 0) {
+      this.listEl.hidden = true;
+      this.emptyEl.hidden = false;
+      return;
+    }
+
+    this.emptyEl.hidden = true;
+    this.listEl.hidden = false;
+
+    for (const entry of entries) {
+      const li = document.createElement('li');
+      li.className = `hud-activity-item hud-activity-item--${entry.level}`;
+
+      const tag = document.createElement('span');
+      tag.className = 'hud-activity-item__tag';
+      tag.textContent = entry.category;
+
+      const msg = document.createElement('span');
+      msg.className = 'hud-activity-item__msg';
+      msg.textContent = entry.message;
+
+      const time = document.createElement('time');
+      time.className = 'hud-activity-item__time';
+      time.textContent = entry.time;
+
+      li.append(tag, msg, time);
+      this.listEl.appendChild(li);
+    }
+  }
+}

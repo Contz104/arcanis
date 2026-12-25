@@ -1,81 +1,76 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Main UI & Navigation Shell Manager (Phase 01 — Milestone 01)
+ * Master UI Orchestrator (Phase 01 — Milestone 02)
+ *
+ * Coordinates Navigation, Dashboard, Activity Panel, Settings, Modals, and
+ * Status Toasts via StateManager and EventManager without tight coupling.
  */
 
-import { APP_MODES, MODE_METADATA, SYSTEM_EVENTS } from '../utils/constants.js';
+import { APP_CONFIG, SYSTEM_EVENTS } from '../utils/constants.js';
+import { NavigationManager } from './navigation-manager.js';
+import { DashboardView } from './dashboard-view.js';
+import { ModalManager } from './modal-manager.js';
+import { SettingsManager } from './settings.js';
 
 export class UIManager {
   /**
-   * @param {{ appState: import('../core/state-manager.js').StateManager, eventManager?: import('../core/event-manager.js').EventManager | null }} deps
+   * @param {{
+   *   appState: import('../core/state-manager.js').StateManager,
+   *   eventManager: import('../core/event-manager.js').EventManager,
+   *   systemManager: import('../core/system-manager.js').SystemManager,
+   *   storageService: import('../services/storage-service.js').StorageService,
+   *   activityManager: import('./activity-manager.js').ActivityManager,
+   * }} deps
    */
-  constructor({ appState, eventManager = null }) {
+  constructor({ appState, eventManager, systemManager, storageService, activityManager }) {
     this.appState = appState;
     this.eventManager = eventManager;
-    this.rootEl = document.getElementById('arcanis-app');
-    this.navButtons = Array.from(document.querySelectorAll('.nav-btn[data-mode]'));
-    this.modePanel = document.getElementById('mode-panel');
-    this.modePanelTitle = document.getElementById('mode-panel-title');
-    this.modePanelBody = document.getElementById('mode-panel-body');
-    this.closePanelBtn = document.getElementById('btn-close-panel');
+    this.systemManager = systemManager;
+    this.storageService = storageService;
+    this.activityManager = activityManager;
+
+    this.rootEl = null;
+    this.modalManager = new ModalManager();
+    this.navigationManager = new NavigationManager({
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+    });
+    this.dashboardView = new DashboardView({
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      onNavigate: (mode) => this.navigationManager.navigate(mode),
+      onOpenDiagnostics: () => this.openDiagnosticsModal(),
+    });
+    this.settingsManager = new SettingsManager({
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      onOpenDiagnostics: () => this.openDiagnosticsModal(),
+      onRequestReset: () => this.openResetConfirmationModal(),
+    });
   }
 
   /**
-   * Bind foundational navigation listeners without starting camera or future features.
+   * Restore persisted UI preferences and mount all Milestone 02 HUD controllers.
    */
   init() {
-    for (const button of this.navButtons) {
-      button.addEventListener('click', () => {
-        const nextMode = button.dataset.mode;
-        if (nextMode) {
-          this.selectMode(nextMode);
-        }
-      });
-    }
+    this.settingsManager.loadPersistedSettings();
 
-    if (this.closePanelBtn) {
-      this.closePanelBtn.addEventListener('click', () => {
-        this.hideModePanel();
-      });
-    }
+    if (typeof document === 'undefined') return;
+
+    this.rootEl = document.getElementById('arcanis-app');
+    this.modalManager.init();
+    this.navigationManager.init();
+    this.dashboardView.init();
+    this.settingsManager.init();
+    this.activityManager.mount();
 
     this.render(this.appState.getState());
+    this.eventManager.emit(SYSTEM_EVENTS.UI_LOADED, { version: APP_CONFIG.VERSION });
   }
 
   /**
-   * Switch active application mode cleanly in centralized state and emit event.
-   * @param {string} nextMode
-   */
-  selectMode(nextMode) {
-    const current = this.appState.getState().mode.current;
-    if (nextMode === current) {
-      if (nextMode !== APP_MODES.CAMERA) {
-        this._openModePlaceholder(nextMode);
-      }
-      return;
-    }
-
-    this.appState.updateSlice('mode', {
-      previous: current,
-      current: nextMode,
-    });
-
-    if (this.eventManager) {
-      this.eventManager.emit(SYSTEM_EVENTS.MODE_CHANGED, {
-        previous: current,
-        current: nextMode,
-      });
-    }
-
-    if (nextMode === APP_MODES.CAMERA) {
-      this.hideModePanel();
-    } else {
-      this._openModePlaceholder(nextMode);
-    }
-  }
-
-  /**
-   * Synchronize root attributes and active navigation states with state store.
+   * Synchronize all UI views cleanly with centralized state.
    * @param {object} state
    */
   render(state) {
@@ -83,39 +78,82 @@ export class UIManager {
       this.rootEl.dataset.mode = state.mode.current;
       this.rootEl.dataset.profile = state.performance.profileId;
       this.rootEl.dataset.readiness = state.system.readiness;
+      this.rootEl.dataset.reducedMotion = String(Boolean(state.settings.reducedMotion));
     }
 
-    for (const button of this.navButtons) {
-      const isActive = button.dataset.mode === state.mode.current;
-      button.classList.toggle('is-active', isActive);
-      button.setAttribute('aria-selected', String(isActive));
-    }
+    this.navigationManager.render(state);
+    this.dashboardView.render(state);
+    this.settingsManager.render(state);
+    this.activityManager.render(state);
   }
 
-  hideModePanel() {
-    if (this.modePanel) {
-      this.modePanel.hidden = true;
+  /**
+   * Open the real-time System Diagnostics & Module Readiness modal.
+   */
+  openDiagnosticsModal() {
+    const state = this.appState.getState();
+    const caps = state.system.capabilities || {};
+    const summary = this.systemManager.getModuleSummary();
+
+    const container = document.createElement('div');
+
+    const intro = document.createElement('p');
+    intro.textContent = 'Live diagnostic snapshot reported by SystemManager. Unimplemented hardware/AI services are accurately flagged as unloaded.';
+    container.appendChild(intro);
+
+    const dl = document.createElement('dl');
+    dl.className = 'diag-list';
+
+    const rows = [
+      ['Version', `v${state.app.version} (${state.app.milestone})`],
+      ['System Status', state.system.online ? state.system.statusLabel : 'OFFLINE'],
+      ['Modules Tracked', `${summary.active} Active · ${summary.staged} Staged`],
+      ['Camera API / State', `${caps.cameraApi ? 'Supported' : 'Unavailable'} · ${state.camera.displayStatus}`],
+      ['WebAssembly / Canvas 2D', `${caps.webAssembly ? 'Yes' : 'No'} · ${caps.canvas2d ? 'Yes' : 'No'}`],
+      ['Storage Layer', `${state.system.storageMode}${state.system.indexedDbReady ? ' + IndexedDB' : ''}`],
+      ['Free AI Policy', 'STRICT FREE ONLY · No Paid APIs'],
+      ['PWA Worker', state.serviceWorker.status],
+    ];
+
+    for (const [label, value] of rows) {
+      const row = document.createElement('div');
+      row.className = 'diag-row';
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      row.append(dt, dd);
+      dl.appendChild(row);
     }
+
+    container.appendChild(dl);
+
+    this.modalManager.open({
+      title: 'ARCANIS System Diagnostics',
+      content: container,
+      actions: [
+        { label: 'Close', variant: 'primary' },
+      ],
+    });
   }
 
-  _openModePlaceholder(modeId) {
-    const meta = MODE_METADATA[modeId];
-    if (!meta || !this.modePanel || !this.modePanelTitle || !this.modePanelBody) return;
-
-    this.modePanelTitle.textContent = meta.label;
-    this.modePanelBody.replaceChildren();
-
-    const summaryP = document.createElement('p');
-    summaryP.textContent = meta.summary;
-
-    const statusP = document.createElement('p');
-    statusP.textContent = 'Module architecture is registered in SystemManager and reserved for its scheduled milestone.';
-
-    const badge = document.createElement('span');
-    badge.className = 'mode-panel-meta';
-    badge.textContent = `Scheduled: ${meta.milestone}`;
-
-    this.modePanelBody.append(summaryP, statusP, badge);
-    this.modePanel.hidden = false;
+  /**
+   * Open a confirmation modal before resetting local settings.
+   */
+  openResetConfirmationModal() {
+    this.modalManager.open({
+      title: 'Reset Local Preferences?',
+      content: 'This will restore your Performance Profile to Balanced and clear saved ARCANIS HUD preferences in LocalStorage.',
+      actions: [
+        { label: 'Cancel', variant: 'ghost' },
+        {
+          label: 'Confirm Reset',
+          variant: 'primary',
+          onClick: () => {
+            this.settingsManager.resetToDefaults();
+          },
+        },
+      ],
+    });
   }
 }

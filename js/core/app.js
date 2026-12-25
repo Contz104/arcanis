@@ -1,13 +1,18 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Core Application Manager
+ * Core Application Manager (Phase 01 — Milestone 02)
  *
- * Controls application lifecycle, initializes core managers and services,
- * coordinates staged module registration, binds global error safeguards,
- * and boots the foundational ARCANIS interface.
+ * Preserves Milestone 01 core managers & services while orchestrating
+ * ActivityManager, StatusManager, UIManager, and live online/offline tracking.
  */
 
-import { APP_CONFIG, INIT_STATES, PATHS, SYSTEM_EVENTS } from '../utils/constants.js';
+import {
+  APP_CONFIG,
+  INIT_STATES,
+  PATHS,
+  SERVICE_STATUS,
+  SYSTEM_EVENTS,
+} from '../utils/constants.js';
 import { isSecureOrigin } from '../utils/helpers.js';
 import { getCappedDevicePixelRatio } from '../utils/performance.js';
 
@@ -21,8 +26,9 @@ import { AIProviderService } from '../services/ai-provider-service.js';
 
 import { UIManager } from '../ui/ui-manager.js';
 import { StatusManager } from '../ui/status-manager.js';
+import { ActivityManager } from '../ui/activity-manager.js';
 
-// Staged architectural modules (verified for valid imports; NOT activated in Milestone 01)
+// Staged architectural modules (verified for valid imports; NOT activated early)
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
 import { MODULE_META as statisticsUiMeta } from '../ui/statistics-ui.js';
 import { MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
@@ -82,6 +88,10 @@ export class ArcanisApp {
     this.storageService = new StorageService();
     this.permissionService = new PermissionService();
     this.aiProviderService = new AIProviderService({ eventManager: this.eventManager });
+    this.activityManager = new ActivityManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
 
     this.statusManager = null;
     this.uiManager = null;
@@ -89,38 +99,44 @@ export class ArcanisApp {
   }
 
   /**
-   * Execute the ordered Milestone 01 initialization sequence.
+   * Execute the ordered Phase 01 initialization sequence.
    */
   async init() {
     if (this._booted) return this;
     this._booted = true;
 
-    this._bindGlobalErrorHandlers();
+    this.activityManager.attachListeners();
+    this._bindGlobalHandlers();
+
     this.stateManager.updateSlice('app', { initStatus: INIT_STATES.INITIALIZING });
+    this.stateManager.updateSlice('system', { statusLabel: SERVICE_STATUS.INITIALIZING });
     this.eventManager.emit(SYSTEM_EVENTS.APP_BOOTING, { version: APP_CONFIG.VERSION });
 
     try {
-      // 1. Register active core managers and staged modules
+      // 1. Register core and staged modules
       this._registerModules();
 
-      // 2. Detect browser capabilities (read-only, zero permission prompts)
+      // 2. Detect browser capabilities (read-only)
       const capabilities = this.systemManager.detectCapabilities();
 
-      // 3. Initialize foundational services with graceful degradation
+      // 3. Initialize core services with safe fallbacks
       await this._initServices();
 
-      // 4. Initialize foundational UI & status controllers (when DOM is present)
+      // 4. Initialize Milestone 02 HUD & UI controllers
       this._initUI();
 
-      // 5. Query permission states safely without requesting any permission
+      // 5. Inspect permissions passively (never prompts)
       await this._inspectPermissions();
 
-      // 6. Safely register foundational Service Worker where supported
+      // 6. Safely register foundation Service Worker where supported
       await this._registerServiceWorker();
 
-      // 7. Compute readiness state
+      // 7. Mark core readiness accurately (unimplemented modules stay NOT CONNECTED / UNAVAILABLE)
       const readiness = capabilities.canvas2d ? 'ready' : 'degraded';
+      const statusLabel = readiness === 'ready' ? SERVICE_STATUS.READY : SERVICE_STATUS.DEGRADED;
+
       this.systemManager.setReadiness(readiness);
+      this.stateManager.updateSlice('system', { statusLabel });
       this.stateManager.updateSlice('app', { initStatus: INIT_STATES.READY });
 
       const cappedDpr = getCappedDevicePixelRatio(this.stateManager.getState().performance.profileId);
@@ -134,11 +150,12 @@ export class ArcanisApp {
 
       console.info(
         `[${APP_CONFIG.NAME}] ${APP_CONFIG.FULL_NAME} v${APP_CONFIG.VERSION} ready ` +
-          `(${summary.active} core active, ${summary.staged} staged modules, DPR cap=${cappedDpr}).`
+          `(${summary.active} active, ${summary.staged} staged modules, DPR cap=${cappedDpr}).`
       );
     } catch (error) {
       this.systemManager.reportError('App.init', error);
       this.systemManager.setReadiness('error');
+      this.stateManager.updateSlice('system', { statusLabel: SERVICE_STATUS.ERROR });
       this.stateManager.updateSlice('app', { initStatus: INIT_STATES.ERROR });
     }
 
@@ -153,6 +170,10 @@ export class ArcanisApp {
       { name: 'StorageService', implemented: true },
       { name: 'PermissionService', implemented: true },
       { name: 'AIProviderService', implemented: true },
+      { name: 'ActivityManager', implemented: true },
+      { name: 'NavigationManager', implemented: true },
+      { name: 'DashboardView', implemented: true },
+      { name: 'ModalManager', implemented: true },
       { name: 'UIManager', implemented: true },
       { name: 'StatusManager', implemented: true },
     ];
@@ -182,9 +203,10 @@ export class ArcanisApp {
     }
 
     try {
-      const aiSummary = this.aiProviderService.init();
+      this.aiProviderService.init();
+      // Keep honest NOT CONNECTED state until a real free AI provider is implemented
       this.stateManager.updateSlice('system', {
-        aiProvider: aiSummary.activeProviderLabel,
+        aiProvider: SERVICE_STATUS.NOT_CONNECTED,
       });
     } catch (error) {
       this.systemManager.reportError('AIProviderService.init', error);
@@ -194,10 +216,13 @@ export class ArcanisApp {
   _initUI() {
     if (typeof document === 'undefined') return;
 
-    this.statusManager = new StatusManager();
+    this.statusManager = new StatusManager({ eventManager: this.eventManager });
     this.uiManager = new UIManager({
       appState: this.stateManager,
       eventManager: this.eventManager,
+      systemManager: this.systemManager,
+      storageService: this.storageService,
+      activityManager: this.activityManager,
     });
 
     this.stateManager.subscribe((nextState) => {
@@ -206,9 +231,10 @@ export class ArcanisApp {
     });
 
     this.eventManager.on(SYSTEM_EVENTS.SYSTEM_ERROR, (record) => {
-      this.statusManager.showToast(`System Notice: ${record.message}`);
+      this.statusManager.showToast(`System Error: ${record.message}`, 'error');
     });
 
+    this.statusManager.init();
     this.uiManager.init();
     this.statusManager.render(this.stateManager.getState());
   }
@@ -245,7 +271,7 @@ export class ArcanisApp {
     }
   }
 
-  _bindGlobalErrorHandlers() {
+  _bindGlobalHandlers() {
     if (typeof window === 'undefined') return;
 
     window.addEventListener('error', (event) => {
@@ -254,6 +280,24 @@ export class ArcanisApp {
 
     window.addEventListener('unhandledrejection', (event) => {
       this.systemManager.reportError('Window.unhandledrejection', event.reason);
+    });
+
+    window.addEventListener('online', () => {
+      this.stateManager.updateSlice('system', { online: true });
+      this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: true });
+      this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
+        message: 'Network connection restored.',
+        variant: 'cyan',
+      });
+    });
+
+    window.addEventListener('offline', () => {
+      this.stateManager.updateSlice('system', { online: false });
+      this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: false });
+      this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
+        message: 'You are currently offline. Local HUD remains operational.',
+        variant: 'warn',
+      });
     });
   }
 }

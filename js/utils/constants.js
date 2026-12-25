@@ -6,22 +6,36 @@
 export const APP_CONFIG = Object.freeze({
   NAME: 'ARCANIS',
   FULL_NAME: 'ARCANIS — The Arcane Vision Engine',
+  SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.1.0-dev',
+  VERSION: '0.2.0-dev',
   PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 01 — Project Foundation & Architecture',
+  MILESTONE: 'Milestone 02 — Interface & HUD Development',
+});
+
+export const PATHS = Object.freeze({
+  SERVICE_WORKER: './service-worker.js',
+  MANIFEST: './manifest.json',
+  MODEL_FACE_LANDMARKER: './models/face_landmarker.task',
+  WASM_ROOT: './wasm',
 });
 
 export const SYSTEM_EVENTS = Object.freeze({
   APP_BOOTING: 'app:booting',
   APP_READY: 'app:ready',
+  UI_LOADED: 'ui:loaded',
   STATE_CHANGED: 'state:changed',
   MODE_CHANGED: 'mode:changed',
   CAPABILITIES_CHECKED: 'system:capabilities-checked',
   SYSTEM_STATUS_UPDATED: 'system:status-updated',
   SYSTEM_ERROR: 'system:error',
   AI_PROVIDER_CHANGED: 'ai:provider-changed',
+  MODULE_UNAVAILABLE: 'module:unavailable',
+  SETTINGS_UPDATED: 'settings:updated',
+  ACTIVITY_RECORDED: 'activity:recorded',
+  NETWORK_CHANGED: 'network:changed',
+  TOAST_SHOW: 'ui:toast',
 });
 
 export const AI_POLICY = Object.freeze({
@@ -32,18 +46,23 @@ export const AI_POLICY = Object.freeze({
   LOCAL_FALLBACK_REQUIRED: true,
 });
 
-export const PATHS = Object.freeze({
-  SERVICE_WORKER: './service-worker.js',
-  MANIFEST: './manifest.json',
-  MODEL_FACE_LANDMARKER: './models/face_landmarker.task',
-  WASM_ROOT: './wasm',
-});
-
 export const INIT_STATES = Object.freeze({
   UNINITIALIZED: 'uninitialized',
   INITIALIZING: 'initializing',
   READY: 'ready',
   ERROR: 'error',
+});
+
+export const SERVICE_STATUS = Object.freeze({
+  READY: 'READY',
+  INITIALIZING: 'INITIALIZING',
+  OFFLINE: 'OFFLINE',
+  NOT_CONNECTED: 'NOT CONNECTED',
+  UNAVAILABLE: 'UNAVAILABLE',
+  COMING_SOON: 'COMING SOON',
+  NOT_AVAILABLE: 'NOT AVAILABLE',
+  DEGRADED: 'DEGRADED',
+  ERROR: 'ERROR',
 });
 
 export const CAMERA_STATES = Object.freeze({
@@ -63,58 +82,184 @@ export const AI_STATES = Object.freeze({
   ERROR: 'error',
 });
 
+/**
+ * Primary Platform Navigation Views (Milestone 02)
+ */
 export const APP_MODES = Object.freeze({
+  DASHBOARD: 'dashboard',
+  INTELLIGENCE: 'intelligence',
+  VISION: 'vision',
+  COMMUNICATION: 'communication',
+  MISSIONS: 'missions',
+  ATLAS: 'atlas',
+  SETTINGS: 'settings',
+  // Preserved sub-mode identifiers for Stage 03 Vision Engine
   CAMERA: 'camera',
   FACE_SCAN: 'face-scan',
   IRIS_TRACKING: 'iris-tracking',
   EYE_CHALLENGE: 'eye-challenge',
   VISION_STATISTICS: 'vision-statistics',
   AR_FILTER: 'ar-filter',
-  SETTINGS: 'settings',
 });
 
-export const MODE_METADATA = Object.freeze({
-  [APP_MODES.CAMERA]: {
-    label: 'Camera Mode',
-    milestone: 'Phase 01 — Milestone 02+',
-    summary: 'Explicit user-activated live WebRTC camera preview, front/back lens switching, face detection, and live HUD.',
-  },
-  [APP_MODES.FACE_SCAN]: {
-    label: 'Face Scan Mode',
-    milestone: 'Phase 02 — Creative Feature 01',
-    summary: 'Futuristic face-anchored vertical & horizontal scanning lines, landmark lattice, multi-face telemetry, and scan completion state.',
-  },
-  [APP_MODES.IRIS_TRACKING]: {
-    label: 'Iris Tracking Mode',
-    milestone: 'Phase 02 — Core Vision',
-    summary: 'Real-time left/right eye contour and iris reticle visualization with blink and approximate gaze telemetry.',
-  },
-  [APP_MODES.EYE_CHALLENGE]: {
-    label: 'Eye Tracking Challenge',
-    milestone: 'Phase 02 — Creative Feature 02',
-    summary: 'Interactive gaze-driven trial featuring calibration, Novice/Adept/Master difficulties, accuracy tracking, and touch fallback.',
-  },
-  [APP_MODES.VISION_STATISTICS]: {
-    label: 'Vision Statistics',
-    milestone: 'Phase 02 — Creative Feature 03',
-    summary: 'Local-only analytics dashboard for face counts, blink events, FPS, session summaries, and optional IndexedDB history.',
-  },
-  [APP_MODES.AR_FILTER]: {
-    label: 'AR Filter Mode',
-    milestone: 'Phase 02 — Creative Feature 04',
-    summary: 'Landmark-anchored Canvas 2D filters: Arcane Vision, Cyber Scanner, Mystic Aura, Holographic Mask, Iris Glow, and Spectral Vision.',
-  },
-  [APP_MODES.SETTINGS]: {
+export const NAV_ITEMS = Object.freeze([
+  Object.freeze({
+    id: APP_MODES.DASHBOARD,
+    label: 'Dashboard',
+    shortLabel: 'Home',
+    icon: '◈',
+    status: SERVICE_STATUS.READY,
+    available: true,
+    mobilePrimary: true,
+    stage: 'Phase 01 — Core System',
+    description: 'Central ARCANIS command HUD, system overview, module status cards, and live event activity.',
+  }),
+  Object.freeze({
+    id: APP_MODES.INTELLIGENCE,
+    label: 'Intelligence',
+    shortLabel: 'Intel',
+    icon: '✦',
+    status: SERVICE_STATUS.COMING_SOON,
+    available: false,
+    mobilePrimary: true,
+    stage: 'Stage 02 — Intelligence & Information',
+    description: 'Local data analysis, visual recognition, real-time optical heuristics, environmental scanning, and tactical summaries.',
+    plannedFeatures: [
+      'Local Data Analysis & Information Processing',
+      'Visual Recognition (MediaPipe Open-Source Models)',
+      'Real-Time Optical Analysis & Environmental Scanning',
+      'Rule-Based Anomaly Simulation & Tactical Analysis',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.VISION,
+    label: 'Vision',
+    shortLabel: 'Vision',
+    icon: '◎',
+    status: SERVICE_STATUS.COMING_SOON,
+    available: false,
+    mobilePrimary: true,
+    stage: 'Phase 01 M03 & Stage 03 — Vision & Perception',
+    description: 'Explicit-consent WebRTC camera, Face & Iris tracking, Blink & Gaze estimation, Face Scan Mode, Eye Challenge, Vision Statistics, and AR Filters.',
+    plannedFeatures: [
+      'Explicit Camera Engine & Front/Back Lens Switching',
+      'Shared MediaPipe Face & Iris Landmarker Pipeline',
+      'Face Scan Mode & Eye Tracking Challenge (Novice / Adept / Master)',
+      'Vision Statistics Dashboard & 6 AR Filter Presets',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.COMMUNICATION,
+    label: 'Communication',
+    shortLabel: 'Comms',
+    icon: '◇',
+    status: SERVICE_STATUS.NOT_AVAILABLE,
+    available: false,
+    mobilePrimary: false,
+    stage: 'Stage 04 — Communication',
+    description: 'Local agent communication console, centralized notification hub, mission updates, and privacy-sanitized information sharing.',
+    plannedFeatures: [
+      'Local Module & Simulated Agent Communication Console',
+      'Centralized System & Mission Notification Inbox',
+      'Privacy-Sanitized Information Sharing & Export',
+      'Modular Free/Secure Remote Communication Interface',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.MISSIONS,
+    label: 'Missions',
+    shortLabel: 'Missions',
+    icon: '⌖',
+    status: SERVICE_STATUS.NOT_AVAILABLE,
+    available: false,
+    mobilePrimary: true,
+    stage: 'Stage 05 — Mission Assistance',
+    description: 'Personal productivity & simulation mission cards, objective tracking, non-biometric agent profiles, and situation assessment.',
+    plannedFeatures: [
+      'Mission Cards & Six Official Status States',
+      'Objective Creation, Progress Bars & Completion Tracking',
+      'Explicit-Consent Geolocation & Situation Assessment',
+      'User-Created Non-Biometric Agent Profiles',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.ATLAS,
+    label: 'Atlas',
+    shortLabel: 'Atlas',
+    icon: '⊕',
+    status: SERVICE_STATUS.NOT_AVAILABLE,
+    available: false,
+    mobilePrimary: false,
+    stage: 'Stage 06 — Advanced Systems (ARCANIS Atlas)',
+    description: 'Spatial mapping with authorized location markers, saved locations, environmental panels, and offline tactical coordinate grid fallback.',
+    plannedFeatures: [
+      'Free Open-Source Map Interface (Explicit Location Consent)',
+      'Saved Locations & Mission Marker Management',
+      'Offline Canvas Tactical Coordinate Grid Fallback',
+      'Environmental Context Panels',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.SETTINGS,
     label: 'Settings',
-    milestone: 'Phase 02 / Phase 03',
-    summary: 'Configure Performance Profiles, camera preferences, gaze sensitivity, local storage management, and PWA controls.',
-  },
-});
+    shortLabel: 'Settings',
+    icon: '⚙',
+    status: SERVICE_STATUS.READY,
+    available: true,
+    mobilePrimary: false,
+    stage: 'Phase 01 — Core System',
+    description: 'Configure performance profiles, HUD motion preferences, inspect system diagnostics, and manage local browser storage.',
+  }),
+]);
+
+export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
+  Object.freeze({
+    id: APP_MODES.INTELLIGENCE,
+    title: 'Intelligence',
+    icon: '✦',
+    accent: 'cyan',
+    status: SERVICE_STATUS.COMING_SOON,
+    description: 'Local data analysis, optical environmental scanning, and rule-based tactical synthesis.',
+    actionLabel: 'Open Intelligence',
+  }),
+  Object.freeze({
+    id: APP_MODES.VISION,
+    title: 'Vision',
+    icon: '◎',
+    accent: 'gold',
+    status: SERVICE_STATUS.COMING_SOON,
+    description: 'Face & iris tracking, Face Scan Mode, Eye Challenge, Vision Statistics, and AR Filters.',
+    actionLabel: 'Open Vision',
+  }),
+  Object.freeze({
+    id: APP_MODES.COMMUNICATION,
+    title: 'Communication',
+    icon: '◇',
+    accent: 'purple',
+    status: SERVICE_STATUS.NOT_AVAILABLE,
+    description: 'Local agent messaging, mission updates, and privacy-sanitized information sharing.',
+    actionLabel: 'Open Comms',
+  }),
+  Object.freeze({
+    id: APP_MODES.MISSIONS,
+    title: 'Mission Assistance',
+    icon: '⌖',
+    accent: 'gold',
+    status: SERVICE_STATUS.NOT_AVAILABLE,
+    description: 'Personal mission cards, objective tracking, non-biometric profiles, and assessments.',
+    actionLabel: 'Open Missions',
+  }),
+]);
+
+export const MODE_METADATA = Object.freeze(
+  Object.fromEntries(NAV_ITEMS.map((item) => [item.id, item]))
+);
 
 export const PERFORMANCE_PROFILES = Object.freeze({
   PERFORMANCE: Object.freeze({
     id: 'performance',
     label: 'Performance',
+    description: '480p · 15 FPS AI cap · Low effects (best for low-RAM Android devices)',
     targetResolution: { width: 640, height: 480 },
     targetAiFps: 15,
     targetCanvasFps: 30,
@@ -125,6 +270,7 @@ export const PERFORMANCE_PROFILES = Object.freeze({
   BALANCED: Object.freeze({
     id: 'balanced',
     label: 'Balanced',
+    description: '720p · 20 FPS AI cap · Balanced HUD & visual polish (default)',
     targetResolution: { width: 1280, height: 720 },
     targetAiFps: 20,
     targetCanvasFps: 30,
@@ -135,6 +281,7 @@ export const PERFORMANCE_PROFILES = Object.freeze({
   QUALITY: Object.freeze({
     id: 'quality',
     label: 'Quality',
+    description: '720p+ · 25 FPS AI cap · Full visual fidelity (flagship & desktop)',
     targetResolution: { width: 1280, height: 720 },
     targetAiFps: 25,
     targetCanvasFps: 30,

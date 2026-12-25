@@ -2,8 +2,8 @@
  * ARCANIS — The Arcane Vision Engine
  * Core State Manager (Centralized Reactive Global Store)
  *
- * Manages global application state, tracks active mode and system readiness,
- * and broadcasts controlled state updates through EventManager.
+ * Manages global application state, tracks active navigation view, system status,
+ * preferences, and activity records while broadcasting updates via EventManager.
  */
 
 import {
@@ -13,10 +13,15 @@ import {
   CAMERA_STATES,
   INIT_STATES,
   PERFORMANCE_PROFILES,
+  SERVICE_STATUS,
   SYSTEM_EVENTS,
 } from '../utils/constants.js';
 
 export function createInitialState() {
+  const isOnline = typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
+    ? navigator.onLine
+    : true;
+
   return {
     app: {
       name: APP_CONFIG.NAME,
@@ -28,25 +33,30 @@ export function createInitialState() {
     },
     system: {
       readiness: 'booting',
+      statusLabel: SERVICE_STATUS.INITIALIZING,
+      online: isOnline,
       capabilities: {},
       modules: {},
       lastError: null,
       storageMode: 'checking',
       indexedDbReady: false,
-      aiProvider: 'none',
+      aiProvider: SERVICE_STATUS.NOT_CONNECTED,
+      visionEngineStatus: SERVICE_STATUS.UNAVAILABLE,
     },
     mode: {
-      current: APP_MODES.CAMERA,
+      current: APP_MODES.DASHBOARD,
       previous: null,
     },
     camera: {
       status: CAMERA_STATES.STANDBY,
+      displayStatus: SERVICE_STATUS.NOT_CONNECTED,
       facingMode: 'user',
       isMirrored: true,
       resolution: { width: 0, height: 0 },
     },
     ai: {
       status: AI_STATES.UNLOADED,
+      displayStatus: SERVICE_STATUS.NOT_CONNECTED,
       modelReady: false,
       lastInferenceMs: 0,
     },
@@ -54,6 +64,10 @@ export function createInitialState() {
       camera: 'unknown',
       geolocation: 'unknown',
       notifications: 'unknown',
+    },
+    settings: {
+      reducedMotion: false,
+      compactHud: false,
     },
     performance: {
       profileId: PERFORMANCE_PROFILES.BALANCED.id,
@@ -65,6 +79,9 @@ export function createInitialState() {
       isTracking: false,
       currentFaceCount: 0,
       lastUpdatedAt: null,
+    },
+    activity: {
+      entries: [],
     },
     serviceWorker: {
       supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
@@ -140,7 +157,7 @@ export class StateManager {
   }
 
   /**
-   * Reset state back to initial defaults (useful for safe resets / testing).
+   * Reset state back to initial defaults.
    */
   reset() {
     this._state = createInitialState();

@@ -1,0 +1,221 @@
+/**
+ * ARCANIS — The Arcane Vision Engine
+ * Primary Dashboard & Placeholder Page Renderer (Milestone 02)
+ */
+
+import {
+  APP_MODES,
+  DASHBOARD_DOMAIN_CARDS,
+  MODE_METADATA,
+  SERVICE_STATUS,
+  SYSTEM_EVENTS,
+} from '../utils/constants.js';
+import { getPerformanceProfile } from '../utils/performance.js';
+
+export class DashboardView {
+  /**
+   * @param {{ stateManager: import('../core/state-manager.js').StateManager, eventManager: import('../core/event-manager.js').EventManager, onNavigate: (mode: string) => void, onOpenDiagnostics: () => void }} deps
+   */
+  constructor({ stateManager, eventManager, onNavigate, onOpenDiagnostics }) {
+    this.stateManager = stateManager;
+    this.eventManager = eventManager;
+    this.onNavigate = onNavigate;
+    this.onOpenDiagnostics = onOpenDiagnostics;
+
+    this.elements = {};
+  }
+
+  init() {
+    if (typeof document === 'undefined') return;
+
+    this.elements = {
+      overviewSystem: document.getElementById('overview-system-status'),
+      overviewCamera: document.getElementById('overview-camera-status'),
+      overviewVision: document.getElementById('overview-vision-status'),
+      overviewAi: document.getElementById('overview-ai-status'),
+      overviewActiveModule: document.getElementById('overview-active-module'),
+      overviewVersion: document.getElementById('overview-app-version'),
+
+      heroModePill: document.getElementById('hero-mode-pill'),
+      heroProfilePill: document.getElementById('hero-profile-pill'),
+      heroMessage: document.getElementById('hero-status-message'),
+      heroPrimaryBtn: document.getElementById('btn-hero-primary'),
+      heroSecondaryBtn: document.getElementById('btn-hero-secondary'),
+
+      domainCardsGrid: document.getElementById('domain-cards-grid'),
+
+      placeholderEyebrow: document.getElementById('placeholder-stage'),
+      placeholderTitle: document.getElementById('placeholder-title'),
+      placeholderStatus: document.getElementById('placeholder-status-badge'),
+      placeholderDesc: document.getElementById('placeholder-description'),
+      placeholderList: document.getElementById('placeholder-planned-list'),
+      placeholderBackBtn: document.getElementById('btn-placeholder-back'),
+      placeholderDiagBtn: document.getElementById('btn-placeholder-diagnostics'),
+    };
+
+    this._renderDomainCards();
+    this._bindActions();
+    this.render(this.stateManager.getState());
+  }
+
+  /**
+   * Update System Overview metrics, Hero status, and Placeholder content accurately.
+   * Never reports READY for unimplemented modules.
+   * @param {object} state
+   */
+  render(state) {
+    const activeMeta = MODE_METADATA[state.mode.current] || MODE_METADATA[APP_MODES.DASHBOARD];
+    const profile = getPerformanceProfile(state.performance.profileId);
+
+    const sysLabel = !state.system.online
+      ? SERVICE_STATUS.OFFLINE
+      : state.system.statusLabel;
+    const sysClass = sysLabel === SERVICE_STATUS.READY
+      ? 'ready'
+      : sysLabel === SERVICE_STATUS.OFFLINE || sysLabel === SERVICE_STATUS.ERROR
+        ? 'error'
+        : 'warn';
+
+    this._setMetric(this.elements.overviewSystem, sysLabel, sysClass);
+    this._setMetric(this.elements.overviewCamera, state.camera.displayStatus, 'muted');
+    this._setMetric(this.elements.overviewVision, state.system.visionEngineStatus, 'muted');
+    this._setMetric(this.elements.overviewAi, state.system.aiProvider, 'muted');
+    this._setMetric(this.elements.overviewActiveModule, activeMeta.label, 'cyan');
+    this._setMetric(this.elements.overviewVersion, `v${state.app.version}`, 'warn');
+
+    if (this.elements.heroModePill) {
+      this.elements.heroModePill.textContent = `MODE: ${activeMeta.label.toUpperCase()}`;
+    }
+
+    if (this.elements.heroProfilePill) {
+      this.elements.heroProfilePill.textContent = `PROFILE: ${profile.label.toUpperCase()}`;
+    }
+
+    if (this.elements.heroMessage) {
+      this.elements.heroMessage.textContent = !state.system.online
+        ? 'Core HUD is running offline. Camera optics, MediaPipe vision, and cloud-free intelligence modules are staged for upcoming milestones.'
+        : 'Core architecture and Arcane HUD are online. Camera activation and real-time Vision AI remain unloaded until their scheduled milestones.';
+    }
+
+    if (!activeMeta.available) {
+      this._renderPlaceholder(activeMeta);
+    }
+  }
+
+  _renderDomainCards() {
+    const grid = this.elements.domainCardsGrid;
+    if (!grid) return;
+    grid.replaceChildren();
+
+    for (const card of DASHBOARD_DOMAIN_CARDS) {
+      const article = document.createElement('article');
+      article.className = `hud-card hud-card--interactive hud-card--${card.accent}`;
+
+      const top = document.createElement('div');
+      top.className = 'hud-card__top';
+
+      const icon = document.createElement('span');
+      icon.className = 'hud-card__icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = card.icon;
+
+      const status = document.createElement('span');
+      status.className = `hud-status ${card.status === SERVICE_STATUS.COMING_SOON ? 'hud-status--warn' : 'hud-status--muted'}`;
+      const dot = document.createElement('span');
+      dot.className = 'hud-status__dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = card.status;
+      status.append(dot, label);
+
+      top.append(icon, status);
+
+      const title = document.createElement('h3');
+      title.className = 'hud-card__title';
+      title.textContent = card.title;
+
+      const desc = document.createElement('p');
+      desc.className = 'hud-card__desc';
+      desc.textContent = card.description;
+
+      const footer = document.createElement('div');
+      footer.className = 'hud-card__footer';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hud-btn hud-btn--secondary hud-btn--sm';
+      btn.dataset.cardTarget = card.id;
+      btn.textContent = card.actionLabel;
+      btn.addEventListener('click', () => {
+        this.onNavigate(card.id);
+      });
+
+      footer.appendChild(btn);
+      article.append(top, title, desc, footer);
+      grid.appendChild(article);
+    }
+  }
+
+  _renderPlaceholder(meta) {
+    if (this.elements.placeholderEyebrow) {
+      this.elements.placeholderEyebrow.textContent = meta.stage || 'Scheduled Module';
+    }
+    if (this.elements.placeholderTitle) {
+      this.elements.placeholderTitle.textContent = meta.label;
+    }
+    if (this.elements.placeholderStatus) {
+      const variant = meta.status === SERVICE_STATUS.COMING_SOON ? 'hud-status--warn' : 'hud-status--muted';
+      this.elements.placeholderStatus.className = `hud-status ${variant}`;
+      const labelSpan = this.elements.placeholderStatus.querySelector('.hud-status__text');
+      if (labelSpan) labelSpan.textContent = meta.status;
+    }
+    if (this.elements.placeholderDesc) {
+      this.elements.placeholderDesc.textContent = meta.description;
+    }
+    if (this.elements.placeholderList) {
+      this.elements.placeholderList.replaceChildren();
+      const features = meta.plannedFeatures || [];
+      for (const feat of features) {
+        const li = document.createElement('li');
+        li.textContent = feat;
+        this.elements.placeholderList.appendChild(li);
+      }
+    }
+  }
+
+  _bindActions() {
+    if (this.elements.heroPrimaryBtn) {
+      this.elements.heroPrimaryBtn.addEventListener('click', () => {
+        this.onOpenDiagnostics();
+      });
+    }
+
+    if (this.elements.heroSecondaryBtn) {
+      this.elements.heroSecondaryBtn.addEventListener('click', () => {
+        this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
+          message: 'Vision Engine is scheduled for Milestone 03. Opening module roadmap preview.',
+          variant: 'cyan',
+        });
+        this.onNavigate(APP_MODES.VISION);
+      });
+    }
+
+    if (this.elements.placeholderBackBtn) {
+      this.elements.placeholderBackBtn.addEventListener('click', () => {
+        this.onNavigate(APP_MODES.DASHBOARD);
+      });
+    }
+
+    if (this.elements.placeholderDiagBtn) {
+      this.elements.placeholderDiagBtn.addEventListener('click', () => {
+        this.onOpenDiagnostics();
+      });
+    }
+  }
+
+  _setMetric(el, value, variant) {
+    if (!el) return;
+    el.textContent = value;
+    el.className = `overview-metric__value overview-metric__value--${variant}`;
+  }
+}

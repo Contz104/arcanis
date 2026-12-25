@@ -25,181 +25,312 @@
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
 <body>
-  <div id="arcanis-app" class="app-shell" data-mode="camera" data-profile="balanced" data-readiness="booting">
-    <!-- Top Arcane HUD Header -->
+  <div id="arcanis-app" class="app-shell" data-mode="dashboard" data-profile="balanced" data-readiness="booting" data-reduced-motion="false">
+    <!-- A. Top Header -->
     <header class="hud-header" role="banner">
       <div class="brand-lockup">
         <span class="brand-sigil" aria-hidden="true">◈</span>
         <div class="brand-text">
           <h1 class="brand-title">ARCANIS</h1>
-          <p class="brand-tagline">See Beyond the Visible.</p>
+          <p class="brand-subtitle">THE ARCANE VISION ENGINE</p>
         </div>
       </div>
 
-      <div class="hud-status-group" aria-live="polite">
-        <span id="status-system" class="status-pill status-pill--warn" title="Core system readiness">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-label">System Booting</span>
+      <div class="hud-header-actions" aria-live="polite">
+        <span id="hud-mode-badge" class="hud-mode-badge">Dashboard</span>
+        <span id="status-system" class="hud-status hud-status--warn" title="Core System Status">
+          <span class="hud-status__dot" aria-hidden="true"></span>
+          <span class="hud-status__text">INITIALIZING</span>
         </span>
-        <span id="status-camera" class="status-pill status-pill--idle" title="Camera status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-label">Camera Standby</span>
-        </span>
-        <span id="status-ai" class="status-pill status-pill--idle" title="AI Engine status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-label">AI Standby</span>
-        </span>
+        <button
+          id="btn-header-settings"
+          type="button"
+          class="hud-icon-btn"
+          aria-label="Open Settings"
+          title="Settings"
+        >
+          ⚙
+        </button>
       </div>
     </header>
 
-    <!-- Primary Application Container -->
-    <main class="app-main" role="main">
-      <!-- Vision Stage (Camera + Canvas Layers) -->
-      <section id="vision-stage" class="vision-stage" aria-label="Arcane Vision Viewport">
-        <video
-          id="camera-video"
-          class="camera-video"
-          playsinline
-          muted
-          aria-hidden="true"
-        ></video>
-        <canvas
-          id="vision-canvas"
-          class="vision-canvas"
-          aria-label="Real-time vision overlay canvas"
-        ></canvas>
-
-        <!-- Foundational Shell Card (Phase 01 — Milestone 01) -->
-        <div id="stage-standby" class="stage-standby">
-          <article class="arcane-card standby-card">
-            <div class="standby-crest" aria-hidden="true">
-              <span class="crest-ring crest-ring--outer"></span>
-              <span class="crest-ring crest-ring--inner"></span>
-              <span class="crest-core">◈</span>
-            </div>
-
-            <p class="eyebrow-tag">Starless Studio · Core System v<span id="app-version">0.1.0-dev</span></p>
-            <h2 class="standby-heading">ARCANIS — The Arcane Vision Engine</h2>
-            <p class="standby-description">
-              Personal Intelligence &amp; Computer Vision Platform foundation active. Core managers, event bus, storage layer, and Free AI provider service are initialized and awaiting Milestone 02.
-            </p>
-
-            <dl class="system-readout" aria-label="Core System Status">
-              <div class="readout-item">
-                <dt>Core Status</dt>
-                <dd id="readout-init">Initializing…</dd>
-              </div>
-              <div class="readout-item">
-                <dt>Active Mode</dt>
-                <dd id="readout-mode">Camera Mode</dd>
-              </div>
-              <div class="readout-item">
-                <dt>Storage Layer</dt>
-                <dd id="readout-storage">Checking…</dd>
-              </div>
-              <div class="readout-item">
-                <dt>AI Provider</dt>
-                <dd id="readout-ai-provider">Checking…</dd>
-              </div>
-              <div class="readout-item">
-                <dt>Web Capabilities</dt>
-                <dd id="readout-capabilities">Checking…</dd>
-              </div>
-              <div class="readout-item">
-                <dt>PWA Worker</dt>
-                <dd id="readout-sw">Checking…</dd>
-              </div>
-            </dl>
-
-            <div class="standby-actions">
-              <button
-                id="btn-activate-camera"
-                type="button"
-                class="arcane-btn arcane-btn--primary"
-                disabled
-                aria-disabled="true"
-              >
-                Activate Vision (Milestone 02)
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Dedicated Context Panel (Navigation Placeholder Drawer) -->
-      <aside
-        id="mode-panel"
-        class="mode-panel"
-        aria-label="Active Mode Information"
-        hidden
-      >
-        <div class="arcane-card mode-panel-card">
-          <header class="mode-panel-header">
-            <h2 id="mode-panel-title" class="mode-panel-title">Mode Overview</h2>
-            <button
-              id="btn-close-panel"
-              type="button"
-              class="arcane-btn arcane-btn--ghost"
-              aria-label="Close mode panel"
-            >
-              ✕
-            </button>
-          </header>
-          <div id="mode-panel-body" class="mode-panel-body"></div>
+    <!-- App Body: Desktop Sidebar + Scrollable Main Content -->
+    <div class="app-body">
+      <!-- Desktop / Tablet Sidebar Navigation -->
+      <aside class="hud-sidebar" aria-label="Primary Navigation">
+        <nav>
+          <ul id="sidebar-nav-list" class="sidebar-nav-list"></ul>
+        </nav>
+        <div class="sidebar-footer">
+          <strong>Starless Studio</strong>
+          <span>See Beyond the Visible.</span>
         </div>
       </aside>
-    </main>
 
-    <!-- Mobile-First Navigation Rail Placeholder -->
-    <nav class="hud-nav" aria-label="ARCANIS Application Modes">
-      <ul class="nav-list" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn is-active" data-mode="camera" role="tab" aria-selected="true">
-            <span class="nav-icon" aria-hidden="true">◎</span>
-            <span class="nav-label">Camera</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="face-scan" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">⌖</span>
-            <span class="nav-label">Face Scan</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="iris-tracking" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">◉</span>
-            <span class="nav-label">Iris</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="eye-challenge" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">✦</span>
-            <span class="nav-label">Challenge</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="vision-statistics" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">▤</span>
-            <span class="nav-label">Stats</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="ar-filter" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">✧</span>
-            <span class="nav-label">AR Filter</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-btn" data-mode="settings" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">⚙</span>
-            <span class="nav-label">Settings</span>
-          </button>
-        </li>
-      </ul>
+      <!-- Main Workspace -->
+      <main id="app-main" class="app-main" role="main">
+        <div class="app-content-container">
+          <!-- VIEW 1: PRIMARY DASHBOARD -->
+          <div class="view-section" data-view="dashboard">
+            <!-- C. Main Intelligence Panel -->
+            <section class="hud-panel" aria-labelledby="hero-panel-heading">
+              <div class="hud-panel__body">
+                <div class="hero-intel-grid">
+                  <div class="hero-visual" aria-hidden="true">
+                    <div class="arcane-orb-hud">
+                      <span class="arcane-orb-hud__ring arcane-orb-hud__ring--outer"></span>
+                      <span class="arcane-orb-hud__ring arcane-orb-hud__ring--mid"></span>
+                      <span class="arcane-orb-hud__ring arcane-orb-hud__ring--inner"></span>
+                      <span class="arcane-orb-hud__axis arcane-orb-hud__axis--h"></span>
+                      <span class="arcane-orb-hud__axis arcane-orb-hud__axis--v"></span>
+                      <span class="arcane-orb-hud__core">◈</span>
+                    </div>
+                  </div>
+
+                  <div class="hero-copy">
+                    <div class="hero-meta-row">
+                      <span id="hero-mode-pill" class="hud-status hud-status--cyan">MODE: DASHBOARD</span>
+                      <span id="hero-profile-pill" class="hud-status hud-status--warn">PROFILE: BALANCED</span>
+                    </div>
+
+                    <h2 id="hero-panel-heading" class="hero-title">
+                      <span>ARCANIS</span> Personal Intelligence HUD
+                    </h2>
+
+                    <p id="hero-status-message" class="hero-message">
+                      Core architecture and Arcane HUD are initializing…
+                    </p>
+
+                    <div class="hero-actions">
+                      <button id="btn-hero-primary" type="button" class="hud-btn hud-btn--primary">
+                        System Diagnostics
+                      </button>
+                      <button id="btn-hero-secondary" type="button" class="hud-btn hud-btn--secondary">
+                        Inspect Vision Roadmap
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- B. System Overview Panel -->
+            <section class="hud-panel" aria-labelledby="system-overview-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Core Telemetry</p>
+                  <h2 id="system-overview-heading" class="hud-section-title">System Overview</h2>
+                </div>
+                <span class="hud-status hud-status--purple">LOCAL FIRST</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">System Status</span>
+                    <span id="overview-system-status" class="overview-metric__value overview-metric__value--warn">INITIALIZING</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Camera Status</span>
+                    <span id="overview-camera-status" class="overview-metric__value overview-metric__value--muted">NOT CONNECTED</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Vision Engine</span>
+                    <span id="overview-vision-status" class="overview-metric__value overview-metric__value--muted">UNAVAILABLE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">AI Provider</span>
+                    <span id="overview-ai-status" class="overview-metric__value overview-metric__value--muted">NOT CONNECTED</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Module</span>
+                    <span id="overview-active-module" class="overview-metric__value overview-metric__value--cyan">Dashboard</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Application Version</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.2.0-dev</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- D. Intelligence Overview Cards -->
+            <section aria-labelledby="domains-heading">
+              <div class="hud-section-header">
+                <div>
+                  <p class="hud-section-eyebrow">Platform Subsystems</p>
+                  <h2 id="domains-heading" class="hud-section-title">Intelligence Overview</h2>
+                </div>
+              </div>
+              <div id="domain-cards-grid" class="domain-cards-grid"></div>
+            </section>
+
+            <!-- E. Activity Panel -->
+            <section class="hud-panel" aria-labelledby="activity-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Genuine Runtime Events</p>
+                  <h2 id="activity-heading" class="hud-section-title">System Activity</h2>
+                </div>
+                <button id="btn-clear-activity" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear Log
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="activity-log-list" class="hud-activity-list" aria-live="polite"></ul>
+
+                <div id="activity-empty-state" class="hud-empty-state" hidden>
+                  <span class="hud-empty-state__icon" aria-hidden="true">◈</span>
+                  <h3 class="hud-empty-state__title">No Recorded Activity</h3>
+                  <p class="hud-empty-state__desc">
+                    Genuine system events such as navigation, module status notices, and settings changes will appear here automatically.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 2: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
+          <div class="view-section" data-view="placeholder" hidden>
+            <section class="hud-panel" aria-labelledby="placeholder-title">
+              <header class="hud-panel__header">
+                <div>
+                  <p id="placeholder-stage" class="hud-section-eyebrow">Scheduled Module</p>
+                  <h2 id="placeholder-title" class="hud-section-title">Module</h2>
+                </div>
+                <span id="placeholder-status-badge" class="hud-status hud-status--warn">
+                  <span class="hud-status__dot" aria-hidden="true"></span>
+                  <span class="hud-status__text">COMING SOON</span>
+                </span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="placeholder-notice">
+                  This subsystem has not been implemented yet. ARCANIS does not simulate fake camera scanning, live AI recognition, or external data for unbuilt modules.
+                </div>
+
+                <p id="placeholder-description" class="hero-message"></p>
+
+                <h3 class="hud-section-eyebrow placeholder-subheading">Planned Capabilities</h3>
+                <ul id="placeholder-planned-list" class="placeholder-list"></ul>
+
+                <div class="placeholder-actions">
+                  <button id="btn-placeholder-back" type="button" class="hud-btn hud-btn--primary">
+                    Return to Dashboard
+                  </button>
+                  <button id="btn-placeholder-diagnostics" type="button" class="hud-btn hud-btn--secondary">
+                    View System Diagnostics
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 3: SETTINGS VIEW -->
+          <div class="view-section" data-view="settings" hidden>
+            <section class="hud-panel" aria-labelledby="settings-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Local Configuration</p>
+                  <h2 id="settings-heading" class="hud-section-title">ARCANIS Settings</h2>
+                </div>
+                <span class="hud-status hud-status--ready">
+                  <span class="hud-status__dot" aria-hidden="true"></span>
+                  <span>LOCAL STORAGE</span>
+                </span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="settings-grid">
+                  <div class="setting-row">
+                    <h3 class="setting-row__title">Performance Profile</h3>
+                    <p id="settings-profile-desc" class="setting-row__desc">
+                      720p · 20 FPS AI cap · Balanced HUD &amp; visual polish (default)
+                    </p>
+                    <div class="profile-selector" role="group" aria-label="Performance Profile">
+                      <button type="button" class="profile-option" data-profile-id="performance">Performance</button>
+                      <button type="button" class="profile-option is-selected" data-profile-id="balanced">Balanced</button>
+                      <button type="button" class="profile-option" data-profile-id="quality">Quality</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Reduced HUD Motion</h3>
+                        <p class="setting-row__desc">Disable subtle HUD animations for battery saving or comfort.</p>
+                      </div>
+                      <button id="btn-toggle-motion" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">
+                        Disabled
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">System Diagnostics</h3>
+                        <p class="setting-row__desc">Inspect detected browser capabilities, modules, and Free AI policy status.</p>
+                      </div>
+                      <button id="btn-settings-diagnostics" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                        Inspect
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Reset Local Preferences</h3>
+                        <p class="setting-row__desc">Restore Balanced defaults and clear saved HUD preferences.</p>
+                      </div>
+                      <button id="btn-settings-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Compact Bottom Navigation Bar -->
+    <nav class="hud-bottom-nav" aria-label="Mobile Navigation">
+      <ul id="bottom-nav-list" class="bottom-nav-list"></ul>
     </nav>
 
-    <!-- Non-Intrusive Toast / Status Notification Region -->
-    <div id="status-toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <!-- Mobile Slide-Up Full Navigation Drawer -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
+    <aside id="mobile-nav-drawer" class="mobile-drawer" aria-label="All ARCANIS Modules" hidden>
+      <header class="mobile-drawer__header">
+        <h2 class="mobile-drawer__title">ARCANIS Modules</h2>
+        <button id="btn-close-drawer" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" aria-label="Close navigation menu">
+          ✕
+        </button>
+      </header>
+      <ul id="mobile-drawer-list" class="mobile-drawer__list"></ul>
+    </aside>
+
+    <!-- Reusable Modal / Dialog Component -->
+    <div id="hud-modal-backdrop" class="hud-modal-backdrop" hidden>
+      <div class="hud-modal" role="dialog" aria-modal="true" aria-labelledby="hud-modal-title">
+        <header class="hud-modal__header">
+          <h2 id="hud-modal-title" class="hud-modal__title">System Notice</h2>
+          <button id="hud-modal-close" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" aria-label="Close dialog">
+            ✕
+          </button>
+        </header>
+        <div id="hud-modal-body" class="hud-modal__body"></div>
+        <footer id="hud-modal-footer" class="hud-modal__footer"></footer>
+      </div>
+    </div>
+
+    <!-- Reusable Notification Toast Region -->
+    <div id="status-toast-region" class="hud-toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <!-- Vanilla ES Module Entry Point -->

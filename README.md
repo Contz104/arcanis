@@ -82,7 +82,7 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.1.0-dev`
+- **Current Version:** `0.2.0-dev`
 - **Current Stage:** `Phase 01 — Core System`
-- **Completed Milestone:** `Milestone 01 — Project Foundation & Architecture` (Core Managers, Event Bus, State Store, Storage/Permission/Free-AI Services, Black & Gold Arcane Shell)
-- **Next Milestone:** `Milestone 02` (awaiting approval)
+- **Completed Milestones:** `Milestone 01 — Project Foundation & Architecture`, `Milestone 02 — Interface & HUD Development` (Dashboard, 7-Item Responsive Navigation, 12-Component HUD Library, Activity Log, Modal & Toast System, Settings)
+- **Next Milestone:** `Milestone 03` (awaiting approval)
