@@ -70,8 +70,13 @@ export class UIManager {
       stateManager: this.appState,
       eventManager: this.eventManager,
       storageService: this.storageService,
+      providerManager,
+      onRefreshDiagnostics,
       onOpenDiagnostics: () => this.openDiagnosticsModal(),
-      onRequestReset: () => this.openResetConfirmationModal(),
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+      onFullResetComplete: () => {
+        this.activityManager.clear();
+      },
     });
   }
 
@@ -167,19 +172,22 @@ export class UIManager {
   }
 
   /**
-   * Open a confirmation modal before resetting local settings.
+   * Open a reusable destructive/settings confirmation modal.
+   * @param {{ title: string, message: string, confirmLabel: string, onConfirm: () => Promise<void> | void }} config
    */
-  openResetConfirmationModal() {
+  openConfirmationModal({ title, message, confirmLabel, onConfirm }) {
     this.modalManager.open({
-      title: 'Reset Local Preferences?',
-      content: 'This will restore your Performance Profile to Balanced and clear saved ARCANIS HUD preferences in LocalStorage.',
+      title,
+      content: message,
       actions: [
         { label: 'Cancel', variant: 'ghost' },
         {
-          label: 'Confirm Reset',
+          label: confirmLabel || 'Confirm',
           variant: 'primary',
           onClick: () => {
-            this.settingsManager.resetToDefaults();
+            if (typeof onConfirm === 'function') {
+              void onConfirm();
+            }
           },
         },
       ],

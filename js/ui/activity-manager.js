@@ -6,17 +6,22 @@
  * items or the reusable Empty State component. Never fabricates fake events.
  */
 
-import { SYSTEM_EVENTS } from '../utils/constants.js';
+import { STORAGE_STORES, SYSTEM_EVENTS } from '../utils/constants.js';
 
 const MAX_ENTRIES = 24;
 
 export class ActivityManager {
   /**
-   * @param {{ stateManager: import('../core/state-manager.js').StateManager, eventManager: import('../core/event-manager.js').EventManager }} deps
+   * @param {{
+   *   stateManager: import('../core/state-manager.js').StateManager,
+   *   eventManager: import('../core/event-manager.js').EventManager,
+   *   storageService?: import('../services/storage-service.js').StorageService | null,
+   * }} deps
    */
-  constructor({ stateManager, eventManager }) {
+  constructor({ stateManager, eventManager, storageService = null }) {
     this.stateManager = stateManager;
     this.eventManager = eventManager;
+    this.storageService = storageService;
     this.listEl = null;
     this.emptyEl = null;
     this.clearBtn = null;
@@ -117,6 +122,23 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_DIAGNOSTICS_UPDATED, () => {
       this.record('Intel', 'Intelligence diagnostics refreshed.', 'purple');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.SETTINGS_RESET, () => {
+      this.record('Settings', 'Application settings reset to defaults.', 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.STORAGE_DATA_EXPORTED, ({ totalRecords }) => {
+      this.record('Storage', `Exported JSON backup (${totalRecords} records).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.STORAGE_DATA_IMPORTED, ({ importedCount }) => {
+      this.record('Storage', `Imported JSON backup (${importedCount} records).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.STORAGE_DATA_CLEARED, ({ scope, stores }) => {
+      const label = scope === 'full' ? 'full ARCANIS reset' : stores.join(', ');
+      this.record('Storage', `Cleared local data (${label}).`, 'warn');
+    });
   }
 
   /**
@@ -144,21 +166,36 @@ export class ActivityManager {
    * @param {'info' | 'warn' | 'purple' | 'error'} [level='info']
    */
   record(category, message, level = 'info') {
+    const privacy = this.stateManager.getSlice('settings')?.privacy;
+    if (privacy && privacy.recordActivityHistory === false) {
+      return;
+    }
+
     this._counter += 1;
     const now = new Date();
     const time = now.toTimeString().slice(0, 8);
+    const timestamp = now.toISOString();
     const entry = {
-      id: `act-${this._counter}`,
+      id: `act-${Date.now()}-${this._counter}`,
       category,
       message,
       level,
       time,
+      timestamp,
     };
 
     const current = this.stateManager.getSlice('activity').entries || [];
     const next = [entry, ...current].slice(0, MAX_ENTRIES);
     this.stateManager.updateSlice('activity', { entries: next });
     this.eventManager.emit(SYSTEM_EVENTS.ACTIVITY_RECORDED, entry);
+
+    if (this.storageService && this.stateManager.getSlice('storage')?.initialized) {
+      const limit = privacy?.retentionLimit || 50;
+      void this.storageService
+        .putRecord(STORAGE_STORES.APP_ACTIVITY, entry)
+        .then(() => this.storageService.enforceRetention(STORAGE_STORES.APP_ACTIVITY, limit))
+        .catch(() => {});
+    }
   }
 
   /**

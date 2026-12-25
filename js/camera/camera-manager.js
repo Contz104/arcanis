@@ -261,12 +261,14 @@ export class CameraManager {
       const deviceInfo = await this._inspectVideoDevices(mediaDevices);
       const telemetry = this._extractRealTelemetry(videoTrack, targetFacing);
 
+      const mirrorPref = this.stateManager.getSlice('settings')?.camera?.mirrorFrontPreview !== false;
+
       this.stateManager.updateSlice('camera', {
         status: CAMERA_STATES.ACTIVE,
         displayStatus: SERVICE_STATUS.LIVE,
         facingMode: telemetry.facingMode,
         resolutionProfileId: targetProfile.id,
-        isMirrored: telemetry.facingMode === CAMERA_FACING_MODES.USER,
+        isMirrored: telemetry.facingMode === CAMERA_FACING_MODES.USER && mirrorPref,
         resolution: { width: telemetry.width, height: telemetry.height },
         aspectRatio: telemetry.aspectRatio,
         trackStatus: telemetry.trackStatus,

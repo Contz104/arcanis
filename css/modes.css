@@ -426,3 +426,57 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Settings Dropdowns, Storage Controls & About Section (Milestone 05) */
+.hud-select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(11, 11, 22, 0.86);
+  color: var(--color-text-main);
+  font-size: 0.84rem;
+  width: 100%;
+  cursor: pointer;
+}
+
+.hud-select:focus {
+  border-color: var(--color-accent-gold);
+}
+
+.storage-clear-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.about-brand-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.1), rgba(11, 11, 22, 0.78));
+  border: 1px solid var(--border-gold);
+}
+
+.about-brand-title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent-gold);
+}
+
+.about-brand-tagline {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--color-text-main);
+}
+
+@media (max-width: 420px) {
+  .storage-clear-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

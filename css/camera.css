@@ -22,6 +22,12 @@
   box-shadow: var(--glow-gold);
 }
 
+.camera-hud-frame[data-hud-visible="false"] .camera-bracket,
+.camera-hud-frame[data-hud-visible="false"] .camera-scan-accent,
+.camera-hud-frame[data-hud-visible="false"] .camera-mode-pill {
+  display: none;
+}
+
 .camera-video,
 .vision-canvas {
   position: absolute;

@@ -74,3 +74,45 @@
   --transition-fast: 150ms ease;
   --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Dynamic User Appearance & Density Preferences (Milestone 05) */
+.app-shell[data-theme="obsidian-contrast"] {
+  --color-bg-primary: #05050B;
+  --color-surface-panel: #10101F;
+  --border-subtle: rgba(212, 175, 55, 0.36);
+}
+
+.app-shell[data-gold-intensity="subtle"] {
+  --border-gold: rgba(212, 175, 55, 0.28);
+  --glow-gold: 0 0 8px rgba(212, 175, 55, 0.08);
+}
+
+.app-shell[data-gold-intensity="vivid"] {
+  --border-gold: rgba(212, 175, 55, 0.82);
+  --glow-gold: 0 0 26px rgba(212, 175, 55, 0.34);
+}
+
+.app-shell[data-purple-accent="false"] {
+  --color-accent-purple: #9A9CB8;
+  --border-purple: rgba(154, 156, 184, 0.25);
+  --glow-purple: none;
+}
+
+.app-shell[data-cyan-accent="false"] {
+  --color-accent-cyan: #D4AF37;
+  --border-cyan: rgba(212, 175, 55, 0.35);
+  --glow-cyan: none;
+}
+
+.app-shell[data-density="compact"] {
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 14px;
+  --space-6: 18px;
+}
+
+.app-shell[data-hud-animations="false"] .arcane-orb-hud__ring,
+.app-shell[data-hud-animations="false"] .camera-scan-accent,
+.app-shell[data-hud-animations="false"] .hud-status__dot {
+  animation: none !important;
+}

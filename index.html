@@ -148,7 +148,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.4.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.5.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -550,22 +550,58 @@
             </section>
           </div>
 
-          <!-- VIEW 3: SETTINGS VIEW -->
+          <!-- VIEW 4: COMPLETE 7-SECTION SETTINGS & STORAGE (MILESTONE 05) -->
           <div class="view-section" data-view="settings" hidden>
-            <section class="hud-panel" aria-labelledby="settings-heading">
+            <!-- 1. General Settings -->
+            <section class="hud-panel" aria-labelledby="settings-general-heading">
               <header class="hud-panel__header">
                 <div>
-                  <p class="hud-section-eyebrow">Local Configuration</p>
-                  <h2 id="settings-heading" class="hud-section-title">ARCANIS Settings</h2>
+                  <p class="hud-section-eyebrow">Section 01 · Preferences</p>
+                  <h2 id="settings-general-heading" class="hud-section-title">General</h2>
                 </div>
-                <span class="hud-status hud-status--ready">
-                  <span class="hud-status__dot" aria-hidden="true"></span>
-                  <span>LOCAL STORAGE</span>
-                </span>
+                <span class="hud-status hud-status--ready">PERSISTENT</span>
               </header>
 
               <div class="hud-panel__body">
                 <div class="settings-grid">
+                  <div class="setting-row">
+                    <label for="setting-language" class="setting-row__title">Application Language</label>
+                    <p class="setting-row__desc">Sets document language preference for ARCANIS.</p>
+                    <select id="setting-language" class="hud-select">
+                      <option value="en">English (EN)</option>
+                      <option value="ms">Bahasa Melayu (MS)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-default-page" class="setting-row__title">Default Startup Page</label>
+                    <p class="setting-row__desc">Page opened automatically when startup behaviour uses Default Page.</p>
+                    <select id="setting-default-page" class="hud-select">
+                      <option value="dashboard">Dashboard</option>
+                      <option value="intelligence">Intelligence</option>
+                      <option value="vision">Vision (Camera HUD)</option>
+                      <option value="settings">Settings</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-startup" class="setting-row__title">Startup Behaviour</label>
+                    <p class="setting-row__desc">Choose whether to open your Default Page or resume the last visited view.</p>
+                    <select id="setting-startup" class="hud-select">
+                      <option value="default-page">Open Default Page</option>
+                      <option value="resume-last">Resume Last Visited Page</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-density" class="setting-row__title">Interface Density</label>
+                    <p class="setting-row__desc">Adjust spacing across dashboard cards and HUD panels.</p>
+                    <select id="setting-density" class="hud-select">
+                      <option value="comfortable">Comfortable (Default)</option>
+                      <option value="compact">Compact Mobile</option>
+                    </select>
+                  </div>
+
                   <div class="setting-row">
                     <h3 class="setting-row__title">Performance Profile</h3>
                     <p id="settings-profile-desc" class="setting-row__desc">
@@ -577,41 +613,355 @@
                       <button type="button" class="profile-option" data-profile-id="quality">Quality</button>
                     </div>
                   </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Appearance Settings -->
+            <section class="hud-panel" aria-labelledby="settings-appearance-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 02 · Arcane Visual Identity</p>
+                  <h2 id="settings-appearance-heading" class="hud-section-title">Appearance</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="settings-grid">
+                  <div class="setting-row">
+                    <label for="setting-dark-theme" class="setting-row__title">Dark Theme Variant</label>
+                    <p class="setting-row__desc">Official Almost Black (#0B0B16) identity or higher-contrast Obsidian variant.</p>
+                    <select id="setting-dark-theme" class="hud-select">
+                      <option value="arcane-dark">Arcane Dark (#0B0B16 Default)</option>
+                      <option value="obsidian-contrast">Obsidian High-Contrast</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-gold-intensity" class="setting-row__title">Arcane Gold Accent Intensity</label>
+                    <p class="setting-row__desc">Tune border and subtle glow strength for primary gold elements.</p>
+                    <select id="setting-gold-intensity" class="hud-select">
+                      <option value="subtle">Subtle</option>
+                      <option value="standard">Standard (Default)</option>
+                      <option value="vivid">Vivid</option>
+                    </select>
+                  </div>
 
                   <div class="setting-row">
                     <div class="setting-row__head">
                       <div>
-                        <h3 class="setting-row__title">Reduced HUD Motion</h3>
-                        <p class="setting-row__desc">Disable subtle HUD animations for battery saving or comfort.</p>
+                        <h3 class="setting-row__title">Mystic Purple Accent</h3>
+                        <p class="setting-row__desc">Show supporting purple highlights across panels and badges.</p>
                       </div>
-                      <button id="btn-toggle-motion" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">
-                        Disabled
-                      </button>
+                      <button id="btn-toggle-purple" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
                     </div>
                   </div>
 
                   <div class="setting-row">
                     <div class="setting-row__head">
                       <div>
-                        <h3 class="setting-row__title">System Diagnostics</h3>
-                        <p class="setting-row__desc">Inspect detected browser capabilities, modules, and Free AI policy status.</p>
+                        <h3 class="setting-row__title">Electric Cyan Accent</h3>
+                        <p class="setting-row__desc">Show supporting cyan highlights for telemetry and interactive controls.</p>
                       </div>
-                      <button id="btn-settings-diagnostics" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
-                        Inspect
-                      </button>
+                      <button id="btn-toggle-cyan" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
                     </div>
                   </div>
 
                   <div class="setting-row">
                     <div class="setting-row__head">
                       <div>
-                        <h3 class="setting-row__title">Reset Local Preferences</h3>
-                        <p class="setting-row__desc">Restore Balanced defaults and clear saved HUD preferences.</p>
+                        <h3 class="setting-row__title">HUD Animations</h3>
+                        <p class="setting-row__desc">Toggle subtle rotating rings, status pulse, and camera scan line.</p>
                       </div>
-                      <button id="btn-settings-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
-                        Reset
-                      </button>
+                      <button id="btn-toggle-hud-anim" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
                     </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Reduced Motion</h3>
+                        <p class="setting-row__desc">Disable all HUD animations and transitions globally.</p>
+                      </div>
+                      <button id="btn-toggle-motion" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">Disabled</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Camera Settings -->
+            <section class="hud-panel" aria-labelledby="settings-camera-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 03 · Optical Defaults</p>
+                  <h2 id="settings-camera-heading" class="hud-section-title">Camera</h2>
+                </div>
+                <span class="hud-status hud-status--muted">EXPLICIT START ONLY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:12px;">
+                  Saved camera preferences never auto-activate your camera. Camera permission always requires pressing Start Camera explicitly.
+                </p>
+                <div class="settings-grid">
+                  <div class="setting-row">
+                    <label for="setting-cam-facing" class="setting-row__title">Preferred Camera Lens</label>
+                    <p class="setting-row__desc">Default camera facing mode when you manually start the camera.</p>
+                    <select id="setting-cam-facing" class="hud-select">
+                      <option value="user">Front Camera (user)</option>
+                      <option value="environment">Back Camera (environment)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-cam-resolution" class="setting-row__title">Preferred Resolution Profile</label>
+                    <p class="setting-row__desc">Target constraint requested from getUserMedia (falls back gracefully).</p>
+                    <select id="setting-cam-resolution" class="hud-select">
+                      <option value="standard">Standard (640 × 480)</option>
+                      <option value="high">High (1280 × 720)</option>
+                      <option value="maximum">Maximum (1920 × 1080)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Mirror Front Preview</h3>
+                        <p class="setting-row__desc">Horizontally mirror front-facing camera preview for natural viewing.</p>
+                      </div>
+                      <button id="btn-toggle-cam-mirror" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Camera HUD Overlay</h3>
+                        <p class="setting-row__desc">Show arcane corner brackets, scan decoration, and lens overlay badge.</p>
+                      </div>
+                      <button id="btn-toggle-cam-hud" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Intelligence Settings -->
+            <section class="hud-panel" aria-labelledby="settings-intel-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 04 · Strict Free AI Policy</p>
+                  <h2 id="settings-intel-heading" class="hud-section-title">Intelligence</h2>
+                </div>
+                <span class="hud-status hud-status--warn">FREE AI ONLY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="settings-grid">
+                  <div class="setting-row">
+                    <label for="setting-intel-mode" class="setting-row__title">Preferred Processing Mode</label>
+                    <p class="setting-row__desc">Choose strictly on-device processing or local-first with future free adapters.</p>
+                    <select id="setting-intel-mode" class="hud-select">
+                      <option value="local-only">Local-Only Processing (Default)</option>
+                      <option value="local-first">Local-First (Allow Free Adapters If Configured)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-intel-provider" class="setting-row__title">Preferred AI Provider ID</label>
+                    <p class="setting-row__desc">No API keys are ever stored in browser storage; unconfigured providers fall back locally.</p>
+                    <select id="setting-intel-provider" class="hud-select">
+                      <option value="local-engine">ARCANIS Local Processing Engine</option>
+                      <option value="mediapipe-local">MediaPipe On-Device Vision (Staged)</option>
+                      <option value="gemini-free-tier">Google Gemini Free Tier (Unconfigured)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Local Processing Engine</h3>
+                        <p class="setting-row__desc">Enable on-device JavaScript data, pattern, and normalization processing.</p>
+                      </div>
+                      <button id="btn-toggle-intel-local" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">External Free AI Consent</h3>
+                        <p class="setting-row__desc">Disabled by default. Required before any future configured external free provider can run.</p>
+                      </div>
+                      <button id="btn-toggle-intel-external" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">Disabled</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. Privacy Settings -->
+            <section class="hud-panel" aria-labelledby="settings-privacy-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 05 · Local Data Control</p>
+                  <h2 id="settings-privacy-heading" class="hud-section-title">Privacy</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:12px;">
+                  All stored records remain strictly inside your browser (LocalStorage &amp; IndexedDB). ARCANIS never stores passwords, API secrets, or raw camera footage.
+                </p>
+                <div class="settings-grid">
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Record Activity History</h3>
+                        <p class="setting-row__desc">Save genuine application lifecycle events locally in app_activity.</p>
+                      </div>
+                      <button id="btn-toggle-priv-activity" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="setting-priv-retention" class="setting-row__title">Local Retention Limit</label>
+                    <p class="setting-row__desc">Maximum activity and diagnostic records retained locally before oldest entries prune.</p>
+                    <select id="setting-priv-retention" class="hud-select">
+                      <option value="25">25 Records</option>
+                      <option value="50">50 Records (Default)</option>
+                      <option value="100">100 Records</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-row__head">
+                      <div>
+                        <h3 class="setting-row__title">Diagnostic Task History</h3>
+                        <p class="setting-row__desc">Store non-sensitive pipeline task summaries locally in intelligence_history.</p>
+                      </div>
+                      <button id="btn-toggle-priv-diag" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">Enabled</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6. Storage & Data Management -->
+            <section class="hud-panel" aria-labelledby="settings-storage-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 06 · LocalStorage &amp; IndexedDB</p>
+                  <h2 id="settings-storage-heading" class="hud-section-title">Storage &amp; Data</h2>
+                </div>
+                <button id="btn-settings-diagnostics" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  System Info
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">LocalStorage</span>
+                    <span id="storage-local-status" class="overview-metric__value overview-metric__value--warn">Checking…</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">IndexedDB</span>
+                    <span id="storage-idb-status" class="overview-metric__value overview-metric__value--warn">Checking…</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Database Version</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v2</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Activity Records</span>
+                    <span id="storage-count-activity" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Vision Sessions</span>
+                    <span id="storage-count-vision" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Intel History</span>
+                    <span id="storage-count-intel" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Estimated Storage</span>
+                    <span id="storage-quota-estimate" class="overview-metric__value overview-metric__value--muted">Checking…</span>
+                  </div>
+                </div>
+
+                <p class="camera-privacy-note">
+                  Last storage operation: <strong id="storage-last-op">—</strong>
+                </p>
+
+                <div class="intel-actions-row">
+                  <button id="btn-storage-export" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Export JSON Backup
+                  </button>
+                  <button id="btn-storage-import" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Import JSON Backup
+                  </button>
+                  <input id="input-storage-import" type="file" accept="application/json,.json" hidden>
+                </div>
+
+                <div class="setting-row" style="margin-top: 14px;">
+                  <label for="select-clear-store" class="setting-row__title">Clear Selected Data Category</label>
+                  <div class="storage-clear-row">
+                    <select id="select-clear-store" class="hud-select">
+                      <option value="app_activity">Activity History (app_activity)</option>
+                      <option value="vision_sessions">Vision Sessions (vision_sessions)</option>
+                      <option value="intelligence_history">Intelligence History (intelligence_history)</option>
+                      <option value="mission_records">Mission Records (mission_records)</option>
+                      <option value="user_profiles">User Profiles (user_profiles)</option>
+                    </select>
+                    <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                      Clear Selected
+                    </button>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-settings-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Reset Settings
+                  </button>
+                  <button id="btn-storage-full-reset" type="button" class="hud-btn camera-btn--danger hud-btn--sm">
+                    Full ARCANIS Data Reset
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. About ARCANIS -->
+            <section class="hud-panel" aria-labelledby="settings-about-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 07 · Identity</p>
+                  <h2 id="settings-about-heading" class="hud-section-title">About ARCANIS</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="about-brand-card">
+                  <h3 class="about-brand-title">ARCANIS</h3>
+                  <p class="setting-row__title">The Arcane Vision Engine</p>
+                  <p class="about-brand-tagline">See Beyond the Visible.</p>
+                  <p class="setting-row__desc">Developed by Starless Studio · Personal Intelligence &amp; Computer Vision PWA</p>
+                </div>
+
+                <div class="overview-grid" style="margin-top: 14px;">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Application Version</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.5.0-dev</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Platform Info</span>
+                    <span id="about-platform-info" class="overview-metric__value overview-metric__value--cyan">Checking…</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Current System Status</span>
+                    <span id="about-system-status" class="overview-metric__value overview-metric__value--warn">INITIALIZING</span>
                   </div>
                 </div>
               </div>

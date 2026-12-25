@@ -8,9 +8,11 @@
 
 import {
   APP_CONFIG,
+  APP_MODES,
   INIT_STATES,
   PATHS,
   SERVICE_STATUS,
+  STORAGE_STORES,
   SYSTEM_EVENTS,
 } from '../utils/constants.js';
 import { isSecureOrigin } from '../utils/helpers.js';
@@ -20,7 +22,9 @@ import { EventManager } from './event-manager.js';
 import { StateManager } from './state-manager.js';
 import { SystemManager } from './system-manager.js';
 
-import { StorageService } from '../services/storage-service.js';
+import { StorageService, MODULE_META as storageServiceMeta } from '../services/storage-service.js';
+import { MODULE_META as localStorageMeta } from '../services/local-storage-adapter.js';
+import { MODULE_META as indexedDbMeta } from '../services/indexeddb-adapter.js';
 import { PermissionService } from '../services/permission-service.js';
 import { AIProviderManager, MODULE_META as aiProviderMeta } from '../services/ai-provider-service.js';
 import { CapabilityService, MODULE_META as capabilityServiceMeta } from '../services/capability-service.js';
@@ -89,7 +93,10 @@ export class ArcanisApp {
       eventManager: this.eventManager,
     });
 
-    this.storageService = new StorageService();
+    this.storageService = new StorageService({
+      eventManager: this.eventManager,
+      stateManager: this.stateManager,
+    });
     this.permissionService = new PermissionService();
     this.capabilityService = new CapabilityService();
     this.localProcessingEngine = new LocalProcessingEngine();
@@ -106,6 +113,7 @@ export class ArcanisApp {
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
+      storageService: this.storageService,
     });
 
     this.statusManager = null;
@@ -182,7 +190,9 @@ export class ArcanisApp {
       { name: 'EventManager', implemented: true },
       { name: 'StateManager', implemented: true },
       { name: 'SystemManager', implemented: true },
-      { name: 'StorageService', implemented: true },
+      storageServiceMeta,
+      localStorageMeta,
+      indexedDbMeta,
       { name: 'PermissionService', implemented: true },
       capabilityServiceMeta,
       aiProviderMeta,
@@ -224,15 +234,53 @@ export class ArcanisApp {
     try {
       this.localProcessingEngine.init();
       this.aiProviderService.init({ localEngine: this.localProcessingEngine });
+
+      // Apply persisted localProcessingEnabled preference before initial diagnostics
+      const persistedSettings = this.storageService.getLocal('settings_v1', null);
+      if (persistedSettings?.intelligence?.localProcessingEnabled === false) {
+        await this.aiProviderService.setProviderEnabled('local-engine', false);
+      }
+
       await this.refreshIntelligenceDiagnostics({ silent: true });
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
       this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, {
         counts: this.aiProviderService.getCounts(),
       });
+
+      this._bindIntelligenceHistoryPersistence();
     } catch (error) {
       this.systemManager.reportError('Intelligence.init', error);
     }
+  }
+
+  _bindIntelligenceHistoryPersistence() {
+    const saveTask = async (envelope) => {
+      if (!envelope || !this.stateManager.getSlice('settings').privacy.diagnosticLogging) return;
+      try {
+        await this.storageService.putRecord(STORAGE_STORES.INTELLIGENCE_HISTORY, {
+          id: envelope.taskId,
+          taskType: envelope.taskType,
+          selectedProcessor: envelope.selectedProcessor,
+          fallbackUsed: Boolean(envelope.fallbackUsed),
+          status: envelope.status,
+          durationMs: envelope.durationMs,
+          timestamp: envelope.timestamp,
+          error: envelope.error || null,
+        });
+        const limit = this.stateManager.getSlice('settings').privacy.retentionLimit || 50;
+        await this.storageService.enforceRetention(STORAGE_STORES.INTELLIGENCE_HISTORY, limit);
+      } catch {
+        // Non-fatal in restricted storage modes
+      }
+    };
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_PROCESSING_COMPLETED, (env) => {
+      void saveTask(env);
+    });
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_PROCESSING_FAILED, (env) => {
+      void saveTask(env);
+    });
   }
 
   /**
@@ -302,6 +350,17 @@ export class ArcanisApp {
 
     this.statusManager.init();
     this.uiManager.init();
+
+    // Apply startup page preference (default page or resume last visited)
+    const startupPage = this.uiManager.settingsManager.getStartupPage();
+    if (startupPage && startupPage !== APP_MODES.DASHBOARD) {
+      this.uiManager.navigationManager.navigate(startupPage);
+    }
+
+    this.eventManager.on(SYSTEM_EVENTS.MODE_CHANGED, ({ current }) => {
+      this.uiManager.settingsManager.recordLastVisitedPage(current);
+    });
+
     this.statusManager.render(this.stateManager.getState());
   }
 

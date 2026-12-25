@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.4.0-dev',
+  VERSION: '0.5.0-dev',
   PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 04 — Core Intelligence Infrastructure',
+  MILESTONE: 'Milestone 05 — Core Settings & Storage',
 });
 
 export const PATHS = Object.freeze({
@@ -32,7 +32,15 @@ export const SYSTEM_EVENTS = Object.freeze({
   SYSTEM_ERROR: 'system:error',
   AI_PROVIDER_CHANGED: 'ai:provider-changed',
   MODULE_UNAVAILABLE: 'module:unavailable',
+  SETTINGS_INITIALIZED: 'settings:initialized',
   SETTINGS_UPDATED: 'settings:updated',
+  SETTINGS_RESET: 'settings:reset',
+  STORAGE_INITIALIZED: 'storage:initialized',
+  STORAGE_OPERATION_COMPLETED: 'storage:operation-completed',
+  STORAGE_OPERATION_FAILED: 'storage:operation-failed',
+  STORAGE_DATA_IMPORTED: 'storage:data-imported',
+  STORAGE_DATA_EXPORTED: 'storage:data-exported',
+  STORAGE_DATA_CLEARED: 'storage:data-cleared',
   ACTIVITY_RECORDED: 'activity:recorded',
   NETWORK_CHANGED: 'network:changed',
   TOAST_SHOW: 'ui:toast',
@@ -390,15 +398,56 @@ export const AR_FILTER_PRESETS = Object.freeze([
 
 export const STORAGE_KEYS = Object.freeze({
   SETTINGS: 'settings_v1',
+  LAST_PAGE: 'last_page_v1',
   CALIBRATION: 'gaze_calibration_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 1,
+  INDEXED_DB_VERSION: 2,
+  BACKUP_FORMAT: 'ARCANIS_BACKUP',
+  BACKUP_SCHEMA_VERSION: 1,
+  SETTINGS_SCHEMA_VERSION: 1,
 });
 
 export const STORAGE_STORES = Object.freeze({
-  SESSIONS: 'sessions',
-  SCAN_HISTORY: 'scanHistory',
-  MISSIONS: 'missions',
-  ATLAS_LOCATIONS: 'atlasLocations',
-  LOGS: 'logs',
+  APP_ACTIVITY: 'app_activity',
+  VISION_SESSIONS: 'vision_sessions',
+  INTELLIGENCE_HISTORY: 'intelligence_history',
+  MISSION_RECORDS: 'mission_records',
+  USER_PROFILES: 'user_profiles',
+  APP_METADATA: 'app_metadata',
+});
+
+export const DEFAULT_SETTINGS = Object.freeze({
+  schemaVersion: 1,
+  general: Object.freeze({
+    language: 'en',
+    defaultPage: 'dashboard',
+    startupBehavior: 'default-page',
+    density: 'comfortable',
+  }),
+  appearance: Object.freeze({
+    darkTheme: 'arcane-dark',
+    goldIntensity: 'standard',
+    purpleAccent: true,
+    cyanAccent: true,
+    hudAnimations: true,
+    reducedMotion: false,
+  }),
+  camera: Object.freeze({
+    preferredFacing: 'user',
+    preferredResolution: 'high',
+    mirrorFrontPreview: true,
+    showCameraHud: true,
+  }),
+  intelligence: Object.freeze({
+    processingMode: 'local-only',
+    preferredProviderId: 'local-engine',
+    localProcessingEnabled: true,
+    externalConsent: false,
+  }),
+  privacy: Object.freeze({
+    recordActivityHistory: true,
+    retentionLimit: 50,
+    diagnosticLogging: true,
+  }),
+  performanceProfileId: 'balanced',
 });
