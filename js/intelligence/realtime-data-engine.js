@@ -170,6 +170,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.OVERLAY_STOPPED, source: 'DigitalOverlay', category: 'Vision' },
   { event: SYSTEM_EVENTS.OVERLAY_PRESET_CHANGED, source: 'DigitalOverlay', category: 'Vision' },
   { event: SYSTEM_EVENTS.OVERLAY_RENDERING_FAILED, source: 'DigitalOverlay', category: 'Error' },
+  { event: SYSTEM_EVENTS.TRACKING_STARTED, source: 'VisualTracking', category: 'Vision' },
+  { event: SYSTEM_EVENTS.TRACKING_STOPPED, source: 'VisualTracking', category: 'Vision' },
+  { event: SYSTEM_EVENTS.TRACKING_RECORD_CREATED, source: 'VisualTracking', category: 'Vision' },
+  { event: SYSTEM_EVENTS.TRACKING_RECORD_EXPIRED, source: 'VisualTracking', category: 'Vision' },
+  { event: SYSTEM_EVENTS.TRACKING_HISTORY_CLEARED, source: 'VisualTracking', category: 'Storage' },
 ]);
 
 export class RealTimeDataEngine {
@@ -579,6 +584,12 @@ export class RealTimeDataEngine {
         status: state.overlay?.status || 'READY',
         lastEvent: this._moduleActivity.get('DigitalOverlay')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('DigitalOverlay')?.updatedAt || '—',
+      },
+      {
+        module: 'Visual Tracking',
+        status: state.tracking?.status || 'READY',
+        lastEvent: this._moduleActivity.get('VisualTracking')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('VisualTracking')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

@@ -243,6 +243,18 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.OVERLAY_RENDERING_FAILED, ({ error }) => {
       this.record('Overlay', `Overlay rendering error: ${error}`, 'error');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.TRACKING_STARTED, ({ sessionId }) => {
+      this.record('Tracking', `Visual tracking session started (${sessionId}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.TRACKING_STOPPED, ({ reason }) => {
+      this.record('Tracking', `Visual tracking session stopped (${reason}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.TRACKING_HISTORY_CLEARED, () => {
+      this.record('Tracking', 'Cleared local tracking session history.', 'warn');
+    });
   }
 
   /**

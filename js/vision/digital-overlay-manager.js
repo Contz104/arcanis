@@ -303,14 +303,35 @@ export class DigitalOverlayManager {
       const cam = state.camera || {};
       const recog = state.recognition || {};
       const perc = state.perception || {};
+      const trk = state.tracking || {};
 
-      // Only project live camera detections onto the live camera overlay canvas
+      // Prefer active temporary tracking records (TRK-### + status + trails) when Visual Tracking is enabled & active
+      const useTrackedObjects =
+        cam.status === CAMERA_STATES.ACTIVE &&
+        Boolean(trk.config?.enabled) &&
+        Boolean(trk.active) &&
+        Array.isArray(trk.records);
+
       const isLiveCameraObjects =
         cam.status === CAMERA_STATES.ACTIVE &&
         recog.activeInputType === 'live-camera' &&
         Array.isArray(recog.objects);
 
-      const objects = isLiveCameraObjects ? recog.objects : [];
+      const objects = useTrackedObjects
+        ? trk.records.map((rec) => ({
+            id: rec.trackingId,
+            category: rec.category,
+            confidencePct: rec.confidencePct,
+            status: rec.status,
+            timestamp: rec.lastSeenAt,
+            boundingBox: rec.currentBox,
+            trail: rec.trail,
+            isTracked: true,
+          }))
+        : isLiveCameraObjects
+          ? recog.objects
+          : [];
+
       const sourceDims =
         recog.imageDimensions?.width > 0 && recog.imageDimensions?.height > 0
           ? recog.imageDimensions
@@ -327,9 +348,14 @@ export class DigitalOverlayManager {
         maxDpr,
         telemetry: {
           cameraStatus: cam.displayStatus || 'STANDBY',
-          recognitionStatus: recog.status || 'IDLE',
+          recognitionStatus: useTrackedObjects ? `TRACKING (${objects.length})` : recog.status || 'IDLE',
           processingStatus: perc.liveActive ? 'FILTERED' : 'RAW',
           objectCount: objects.length,
+        },
+        trackingOptions: {
+          showTrails: Boolean(useTrackedObjects && trk.config?.showTrails),
+          showTrackingLabels: useTrackedObjects ? Boolean(trk.config?.showTrackingLabels) : true,
+          showTrackingStatus: Boolean(useTrackedObjects && trk.config?.showTrackingStatus),
         },
         settings: this._settings,
       });
@@ -389,12 +415,17 @@ export class DigitalOverlayManager {
     on(SYSTEM_EVENTS.PERCEPTION_STARTED, () => this.refreshOverlay());
     on(SYSTEM_EVENTS.PERCEPTION_STOPPED, () => this.refreshOverlay());
 
-    // Ensure outdated bounding boxes are removed immediately even when live frame returns 0 objects
+    // Ensure outdated bounding boxes & tracking overlays refresh immediately on state updates
     let lastRecogTs = null;
+    let lastTrackTs = null;
     this._unsubs.push(
       this.stateManager.subscribe((state, slice) => {
         if (slice === 'recognition' && state.recognition?.lastTimestamp !== lastRecogTs) {
           lastRecogTs = state.recognition?.lastTimestamp || null;
+          if (this._running) this.refreshOverlay();
+        }
+        if (slice === 'tracking' && state.tracking?.lastUpdatedAt !== lastTrackTs) {
+          lastTrackTs = state.tracking?.lastUpdatedAt || null;
           if (this._running) this.refreshOverlay();
         }
       })

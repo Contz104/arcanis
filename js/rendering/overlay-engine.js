@@ -11,6 +11,7 @@
 import { DEFAULT_OVERLAY_SETTINGS } from '../utils/constants.js';
 import { OverlayCoordinateManager } from './overlay-coordinates.js';
 import { InformationLabelRenderer } from './info-label-renderer.js';
+import { MovementVisualizer } from './movement-visualizer.js';
 
 export const MODULE_META = Object.freeze({
   name: 'OverlayRenderingEngine',
@@ -30,6 +31,7 @@ export class OverlayRenderingEngine {
   constructor(deps = {}) {
     this.coordManager = deps.coordinateManager || new OverlayCoordinateManager();
     this.labelRenderer = deps.labelRenderer || new InformationLabelRenderer();
+    this.movementVisualizer = deps.movementVisualizer || new MovementVisualizer();
 
     this._canvas = null;
     this._running = false;
@@ -47,6 +49,11 @@ export class OverlayRenderingEngine {
         recognitionStatus: 'IDLE',
         processingStatus: 'IDLE',
         objectCount: 0,
+      },
+      trackingOptions: {
+        showTrails: false,
+        showTrackingLabels: true,
+        showTrackingStatus: true,
       },
       settings: { ...DEFAULT_OVERLAY_SETTINGS },
     };
@@ -100,6 +107,10 @@ export class OverlayRenderingEngine {
         ...this._framePayload.telemetry,
         ...(nextPayload.telemetry || {}),
       },
+      trackingOptions: {
+        ...this._framePayload.trackingOptions,
+        ...(nextPayload.trackingOptions || {}),
+      },
       settings: {
         ...this._framePayload.settings,
         ...(nextPayload.settings || {}),
@@ -134,7 +145,7 @@ export class OverlayRenderingEngine {
     if (!this._canvas) return this._lastStats;
 
     const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const { objects, sourceDims, mirrored, maxDpr, telemetry, settings } = this._framePayload;
+    const { objects, sourceDims, mirrored, maxDpr, telemetry, trackingOptions, settings } = this._framePayload;
 
     const rect =
       typeof this._canvas.getBoundingClientRect === 'function'
@@ -197,10 +208,17 @@ export class OverlayRenderingEngine {
       ctx.stroke();
     }
 
-    // 2. Bounding Boxes & Information Labels
+    // 2. Optional Image-Space Movement Trails (Phase 03 Milestone 03 — reuses same canvas)
+    const safeObjects = Array.isArray(objects) ? objects.slice(0, MAX_RENDERED_OBJECTS) : [];
+    if (trackingOptions?.showTrails) {
+      this.movementVisualizer.drawTrails(ctx, safeObjects, this.coordManager, {
+        color: settings.secondaryColor || '#00E5FF',
+      });
+    }
+
+    // 3. Bounding Boxes & Information Labels
     let drawnCount = 0;
     const placedLabels = [];
-    const safeObjects = Array.isArray(objects) ? objects.slice(0, MAX_RENDERED_OBJECTS) : [];
 
     for (let i = 0; i < safeObjects.length; i += 1) {
       const obj = safeObjects[i];
@@ -218,11 +236,11 @@ export class OverlayRenderingEngine {
         });
       }
 
-      if (settings.showLabels) {
+      if (settings.showLabels && trackingOptions?.showTrackingLabels !== false) {
         this.labelRenderer.drawLabel(ctx, obj, box, { width: cssW, height: cssH }, placedLabels, {
           showObjectId: settings.showObjectId,
           showConfidence: settings.showConfidence,
-          showStatus: settings.showStatus,
+          showStatus: settings.showStatus || Boolean(obj.isTracked && trackingOptions?.showTrackingStatus),
           showTimestamp: settings.showTimestamp,
           textSize: settings.textSize,
           borderColor: boxColor,

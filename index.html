@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.13.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.14.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1399,6 +1399,131 @@
               </div>
             </section>
 
+            <!-- PHASE 03 MILESTONE 03: VISUAL INFORMATION TRACKING DASHBOARD -->
+            <section class="hud-panel" aria-labelledby="trk-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 03</p>
+                  <h2 id="trk-dashboard-heading" class="hud-section-title">Visual Information Tracking</h2>
+                </div>
+                <span id="trk-status-badge" class="hud-status hud-status--cyan">READY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- Live Tracking Counters & Telemetry -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Tracks</span>
+                    <span id="trk-count-active" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">New Records</span>
+                    <span id="trk-count-new" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Temp. Missing</span>
+                    <span id="trk-count-missing" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Expired (Session)</span>
+                    <span id="trk-count-expired" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Categories</span>
+                    <span id="trk-categories-val" class="overview-metric__value overview-metric__value--cyan">None</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Longest Track</span>
+                    <span id="trk-duration-val" class="overview-metric__value overview-metric__value--warn">0 ms</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Association Time</span>
+                    <span id="trk-perf-ms" class="overview-metric__value overview-metric__value--cyan">0 ms</span>
+                  </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="intel-actions-row">
+                  <button id="btn-trk-toggle-enabled" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">
+                    Tracking: Enabled
+                  </button>
+                  <button id="btn-trk-reset-session" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Reset Session IDs
+                  </button>
+                  <button id="btn-trk-stop-session" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                    Stop Session
+                  </button>
+                </div>
+
+                <!-- Configuration Controls -->
+                <h3 class="viz-title" style="margin-top:16px;">Tracking Configuration</h3>
+                <div class="perc-sliders-grid" style="margin-top:8px;">
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Max Active Tracks</span><strong id="val-trk-max-records">8</strong></span>
+                    <input id="range-trk-max-records" type="range" min="1" max="16" step="1" value="8">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>IoU/Proximity Threshold</span><strong id="val-trk-threshold">25%</strong></span>
+                    <input id="range-trk-threshold" type="range" min="10" max="80" step="5" value="25">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Missed-Frame Tolerance</span><strong id="val-trk-missed">4 frames</strong></span>
+                    <input id="range-trk-missed" type="range" min="1" max="15" step="1" value="4">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Trail Duration</span><strong id="val-trk-trail-dur">3.0 s</strong></span>
+                    <input id="range-trk-trail-dur" type="range" min="1000" max="8000" step="500" value="3000">
+                  </label>
+                </div>
+
+                <div class="rt-controls-grid">
+                  <div class="rt-control-group">
+                    <label for="select-trk-retention" class="overview-metric__label">History Retention Cap</label>
+                    <select id="select-trk-retention" class="hud-select">
+                      <option value="25">25 Sessions</option>
+                      <option value="50" selected>50 Sessions (Default)</option>
+                      <option value="100">100 Sessions</option>
+                    </select>
+                  </div>
+                  <div class="hud-toggles-strip" style="margin-top:0;align-items:flex-end;">
+                    <label class="hud-check-pill"><input id="check-trk-trails" type="checkbox" checked><span>Movement Trails</span></label>
+                    <label class="hud-check-pill"><input id="check-trk-labels" type="checkbox" checked><span>Tracking Labels</span></label>
+                    <label class="hud-check-pill"><input id="check-trk-status" type="checkbox" checked><span>Tracking Status</span></label>
+                  </div>
+                </div>
+
+                <!-- Active Temporary Tracking Records -->
+                <h3 class="viz-title" style="margin-top:16px;">Active Temporary Tracking Records</h3>
+                <ul id="trk-records-list" class="recog-objects-list" style="margin-top:8px;" hidden></ul>
+                <div id="trk-records-empty" class="hud-empty-state" style="margin-top:8px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◎</span>
+                  <h4 class="hud-empty-state__title">No Active Tracking Records</h4>
+                  <p class="hud-empty-state__desc">
+                    Start Live Camera Recognition to associate detections across frames using temporary session IDs (TRK-001, …) and 2D image-space movement trails.
+                  </p>
+                </div>
+
+                <!-- Tracking History (IndexedDB) -->
+                <div class="hud-panel__header" style="padding:14px 0 8px;border:none;">
+                  <div>
+                    <p class="hud-section-eyebrow">IndexedDB · tracking_history</p>
+                    <h3 class="viz-title" style="margin-top:2px;">Tracking Session History</h3>
+                  </div>
+                  <button id="btn-trk-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Clear History
+                  </button>
+                </div>
+                <ul id="trk-history-list" class="da-history-list" hidden></ul>
+                <p id="trk-history-empty" class="camera-privacy-note" style="margin-top:4px;">
+                  Completed multi-frame tracking summaries are stored locally without camera footage or personal identity data.
+                </p>
+
+                <p class="camera-privacy-note">
+                  Limitations: Bounding-box IoU &amp; center proximity association is approximate in 2D image space (displacement is reported in pixels only, never real-world physical distance). Temporary IDs never identify real individuals.
+                </p>
+              </div>
+            </section>
+
             <!-- PHASE 03 MILESTONE 02: DIGITAL OVERLAY SYSTEM DASHBOARD -->
             <section class="hud-panel" aria-labelledby="ovl-dashboard-heading">
               <header class="hud-panel__header">
@@ -2248,7 +2373,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v6</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v7</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -2293,6 +2418,7 @@
                       <option value="information_timeline">Information Timeline (information_timeline)</option>
                       <option value="environment_observations">Environment Observations (environment_observations)</option>
                       <option value="intelligence_reports">Intelligence Reports (intelligence_reports)</option>
+                      <option value="tracking_history">Tracking History (tracking_history)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -2333,7 +2459,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.13.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.14.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -81,6 +81,10 @@ const STATIC_ASSETS = [
   './js/vision/visual-processing-engine.js',
   './js/vision/visual-perception-manager.js',
   './js/vision/digital-overlay-manager.js',
+  './js/vision/tracking-id-manager.js',
+  './js/vision/detection-association.js',
+  './js/vision/tracking-history.js',
+  './js/vision/object-tracking-engine.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -96,6 +100,7 @@ const STATIC_ASSETS = [
   './js/rendering/overlay-coordinates.js',
   './js/rendering/info-label-renderer.js',
   './js/rendering/overlay-engine.js',
+  './js/rendering/movement-visualizer.js',
   './js/features/face-scan.js',
   './js/features/eye-challenge.js',
   './js/features/vision-statistics.js',
@@ -118,6 +123,7 @@ const STATIC_ASSETS = [
   './js/ui/visual-indicators.js',
   './js/ui/floating-panels.js',
   './js/ui/overlay-view.js',
+  './js/ui/tracking-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',

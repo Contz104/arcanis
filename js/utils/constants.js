@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.13.0-dev',
+  VERSION: '0.14.0-dev',
   PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 02 — Digital Overlay System',
+  MILESTONE: 'Milestone 03 — Visual Information Tracking',
 });
 
 export const PATHS = Object.freeze({
@@ -121,6 +121,35 @@ export const SYSTEM_EVENTS = Object.freeze({
   OVERLAY_PRESET_CHANGED: 'overlay:preset-changed',
   OVERLAY_SETTINGS_UPDATED: 'overlay:settings-updated',
   OVERLAY_RENDERING_FAILED: 'overlay:rendering-failed',
+  TRACKING_STARTED: 'tracking:started',
+  TRACKING_STOPPED: 'tracking:stopped',
+  TRACKING_RECORD_CREATED: 'tracking:record-created',
+  TRACKING_RECORD_UPDATED: 'tracking:record-updated',
+  TRACKING_RECORD_MISSING: 'tracking:record-missing',
+  TRACKING_RECORD_REACQUIRED: 'tracking:record-reacquired',
+  TRACKING_RECORD_EXPIRED: 'tracking:record-expired',
+  TRACKING_HISTORY_SAVED: 'tracking:history-saved',
+  TRACKING_HISTORY_CLEARED: 'tracking:history-cleared',
+});
+
+export const TRACKING_STATUSES = Object.freeze({
+  NEW: 'New',
+  ACTIVE: 'Active',
+  MISSING: 'Temporarily Missing',
+  REACQUIRED: 'Reacquired',
+  EXPIRED: 'Expired',
+});
+
+export const DEFAULT_TRACKING_CONFIG = Object.freeze({
+  enabled: true,
+  maxActiveRecords: 8,         // 1 .. 16
+  associationThreshold: 0.25,  // 0.10 .. 0.80 combined IoU/proximity score
+  missedFrameTolerance: 4,     // 1 .. 15 frames before expiring
+  historyRetention: 50,        // 10 .. 200 records
+  showTrails: true,
+  trailDurationMs: 3000,       // 1000 .. 8000 ms
+  showTrackingLabels: true,
+  showTrackingStatus: true,
 });
 
 export const FLOATING_PANEL_TYPES = Object.freeze([
@@ -1072,8 +1101,9 @@ export const STORAGE_KEYS = Object.freeze({
   PERCEPTION_CUSTOM_PRESET: 'perception_custom_preset_v1',
   OVERLAY_SETTINGS: 'digital_overlay_settings_v1',
   OVERLAY_CUSTOM_PRESET: 'digital_overlay_custom_preset_v1',
+  TRACKING_CONFIG: 'visual_tracking_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 6,
+  INDEXED_DB_VERSION: 7,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1087,6 +1117,7 @@ export const STORAGE_STORES = Object.freeze({
   INFORMATION_TIMELINE: 'information_timeline',
   ENVIRONMENT_OBSERVATIONS: 'environment_observations',
   INTELLIGENCE_REPORTS: 'intelligence_reports',
+  TRACKING_HISTORY: 'tracking_history',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
