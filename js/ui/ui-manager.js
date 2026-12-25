@@ -17,6 +17,7 @@ import { DataAnalysisView } from './data-analysis-view.js';
 import { RecognitionView } from './recognition-view.js';
 import { DynamicHUD } from './dynamic-hud.js';
 import { IntelligenceDashboardView } from './intelligence-dashboard-view.js';
+import { EnvironmentalDashboardView } from './environment-view.js';
 
 export class UIManager {
   /**
@@ -43,6 +44,7 @@ export class UIManager {
     widgetManager,
     notificationCenter,
     informationTimeline,
+    environmentalScanner,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -117,6 +119,13 @@ export class UIManager {
       modalManager: this.modalManager,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.environmentView = new EnvironmentalDashboardView({
+      environmentalScanner,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      modalManager: this.modalManager,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -156,6 +165,7 @@ export class UIManager {
     this.dynamicHud.init();
     this.dashboardView.init();
     this.intelligenceDashboardView.init();
+    this.environmentView.init();
     this.intelligenceView.init();
     this.dataAnalysisView.init();
     this.cameraControls.init();
@@ -183,6 +193,7 @@ export class UIManager {
     this.dynamicHud.render(state);
     this.dashboardView.render(state);
     this.intelligenceDashboardView.render(state);
+    this.environmentView.render(state);
     this.intelligenceView.render(state);
     this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
@@ -197,6 +208,7 @@ export class UIManager {
   destroy() {
     this.dynamicHud.destroy();
     this.intelligenceDashboardView.destroy();
+    this.environmentView.destroy();
   }
 
   /**

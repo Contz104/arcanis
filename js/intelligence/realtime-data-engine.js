@@ -147,6 +147,13 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.RECOGNITION_STOPPED, source: 'VisualRecognition', category: 'Recognition' },
   { event: SYSTEM_EVENTS.RECOGNITION_FAILED, source: 'VisualRecognition', category: 'Error' },
   { event: SYSTEM_EVENTS.RECOGNITION_HISTORY_CLEARED, source: 'VisualRecognition', category: 'Recognition' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_SCANNER_STARTED, source: 'Environment', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_SCANNER_STOPPED, source: 'Environment', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_ANALYSIS_COMPLETED, source: 'Environment', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_CHANGE_DETECTED, source: 'Environment', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_ANOMALY_DETECTED, source: 'Environment', category: 'Warning' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_ALERT_DISMISSED, source: 'Environment', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.ENVIRONMENT_HISTORY_CLEARED, source: 'Environment', category: 'Storage' },
 ]);
 
 export class RealTimeDataEngine {
@@ -471,6 +478,12 @@ export class RealTimeDataEngine {
     ) {
       durationMs = m.durationMs;
       label = `Pipeline (${m.taskType || 'task'})`;
+    } else if (
+      normalized.eventName === SYSTEM_EVENTS.ENVIRONMENT_ANALYSIS_COMPLETED &&
+      typeof m.durationMs === 'number'
+    ) {
+      durationMs = m.durationMs;
+      label = `Environment (${m.observationId || 'obs'})`;
     }
 
     if (durationMs !== null && Number.isFinite(durationMs) && durationMs >= 0) {
@@ -526,6 +539,12 @@ export class RealTimeDataEngine {
         status: state.intelligence?.localEngineStatus || SERVICE_STATUS.INITIALIZING,
         lastEvent: this._moduleActivity.get('Pipeline')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('Pipeline')?.updatedAt || '—',
+      },
+      {
+        module: 'Environmental Awareness',
+        status: state.environment?.status || 'Scanner Offline',
+        lastEvent: this._moduleActivity.get('Environment')?.lastEvent || 'standby',
+        updatedAt: this._moduleActivity.get('Environment')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

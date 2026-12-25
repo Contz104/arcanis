@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.9.0-dev',
+  VERSION: '0.10.0-dev',
   PHASE: 'Phase 02 — Intelligence & Information',
-  MILESTONE: 'Milestone 03 — Real-Time Intelligence & Information Display',
+  MILESTONE: 'Milestone 04 — Environmental Awareness & Threat Detection',
 });
 
 export const PATHS = Object.freeze({
@@ -88,7 +88,71 @@ export const SYSTEM_EVENTS = Object.freeze({
   INTELLIGENCE_NOTIFICATION_READ: 'intelligence:notification-read',
   INTELLIGENCE_TIMELINE_UPDATED: 'intelligence:timeline-updated',
   INTELLIGENCE_DASHBOARD_UPDATED: 'intelligence:dashboard-updated',
+  ENVIRONMENT_SCANNER_STARTED: 'environment:scanner-started',
+  ENVIRONMENT_SCANNER_STOPPED: 'environment:scanner-stopped',
+  ENVIRONMENT_OBSERVATION_CREATED: 'environment:observation-created',
+  ENVIRONMENT_ANALYSIS_COMPLETED: 'environment:analysis-completed',
+  ENVIRONMENT_OBJECT_UPDATED: 'environment:object-updated',
+  ENVIRONMENT_CHANGE_DETECTED: 'environment:change-detected',
+  ENVIRONMENT_ANOMALY_DETECTED: 'environment:anomaly-detected',
+  ENVIRONMENT_ALERT_DISMISSED: 'environment:alert-dismissed',
+  ENVIRONMENT_HISTORY_CLEARED: 'environment:history-cleared',
 });
+
+export const ENVIRONMENT_STATUSES = Object.freeze({
+  SCANNER_OFFLINE: 'Scanner Offline',
+  SCANNER_INITIALIZING: 'Scanner Initializing',
+  OBSERVATION_ACTIVE: 'Observation Active',
+  ANALYSIS_PROCESSING: 'Analysis Processing',
+  ANALYSIS_COMPLETED: 'Analysis Completed',
+  INPUT_UNAVAILABLE: 'Input Unavailable',
+  MODEL_UNAVAILABLE: 'Model Unavailable',
+  ANOMALY_DETECTED: 'Anomaly Detected',
+  SIMULATION_ACTIVE: 'Simulation Active',
+});
+
+export const DEFAULT_ANOMALY_RULES = Object.freeze({
+  cameraUnavailable: true,
+  modelFailure: true,
+  unexpectedSystemState: true,
+  suddenCountDelta: true,
+  suddenCountThreshold: 3,
+  repeatedFailures: true,
+  repeatedFailureThreshold: 2,
+  highProcessingLatency: true,
+  latencyThresholdMs: 1500,
+});
+
+export const SIMULATED_ANOMALY_SCENARIOS = Object.freeze([
+  Object.freeze({
+    id: 'sim-camera-loss',
+    label: 'Simulated Camera Feed Loss',
+    severity: 'warning',
+    ruleId: 'cameraUnavailable',
+    explanation: 'Simulated scenario: tests alert workflow when local camera stream unexpectedly drops.',
+  }),
+  Object.freeze({
+    id: 'sim-model-fault',
+    label: 'Simulated Vision Model Fault',
+    severity: 'error',
+    ruleId: 'modelFailure',
+    explanation: 'Simulated scenario: tests fallback notice when on-device MediaPipe inference reports an error.',
+  }),
+  Object.freeze({
+    id: 'sim-count-delta',
+    label: 'Simulated Sudden Object Count Delta',
+    severity: 'warning',
+    ruleId: 'suddenCountDelta',
+    explanation: 'Simulated scenario: tests rule-based count delta alert (+4 objects between consecutive observations).',
+  }),
+  Object.freeze({
+    id: 'sim-latency-spike',
+    label: 'Simulated Processing Latency Spike',
+    severity: 'warning',
+    ruleId: 'highProcessingLatency',
+    explanation: 'Simulated scenario: tests performance anomaly notification when local inference exceeds latency threshold.',
+  }),
+]);
 
 export const NOTIFICATION_CATEGORIES = Object.freeze({
   SYSTEM: 'System',
@@ -648,8 +712,9 @@ export const STORAGE_KEYS = Object.freeze({
   PANEL_PREFS: 'info_panel_prefs_v1',
   NOTIFICATION_PREFS: 'notification_prefs_v1',
   TIMELINE_PREFS: 'timeline_prefs_v1',
+  ANOMALY_RULES: 'environment_anomaly_rules_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 4,
+  INDEXED_DB_VERSION: 5,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -661,6 +726,7 @@ export const STORAGE_STORES = Object.freeze({
   INTELLIGENCE_HISTORY: 'intelligence_history',
   RECOGNITION_HISTORY: 'recognition_history',
   INFORMATION_TIMELINE: 'information_timeline',
+  ENVIRONMENT_OBSERVATIONS: 'environment_observations',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

@@ -187,6 +187,26 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.RECOGNITION_HISTORY_CLEARED, () => {
       this.record('Vision', 'Cleared local recognition history.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_SCANNER_STARTED, ({ scanIntervalMs }) => {
+      this.record('Environment', `Environmental scanner active (${scanIntervalMs}ms interval).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_SCANNER_STOPPED, ({ reason }) => {
+      this.record('Environment', `Environmental scanner stopped (${reason}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_ANALYSIS_COMPLETED, ({ observationId, objectCount }) => {
+      this.record('Environment', `Observation ${observationId} analyzed (${objectCount} object(s)).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_ANOMALY_DETECTED, ({ title, simulated }) => {
+      this.record('Anomaly', `${simulated ? '[SIM] ' : ''}${title}`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_HISTORY_CLEARED, () => {
+      this.record('Environment', 'Cleared local environmental observation history.', 'warn');
+    });
   }
 
   /**

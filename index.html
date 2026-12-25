@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.9.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.10.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -512,6 +512,239 @@
                   <h3 class="hud-empty-state__title">No Timeline Events Recorded</h3>
                   <p class="hud-empty-state__desc">
                     Chronological metadata from active ARCANIS modules is saved locally without storing raw camera frames or private personal data.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- PHASE 02 MILESTONE 04: ENVIRONMENTAL AWARENESS & ANOMALY SYSTEM -->
+            <section class="hud-panel" aria-labelledby="env-awareness-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 02 · Milestone 04</p>
+                  <h2 id="env-awareness-heading" class="hud-section-title">Environmental Awareness &amp; Anomaly System</h2>
+                </div>
+                <span id="env-status-badge" class="hud-status hud-status--muted">SCANNER OFFLINE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- 1 & 2. Scanner Status & Current Observation Summary -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Observation ID</span>
+                    <span id="env-obs-id" class="overview-metric__value overview-metric__value--cyan">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Detected Objects</span>
+                    <span id="env-obs-count" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Categories</span>
+                    <span id="env-obs-cats" class="overview-metric__value overview-metric__value--muted">None</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Analysis Status</span>
+                    <span id="env-obs-analysis" class="overview-metric__value overview-metric__value--muted">Awaiting Scan</span>
+                  </div>
+                </div>
+
+                <p id="env-obs-summary" class="da-result-summary" style="margin-top:12px;">
+                  No environmental observation recorded yet. Start Live Camera Scan (after activating the Camera) or run Image Upload Scan.
+                </p>
+
+                <div id="env-error-banner" class="camera-error-box" role="alert" style="margin-bottom:12px;" hidden></div>
+
+                <div class="rt-controls-grid" style="margin-top:0;">
+                  <div class="rt-control-group">
+                    <label for="select-env-interval" class="overview-metric__label">Scan &amp; Comparison Interval</label>
+                    <select id="select-env-interval" class="hud-select">
+                      <option value="500">Fast (500 ms)</option>
+                      <option value="1000" selected>Balanced (1000 ms)</option>
+                      <option value="2000">Battery Saver (2000 ms)</option>
+                      <option value="3000">Low Frequency (3000 ms)</option>
+                    </select>
+                  </div>
+                  <div class="intel-actions-row" style="align-items:flex-end;margin-top:0;">
+                    <button id="btn-env-start" type="button" class="hud-btn hud-btn--primary hud-btn--sm" disabled>
+                      Start Live Scan
+                    </button>
+                    <button id="btn-env-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                      Pause Scan
+                    </button>
+                    <button id="btn-env-stop" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                      Stop
+                    </button>
+                    <button id="btn-env-upload-scan" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                      Scan Image
+                    </button>
+                    <input id="input-env-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3 & 4. Object Awareness & Category Distribution -->
+            <section class="hud-panel" aria-labelledby="env-objects-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Temporary Session Awareness</p>
+                  <h2 id="env-objects-heading" class="hud-section-title">Detected Object Summary &amp; Distribution</h2>
+                </div>
+                <span class="hud-status hud-status--purple">NON-BIOMETRIC</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="env-objects-list" class="recog-objects-list" hidden></ul>
+                <div id="env-objects-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◎</span>
+                  <h3 class="hud-empty-state__title">No Active Object Observations</h3>
+                  <p class="hud-empty-state__desc">
+                    Temporary object records (COCO categories, 2D frame regions, and confidence scores) appear here during environmental scans.
+                  </p>
+                </div>
+                <div id="env-category-chart" class="da-viz-stack" style="margin-top:12px;"></div>
+              </div>
+            </section>
+
+            <!-- 5. 2D Environmental Mapping -->
+            <section class="hud-panel" aria-labelledby="env-map-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">2D Frame Coordinates Only</p>
+                  <h2 id="env-map-heading" class="hud-section-title">Environmental Mapping (2D Visual Representation)</h2>
+                </div>
+                <select id="select-env-map-category" class="hud-select" style="width:auto;min-height:36px;" aria-label="Filter 2D map by category">
+                  <option value="all">All Categories</option>
+                </select>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="env-map-stage" class="env-map-stage" role="region" aria-label="2D image frame object coordinate map"></div>
+                <p id="env-map-inspector" class="camera-privacy-note" style="margin-top:10px;">
+                  Tap any 2D marker above to inspect its temporary label, bounding box, and frame region.
+                </p>
+              </div>
+            </section>
+
+            <!-- 6. Recent Changes (Change Detection Engine) -->
+            <section class="hud-panel" aria-labelledby="env-changes-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Successive Observation Diff</p>
+                  <h2 id="env-changes-heading" class="hud-section-title">Recent Environmental Changes</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="env-changes-list" class="da-history-list" hidden></ul>
+                <div id="env-changes-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◇</span>
+                  <h3 class="hud-empty-state__title">No Changes Detected Yet</h3>
+                  <p class="hud-empty-state__desc">
+                    Run at least two scans to compare category additions, removals, object count deltas, or input metadata shifts.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. Rule-Based Anomaly & Alert System -->
+            <section class="hud-panel" aria-labelledby="env-anomaly-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Configurable Rules &amp; Simulations</p>
+                  <h2 id="env-anomaly-heading" class="hud-section-title">Anomaly &amp; Alert System</h2>
+                </div>
+                <span id="env-anomaly-count" class="hud-status hud-status--ready">0 ACTIVE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="hud-toggles-strip" style="margin-top:0;" role="group" aria-label="Configurable Anomaly Rules">
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="cameraUnavailable" checked><span>Camera Loss</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="modelFailure" checked><span>Model Failure</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="unexpectedSystemState" checked><span>System State</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="suddenCountDelta" checked><span>Count Delta (&ge;3)</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="repeatedFailures" checked><span>Repeated Failures</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-anomaly-rule="highProcessingLatency" checked><span>High Latency</span></label>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <select id="select-env-sim-scenario" class="hud-select" aria-label="Simulated anomaly test scenario"></select>
+                  <button id="btn-env-trigger-sim" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Trigger Simulation
+                  </button>
+                </div>
+
+                <ul id="env-anomalies-list" class="notif-list" hidden></ul>
+                <div id="env-anomalies-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◈</span>
+                  <h3 class="hud-empty-state__title">No Active System Anomalies</h3>
+                  <p class="hud-empty-state__desc">
+                    Alerts appear only when a configured system/metric rule triggers or when you run an explicit Simulated Test Scenario above.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 8. Processing Information & 10. System Limitations -->
+            <section class="hud-panel" aria-labelledby="env-proc-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Telemetry &amp; Accuracy Boundaries</p>
+                  <h2 id="env-proc-heading" class="hud-section-title">Processing Information &amp; System Limitations</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Vision Model</span>
+                    <span id="env-proc-model" class="overview-metric__value overview-metric__value--cyan">EfficientDet-Lite0 (Idle)</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Frame Duration</span>
+                    <span id="env-proc-duration" class="overview-metric__value overview-metric__value--warn">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Comparison Interval</span>
+                    <span id="env-proc-interval" class="overview-metric__value overview-metric__value--cyan">1000 ms</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Consecutive Failures</span>
+                    <span id="env-proc-failures" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+
+                <div class="env-limitations-box">
+                  <strong>Important System Limitations &amp; Safety Notice:</strong>
+                  <ul>
+                    <li><strong>Not Real-World Threat Detection:</strong> Alerts cover transparent system/metric anomalies and explicit simulations only.</li>
+                    <li><strong>No Person Profiling:</strong> ARCANIS never identifies individuals, classifies people as threats, or infers intent, emotions, or suspicious behavior.</li>
+                    <li><strong>2D Visual Frame Only:</strong> Environmental Mapping plots normalized 2D image coordinates without depth sensors or physical distance measurement.</li>
+                    <li><strong>Model Boundaries:</strong> Object detection is limited to the 80 COCO categories supported by on-device EfficientDet-Lite0; all footage remains strictly local and unrecorded.</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- 9. Observation History (IndexedDB) -->
+            <section class="hud-panel" aria-labelledby="env-history-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · environment_observations</p>
+                  <h2 id="env-history-heading" class="hud-section-title">Observation History</h2>
+                </div>
+                <button id="btn-env-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear History
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="env-history-list" class="da-history-list" hidden></ul>
+                <div id="env-history-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Observation Records Stored</h3>
+                  <p class="hud-empty-state__desc">
+                    Only structured environmental metadata (Observation ID, categories, counts, summaries, changes, and anomaly records) is stored locally — never video or uploaded image bytes.
                   </p>
                 </div>
               </div>
@@ -1462,7 +1695,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v4</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v5</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -1505,6 +1738,7 @@
                       <option value="intelligence_history">Intelligence History (intelligence_history)</option>
                       <option value="recognition_history">Recognition History (recognition_history)</option>
                       <option value="information_timeline">Information Timeline (information_timeline)</option>
+                      <option value="environment_observations">Environment Observations (environment_observations)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -1545,7 +1779,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.9.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.10.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>
