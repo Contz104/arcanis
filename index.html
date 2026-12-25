@@ -45,6 +45,16 @@
           <span class="hud-status__text">INITIALIZING</span>
         </span>
         <button
+          id="btn-header-notifications"
+          type="button"
+          class="hud-icon-btn hud-icon-btn--notif"
+          aria-label="Open Notification Center"
+          title="Notifications"
+        >
+          <span aria-hidden="true">◉</span>
+          <span id="header-notif-badge" class="hud-notif-badge" hidden>0</span>
+        </button>
+        <button
           id="btn-header-settings"
           type="button"
           class="hud-icon-btn"
@@ -89,6 +99,18 @@
                 <strong>Unavailable Online:</strong> External Free AI adapters, remote communication/sync, and uncached network assets.
               </p>
             </div>
+          </section>
+
+          <!-- Dynamic Real-Time Intelligence HUD Strip (Phase 02 — Milestone 03) -->
+          <section id="dynamic-hud-strip" class="dynamic-hud-strip" data-density="standard" aria-label="Dynamic Intelligence HUD">
+            <div class="dynamic-hud-strip__chips">
+              <span id="hud-chip-system" class="dynamic-hud-chip dynamic-hud-chip--warn">SYS: INITIALIZING</span>
+              <span id="hud-chip-camera" class="dynamic-hud-chip dynamic-hud-chip--muted">CAM: NOT CONNECTED</span>
+              <span id="hud-chip-recognition" class="dynamic-hud-chip dynamic-hud-chip--muted">VISION: IDLE</span>
+              <span id="hud-chip-processing" class="dynamic-hud-chip dynamic-hud-chip--purple">PROC: IDLE</span>
+              <button id="hud-chip-alerts" type="button" class="dynamic-hud-chip dynamic-hud-chip--muted dynamic-hud-chip--btn">ALERTS: 0</button>
+            </div>
+            <p id="dynamic-hud-detail" class="dynamic-hud-strip__detail" hidden></p>
           </section>
 
           <!-- VIEW 1: PRIMARY DASHBOARD -->
@@ -169,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.8.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.9.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -289,8 +311,212 @@
             </section>
           </div>
 
-          <!-- VIEW 1B: INTELLIGENCE — DATA ANALYSIS (PHASE 02 M01) & INFRASTRUCTURE (PHASE 01 M04) -->
+          <!-- VIEW 1B: INTELLIGENCE — REAL-TIME DASHBOARD (M03), DATA ANALYSIS (M01) & INFRASTRUCTURE (M04) -->
           <div class="view-section" data-view="intelligence" hidden>
+            <!-- Phase 02 Milestone 03: Real-Time Intelligence Control & Dynamic HUD Configuration -->
+            <section class="hud-panel" aria-labelledby="rt-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 02 · Milestone 03</p>
+                  <h2 id="rt-dashboard-heading" class="hud-section-title">Real-Time Intelligence Dashboard</h2>
+                </div>
+                <span id="rt-status-badge" class="hud-status hud-status--ready">LIVE EVENT STREAM</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Events Processed</span>
+                    <span id="rt-events-count" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Modules</span>
+                    <span id="rt-active-modules-count" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Unread Alerts</span>
+                    <span id="rt-unread-count" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Live Update</span>
+                    <span id="rt-last-updated" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                </div>
+
+                <div class="rt-controls-grid">
+                  <div class="rt-control-group">
+                    <label for="select-rt-interval" class="overview-metric__label">Update Interval</label>
+                    <select id="select-rt-interval" class="hud-select">
+                      <option value="0">Immediate (0 ms)</option>
+                      <option value="250" selected>Balanced (250 ms)</option>
+                      <option value="500">Battery Saver (500 ms)</option>
+                      <option value="1000">Low Frequency (1000 ms)</option>
+                    </select>
+                  </div>
+                  <div class="rt-control-group">
+                    <label for="select-hud-density" class="overview-metric__label">Dynamic HUD Density</label>
+                    <select id="select-hud-density" class="hud-select">
+                      <option value="compact">Compact</option>
+                      <option value="standard" selected>Standard</option>
+                      <option value="detailed">Detailed</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-rt-toggle-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">
+                    Pause Updates
+                  </button>
+                  <button id="btn-hud-toggle-visible" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="true">
+                    HUD: Visible
+                  </button>
+                  <button id="btn-widget-customize" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-expanded="false">
+                    Manage Widgets
+                  </button>
+                  <button id="btn-widget-restore-default" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Restore Default Layout
+                  </button>
+                </div>
+
+                <div class="hud-toggles-strip" role="group" aria-label="Dynamic HUD Elements">
+                  <label class="hud-check-pill"><input type="checkbox" data-hud-element="systemStatus" checked><span>System</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-hud-element="cameraStatus" checked><span>Camera</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-hud-element="recognitionOverlay" checked><span>Vision Overlay</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-hud-element="processingStatus" checked><span>Processing</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-hud-element="notificationsIndicator" checked><span>Notifications</span></label>
+                </div>
+
+                <!-- Collapsible Widget Layout Customizer -->
+                <div id="widget-customizer-panel" class="widget-customizer-panel" hidden>
+                  <p class="camera-privacy-note" style="margin-top:0;margin-bottom:8px;">
+                    Add, remove, or toggle visibility of dashboard widgets. Use the ↑ / ↓ buttons on any panel to reorder. Layout saves automatically to LocalStorage.
+                  </p>
+                  <div id="widget-catalog-list" class="widget-catalog-list"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Dynamic Information Widget Grid (8 Official Modular Widgets) -->
+            <section aria-labelledby="intel-widgets-heading">
+              <div class="hud-section-header">
+                <div>
+                  <p class="hud-section-eyebrow">Reusable Information Panel System</p>
+                  <h2 id="intel-widgets-heading" class="hud-section-title">Live Intelligence Widgets</h2>
+                </div>
+              </div>
+
+              <div id="intel-widget-grid" class="intel-widget-grid"></div>
+
+              <div id="intel-widget-empty" class="hud-empty-state" hidden>
+                <span class="hud-empty-state__icon" aria-hidden="true">◈</span>
+                <h3 class="hud-empty-state__title">No Active Widgets Visible</h3>
+                <p class="hud-empty-state__desc">
+                  Open <strong>Manage Widgets</strong> or tap <strong>Restore Default Layout</strong> above to display real-time ARCANIS information panels.
+                </p>
+              </div>
+            </section>
+
+            <!-- Real-Time Performance & Event Visualizations -->
+            <section class="hud-panel" aria-labelledby="rt-viz-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Measured Local Telemetry</p>
+                  <h2 id="rt-viz-heading" class="hud-section-title">Real-Time Data Visualizations</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">ZERO FAKE DATA</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="rt-viz-grid">
+                  <div id="rt-viz-performance" class="da-viz-stack"></div>
+                  <div id="rt-viz-categories" class="da-viz-stack"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Centralized Notification Center -->
+            <section class="hud-panel" aria-labelledby="notif-center-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Genuine System Alerts</p>
+                  <h2 id="notif-center-heading" class="hud-section-title">Notification Center</h2>
+                </div>
+                <span id="notif-center-unread" class="hud-status hud-status--muted">0 UNREAD</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <select id="select-notif-category" class="hud-select" aria-label="Filter notifications by category">
+                    <option value="all">All Categories</option>
+                    <option value="System">System</option>
+                    <option value="Intelligence">Intelligence</option>
+                    <option value="Recognition">Recognition</option>
+                    <option value="Analysis">Analysis</option>
+                    <option value="Performance">Performance</option>
+                    <option value="Storage">Storage</option>
+                    <option value="Warning">Warning</option>
+                    <option value="Error">Error</option>
+                  </select>
+                  <div class="intel-actions-row" style="margin-top:0;">
+                    <button id="btn-notif-mark-all" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Mark All Read</button>
+                    <button id="btn-notif-prefs-toggle" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Preferences</button>
+                    <button id="btn-notif-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear</button>
+                  </div>
+                </div>
+
+                <div id="notif-prefs-panel" class="widget-customizer-panel" hidden>
+                  <p class="camera-privacy-note" style="margin-top:0;margin-bottom:8px;">
+                    Choose which notification categories are recorded in the Notification Center:
+                  </p>
+                  <div id="notif-prefs-grid" class="hud-toggles-strip" style="margin-top:0;"></div>
+                </div>
+
+                <ul id="notif-center-list" class="notif-list" hidden></ul>
+
+                <div id="notif-center-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◉</span>
+                  <h3 class="hud-empty-state__title">No Notifications</h3>
+                  <p class="hud-empty-state__desc">
+                    Genuine notifications from System, Camera, Visual Recognition, Data Analysis, and Storage will appear here.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Chronological Information Timeline (IndexedDB) -->
+            <section class="hud-panel" aria-labelledby="info-timeline-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · information_timeline</p>
+                  <h2 id="info-timeline-heading" class="hud-section-title">Information Timeline</h2>
+                </div>
+                <button id="btn-timeline-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear Timeline
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="rt-controls-grid" style="margin-bottom:12px;">
+                  <select id="select-timeline-module" class="hud-select" aria-label="Filter timeline by module">
+                    <option value="all">All Modules</option>
+                  </select>
+                  <select id="select-timeline-category" class="hud-select" aria-label="Filter timeline by category">
+                    <option value="all">All Categories</option>
+                  </select>
+                </div>
+
+                <ul id="info-timeline-list" class="da-history-list" hidden></ul>
+
+                <div id="info-timeline-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Timeline Events Recorded</h3>
+                  <p class="hud-empty-state__desc">
+                    Chronological metadata from active ARCANIS modules is saved locally without storing raw camera frames or private personal data.
+                  </p>
+                </div>
+              </div>
+            </section>
+
             <!-- Phase 02 Milestone 01: Data Analysis Overview -->
             <section class="hud-panel" aria-labelledby="da-overview-heading">
               <header class="hud-panel__header">
@@ -613,6 +839,9 @@
                     </span>
                     <span id="camera-mode-overlay" class="camera-mode-pill">FRONT · STANDBY</span>
                   </div>
+
+                  <!-- Non-Obstructive Live Recognition HUD Chip (Milestone 03) -->
+                  <span id="camera-recog-hud-chip" class="camera-recog-hud-chip" hidden>AI: IDLE</span>
 
                   <!-- Empty / Pre-Permission Explanation State -->
                   <div id="camera-empty-state" class="camera-state-overlay">
@@ -1233,7 +1462,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v2</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v4</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -1275,6 +1504,7 @@
                       <option value="vision_sessions">Vision Sessions (vision_sessions)</option>
                       <option value="intelligence_history">Intelligence History (intelligence_history)</option>
                       <option value="recognition_history">Recognition History (recognition_history)</option>
+                      <option value="information_timeline">Information Timeline (information_timeline)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -1315,7 +1545,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.8.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.9.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

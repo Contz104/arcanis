@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.8.0-dev',
+  VERSION: '0.9.0-dev',
   PHASE: 'Phase 02 — Intelligence & Information',
-  MILESTONE: 'Milestone 02 — Visual Recognition System',
+  MILESTONE: 'Milestone 03 — Real-Time Intelligence & Information Display',
 });
 
 export const PATHS = Object.freeze({
@@ -80,6 +80,149 @@ export const SYSTEM_EVENTS = Object.freeze({
   INTELLIGENCE_PROCESSING_FAILED: 'intelligence:processing-failed',
   INTELLIGENCE_FALLBACK_ACTIVATED: 'intelligence:fallback-activated',
   INTELLIGENCE_DIAGNOSTICS_UPDATED: 'intelligence:diagnostics-updated',
+  INTELLIGENCE_DATA_UPDATED: 'intelligence:data-updated',
+  INTELLIGENCE_PANEL_UPDATED: 'intelligence:panel-updated',
+  INTELLIGENCE_WIDGET_ADDED: 'intelligence:widget-added',
+  INTELLIGENCE_WIDGET_REMOVED: 'intelligence:widget-removed',
+  INTELLIGENCE_NOTIFICATION_CREATED: 'intelligence:notification-created',
+  INTELLIGENCE_NOTIFICATION_READ: 'intelligence:notification-read',
+  INTELLIGENCE_TIMELINE_UPDATED: 'intelligence:timeline-updated',
+  INTELLIGENCE_DASHBOARD_UPDATED: 'intelligence:dashboard-updated',
+});
+
+export const NOTIFICATION_CATEGORIES = Object.freeze({
+  SYSTEM: 'System',
+  INTELLIGENCE: 'Intelligence',
+  RECOGNITION: 'Recognition',
+  ANALYSIS: 'Analysis',
+  PERFORMANCE: 'Performance',
+  STORAGE: 'Storage',
+  WARNING: 'Warning',
+  ERROR: 'Error',
+});
+
+export const NOTIFICATION_SEVERITIES = Object.freeze({
+  INFO: 'info',
+  SUCCESS: 'success',
+  WARNING: 'warning',
+  ERROR: 'error',
+});
+
+export const WIDGET_CATALOG = Object.freeze([
+  Object.freeze({
+    id: 'system-status',
+    title: 'System Status',
+    category: 'System',
+    source: 'SystemManager & NetworkStatusManager',
+    type: 'status',
+    description: 'Core readiness, connectivity, active modules, and PWA cache status.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'camera-status',
+    title: 'Camera Status',
+    category: 'Vision',
+    source: 'CameraManager',
+    type: 'status',
+    description: 'Active camera lens, actual resolution, aspect ratio, and track status.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'visual-recognition',
+    title: 'Visual Recognition',
+    category: 'Recognition',
+    source: 'VisualRecognitionManager',
+    type: 'recognition',
+    description: 'Live or uploaded object detection results, model readiness, and categories.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'data-analysis',
+    title: 'Data Analysis',
+    category: 'Analysis',
+    source: 'DataAnalysisEngine',
+    type: 'number',
+    description: 'Recent local analysis task counts, completion status, and latest summary.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'processing-performance',
+    title: 'Processing Performance',
+    category: 'Performance',
+    source: 'ProcessingPipeline & VisualRecognitionManager',
+    type: 'chart',
+    description: 'Measured local processing latencies, inference profile, and fallback counts.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'recent-notifications',
+    title: 'Recent Notifications',
+    category: 'Notifications',
+    source: 'NotificationCenter',
+    type: 'list',
+    description: 'Latest categorized system, recognition, analysis, and storage notifications.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'module-activity',
+    title: 'Module Activity',
+    category: 'System',
+    source: 'RealTimeDataEngine',
+    type: 'table',
+    description: 'Live readiness and last event timestamp across active ARCANIS modules.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+  Object.freeze({
+    id: 'information-summary',
+    title: 'Information Summary',
+    category: 'Intelligence',
+    source: 'RealTimeDataEngine',
+    type: 'text',
+    description: 'Aggregated real-time operational summary derived solely from active modules.',
+    defaultEnabled: true,
+    defaultVisible: true,
+  }),
+]);
+
+export const DEFAULT_HUD_PREFS = Object.freeze({
+  visible: true,
+  density: 'standard', // 'compact' | 'standard' | 'detailed'
+  pauseNonEssentialUpdates: false,
+  updateIntervalMs: 250,
+  elements: Object.freeze({
+    systemStatus: true,
+    cameraStatus: true,
+    recognitionOverlay: true,
+    processingStatus: true,
+    notificationsIndicator: true,
+  }),
+});
+
+export const DEFAULT_NOTIFICATION_PREFS = Object.freeze({
+  enabled: true,
+  maxStored: 50,
+  enabledCategories: Object.freeze({
+    System: true,
+    Intelligence: true,
+    Recognition: true,
+    Analysis: true,
+    Performance: true,
+    Storage: true,
+    Warning: true,
+    Error: true,
+  }),
+});
+
+export const DEFAULT_TIMELINE_PREFS = Object.freeze({
+  enabled: true,
+  maxEntries: 100,
 });
 
 export const AI_POLICY = Object.freeze({
@@ -500,8 +643,13 @@ export const STORAGE_KEYS = Object.freeze({
   SETTINGS: 'settings_v1',
   LAST_PAGE: 'last_page_v1',
   CALIBRATION: 'gaze_calibration_v1',
+  DASHBOARD_LAYOUT: 'intel_dashboard_layout_v1',
+  HUD_PREFS: 'dynamic_hud_prefs_v1',
+  PANEL_PREFS: 'info_panel_prefs_v1',
+  NOTIFICATION_PREFS: 'notification_prefs_v1',
+  TIMELINE_PREFS: 'timeline_prefs_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 3,
+  INDEXED_DB_VERSION: 4,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -512,6 +660,7 @@ export const STORAGE_STORES = Object.freeze({
   VISION_SESSIONS: 'vision_sessions',
   INTELLIGENCE_HISTORY: 'intelligence_history',
   RECOGNITION_HISTORY: 'recognition_history',
+  INFORMATION_TIMELINE: 'information_timeline',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

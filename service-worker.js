@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -59,6 +59,10 @@ const STATIC_ASSETS = [
   './js/intelligence/object-classifier.js',
   './js/intelligence/object-detector.js',
   './js/intelligence/visual-recognition-manager.js',
+  './js/intelligence/realtime-data-engine.js',
+  './js/intelligence/widget-manager.js',
+  './js/intelligence/notification-center.js',
+  './js/intelligence/information-timeline.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -82,6 +86,9 @@ const STATIC_ASSETS = [
   './js/ui/intelligence-view.js',
   './js/ui/data-analysis-view.js',
   './js/ui/recognition-view.js',
+  './js/ui/info-panel.js',
+  './js/ui/dynamic-hud.js',
+  './js/ui/intelligence-dashboard-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',

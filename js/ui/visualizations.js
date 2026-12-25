@@ -262,3 +262,199 @@ export function createStructuredTable(columns, rows, heading = 'Structured Recor
   wrapper.appendChild(scrollWrap);
   return wrapper;
 }
+
+/**
+ * Render an accessible progress indicator bar with percentage label (Phase 02 — Milestone 03).
+ * Handles missing/empty values gracefully without fabricating percentages.
+ * @param {{ label: string, value: number | null, max?: number, unit?: string, variant?: 'gold' | 'cyan' | 'purple' | 'ready' }} config
+ */
+export function createProgressIndicator({ label, value, max = 100, unit = '%', variant = 'cyan' }) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'viz-progress';
+
+  const head = document.createElement('div');
+  head.className = 'viz-progress__head';
+
+  const labelEl = document.createElement('span');
+  labelEl.className = 'viz-progress__label';
+  labelEl.textContent = String(label || 'Metric');
+
+  const safeMax = Number(max) > 0 ? Number(max) : 100;
+  const hasValue = typeof value === 'number' && Number.isFinite(value);
+  const clampedPct = hasValue ? Math.max(0, Math.min(100, Math.round((value / safeMax) * 100))) : 0;
+
+  const valEl = document.createElement('span');
+  valEl.className = 'viz-progress__value';
+  valEl.textContent = hasValue
+    ? unit === '%'
+      ? `${clampedPct}%`
+      : `${value}${unit} (${clampedPct}%)`
+    : 'No data';
+
+  head.append(labelEl, valEl);
+
+  const track = document.createElement('div');
+  track.className = 'viz-bar-track';
+  track.setAttribute('role', 'progressbar');
+  track.setAttribute('aria-label', String(label || 'Progress'));
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', '100');
+  track.setAttribute('aria-valuenow', String(clampedPct));
+
+  const fill = document.createElement('div');
+  fill.className = `viz-bar-fill viz-bar-fill--${variant}`;
+  fill.style.width = `${hasValue ? Math.max(3, clampedPct) : 0}%`;
+
+  track.appendChild(fill);
+  wrapper.append(head, track);
+  return wrapper;
+}
+
+/**
+ * Render a lightweight inline SVG line chart for real measured series (e.g. processing latency ms).
+ * Gracefully displays an empty state when fewer than 2 measured points exist.
+ * @param {Array<{ label: string, value: number }>} points
+ * @param {{ heading?: string, unit?: string, emptyMessage?: string }} [options]
+ */
+export function createLineChart(points, options = {}) {
+  const {
+    heading = 'Performance Line Chart',
+    unit = 'ms',
+    emptyMessage = 'Run at least 2 local analysis, pipeline, or recognition tasks to plot real measured latency.',
+  } = options;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'viz-block';
+
+  const title = document.createElement('h4');
+  title.className = 'viz-title';
+  title.textContent = heading;
+  wrapper.appendChild(title);
+
+  const valid = Array.isArray(points)
+    ? points.filter((p) => p && typeof p.value === 'number' && Number.isFinite(p.value))
+    : [];
+
+  if (valid.length < 2) {
+    const note = document.createElement('p');
+    note.className = 'camera-privacy-note';
+    note.textContent =
+      valid.length === 1
+        ? `1 measured sample recorded (${valid[0].value}${unit}). ${emptyMessage}`
+        : emptyMessage;
+    wrapper.appendChild(note);
+    return wrapper;
+  }
+
+  const values = valid.map((p) => p.value);
+  const minVal = Math.min(...values);
+  const maxVal = Math.max(...values);
+  const avgVal = Number((values.reduce((a, b) => a + b, 0) / values.length).toFixed(1));
+  const range = maxVal - minVal || 1;
+
+  const width = 340;
+  const height = 110;
+  const padX = 16;
+  const padY = 16;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('class', 'viz-trend-svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `${heading}: ${valid.length} measured points`);
+
+  // Horizontal guide lines
+  for (const frac of [0, 0.5, 1]) {
+    const y = padY + frac * (height - padY * 2);
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', String(padX));
+    line.setAttribute('x2', String(width - padX));
+    line.setAttribute('y1', String(y.toFixed(1)));
+    line.setAttribute('y2', String(y.toFixed(1)));
+    line.setAttribute('stroke', 'rgba(212, 175, 55, 0.16)');
+    line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+  }
+
+  const coords = valid.map((pt, i) => {
+    const x = padX + (i / (valid.length - 1)) * (width - padX * 2);
+    const y = height - padY - ((pt.value - minVal) / range) * (height - padY * 2);
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), pt };
+  });
+
+  // Subtle area polygon under line
+  const areaPoints = [
+    `${coords[0].x},${height - padY}`,
+    ...coords.map((c) => `${c.x},${c.y}`),
+    `${coords[coords.length - 1].x},${height - padY}`,
+  ].join(' ');
+  const area = document.createElementNS(SVG_NS, 'polygon');
+  area.setAttribute('fill', 'rgba(0, 229, 255, 0.10)');
+  area.setAttribute('points', areaPoints);
+  svg.appendChild(area);
+
+  const polyline = document.createElementNS(SVG_NS, 'polyline');
+  polyline.setAttribute('fill', 'none');
+  polyline.setAttribute('stroke', '#00E5FF');
+  polyline.setAttribute('stroke-width', '2');
+  polyline.setAttribute('points', coords.map((c) => `${c.x},${c.y}`).join(' '));
+  svg.appendChild(polyline);
+
+  for (const c of coords) {
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', String(c.x));
+    dot.setAttribute('cy', String(c.y));
+    dot.setAttribute('r', '3');
+    dot.setAttribute('fill', '#D4AF37');
+    svg.appendChild(dot);
+  }
+
+  const caption = document.createElement('div');
+  caption.className = 'viz-trend-caption';
+  const minSpan = document.createElement('span');
+  minSpan.textContent = `Min: ${minVal}${unit}`;
+  const avgSpan = document.createElement('span');
+  avgSpan.textContent = `Avg: ${avgVal}${unit} (${valid.length} pts)`;
+  const maxSpan = document.createElement('span');
+  maxSpan.textContent = `Max: ${maxVal}${unit}`;
+  caption.append(minSpan, avgSpan, maxSpan);
+
+  wrapper.append(svg, caption);
+  return wrapper;
+}
+
+/**
+ * Render an activity summary chip strip grouped by genuine category counts.
+ * @param {Array<{ label: string, count: number, variant?: string }>} items
+ * @param {string} [heading]
+ */
+export function createActivitySummary(items, heading = 'Activity Summary') {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'viz-block';
+
+  const title = document.createElement('h4');
+  title.className = 'viz-title';
+  title.textContent = heading;
+  wrapper.appendChild(title);
+
+  if (!Array.isArray(items) || items.length === 0) {
+    const note = document.createElement('p');
+    note.className = 'camera-privacy-note';
+    note.textContent = 'No activity metrics recorded yet.';
+    wrapper.appendChild(note);
+    return wrapper;
+  }
+
+  const row = document.createElement('div');
+  row.className = 'viz-chip-row';
+
+  for (const item of items) {
+    const chip = document.createElement('span');
+    chip.className = `hud-status hud-status--${item.variant || 'cyan'}`;
+    chip.textContent = `${item.label}: ${item.count}`;
+    row.appendChild(chip);
+  }
+
+  wrapper.appendChild(row);
+  return wrapper;
+}

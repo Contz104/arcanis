@@ -56,6 +56,15 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.INFORMATION_TIMELINE,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_module', keyPath: 'module', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [

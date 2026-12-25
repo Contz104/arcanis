@@ -38,6 +38,10 @@ import { MODULE_META as infoProcessorMeta } from '../intelligence/information-pr
 import { ObjectDetectionEngine, MODULE_META as objectDetectorMeta } from '../intelligence/object-detector.js';
 import { MODULE_META as objectClassifierMeta } from '../intelligence/object-classifier.js';
 import { VisualRecognitionManager, MODULE_META as recognitionManagerMeta } from '../intelligence/visual-recognition-manager.js';
+import { RealTimeDataEngine, MODULE_META as realtimeEngineMeta } from '../intelligence/realtime-data-engine.js';
+import { InformationWidgetManager, MODULE_META as widgetManagerMeta } from '../intelligence/widget-manager.js';
+import { NotificationCenter, MODULE_META as notificationCenterMeta } from '../intelligence/notification-center.js';
+import { InformationTimeline, MODULE_META as informationTimelineMeta } from '../intelligence/information-timeline.js';
 import { MODULE_META as detectionOverlayMeta } from '../rendering/detection-overlay.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
@@ -48,6 +52,9 @@ import { ActivityManager } from '../ui/activity-manager.js';
 import { MODULE_META as intelligenceViewMeta } from '../ui/intelligence-view.js';
 import { MODULE_META as dataAnalysisViewMeta } from '../ui/data-analysis-view.js';
 import { MODULE_META as recognitionViewMeta } from '../ui/recognition-view.js';
+import { MODULE_META as infoPanelMeta } from '../ui/info-panel.js';
+import { MODULE_META as dynamicHudMeta } from '../ui/dynamic-hud.js';
+import { MODULE_META as intelDashboardViewMeta } from '../ui/intelligence-dashboard-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -146,6 +153,27 @@ export class ArcanisApp {
       storageService: this.storageService,
       stateManager: this.stateManager,
       eventManager: this.eventManager,
+    });
+    this.realtimeDataEngine = new RealTimeDataEngine({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      systemManager: this.systemManager,
+      storageService: this.storageService,
+    });
+    this.widgetManager = new InformationWidgetManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
+    this.notificationCenter = new NotificationCenter({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
+    this.informationTimeline = new InformationTimeline({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
     });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -248,10 +276,17 @@ export class ArcanisApp {
       objectDetectorMeta,
       objectClassifierMeta,
       recognitionManagerMeta,
+      realtimeEngineMeta,
+      widgetManagerMeta,
+      notificationCenterMeta,
+      informationTimelineMeta,
       detectionOverlayMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
       recognitionViewMeta,
+      infoPanelMeta,
+      dynamicHudMeta,
+      intelDashboardViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -299,6 +334,10 @@ export class ArcanisApp {
 
       await this.dataAnalysisEngine.init();
       await this.visualRecognitionManager.init();
+      this.widgetManager.init();
+      this.notificationCenter.init();
+      await this.informationTimeline.init();
+      this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
       this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, {
@@ -398,6 +437,10 @@ export class ArcanisApp {
       processingPipeline: this.processingPipeline,
       dataAnalysisEngine: this.dataAnalysisEngine,
       recognitionManager: this.visualRecognitionManager,
+      realtimeDataEngine: this.realtimeDataEngine,
+      widgetManager: this.widgetManager,
+      notificationCenter: this.notificationCenter,
+      informationTimeline: this.informationTimeline,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

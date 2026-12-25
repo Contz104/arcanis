@@ -25,6 +25,6 @@ export function getPerformanceProfile(profileId) {
  */
 export function getCappedDevicePixelRatio(profileId) {
   const profile = getPerformanceProfile(profileId);
-  const rawDpr = window.devicePixelRatio || 1;
+  const rawDpr = typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1;
   return Math.min(rawDpr, profile.maxDpr);
 }

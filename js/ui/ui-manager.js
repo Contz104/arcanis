@@ -15,6 +15,8 @@ import { CameraControls } from '../camera/camera-controls.js';
 import { IntelligenceView } from './intelligence-view.js';
 import { DataAnalysisView } from './data-analysis-view.js';
 import { RecognitionView } from './recognition-view.js';
+import { DynamicHUD } from './dynamic-hud.js';
+import { IntelligenceDashboardView } from './intelligence-dashboard-view.js';
 
 export class UIManager {
   /**
@@ -37,6 +39,10 @@ export class UIManager {
     processingPipeline,
     dataAnalysisEngine,
     recognitionManager,
+    realtimeDataEngine,
+    widgetManager,
+    notificationCenter,
+    informationTimeline,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -91,6 +97,26 @@ export class UIManager {
         });
       },
     });
+    this.dynamicHud = new DynamicHUD({
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      onOpenNotifications: () => {
+        this.navigationManager.navigate(APP_MODES.INTELLIGENCE);
+        this.intelligenceDashboardView.focusNotifications();
+      },
+    });
+    this.intelligenceDashboardView = new IntelligenceDashboardView({
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      realtimeEngine: realtimeDataEngine,
+      widgetManager,
+      notificationCenter,
+      informationTimeline,
+      dynamicHud: this.dynamicHud,
+      modalManager: this.modalManager,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -127,7 +153,9 @@ export class UIManager {
     this.rootEl = document.getElementById('arcanis-app');
     this.modalManager.init();
     this.navigationManager.init();
+    this.dynamicHud.init();
     this.dashboardView.init();
+    this.intelligenceDashboardView.init();
     this.intelligenceView.init();
     this.dataAnalysisView.init();
     this.cameraControls.init();
@@ -152,13 +180,23 @@ export class UIManager {
     }
 
     this.navigationManager.render(state);
+    this.dynamicHud.render(state);
     this.dashboardView.render(state);
+    this.intelligenceDashboardView.render(state);
     this.intelligenceView.render(state);
     this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
+  }
+
+  /**
+   * Release UI subscriptions cleanly to prevent memory leaks.
+   */
+  destroy() {
+    this.dynamicHud.destroy();
+    this.intelligenceDashboardView.destroy();
   }
 
   /**
