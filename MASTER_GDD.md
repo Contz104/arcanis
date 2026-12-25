@@ -252,9 +252,9 @@ A real-time, landmark-anchored augmented reality filter engine rendered locally 
                                    │
           ┌────────────────────────┴────────────────────────┐
           ▼ (Shared Immutable VisionFrame Payload)          ▼ (Always-On Local Telemetry)
-  [Active Mode Feature Manager]               [features/vision-statistics-manager.js]
-   ├── features/face-scan-manager.js            (Counters, FPS, Duration,
-   ├── features/eye-challenge-manager.js         LocalStorage + IndexedDB)
+  [Active Mode Feature Manager]               [features/vision-statistics.js]
+   ├── features/face-scan.js                    (Counters, FPS, Duration,
+   ├── features/eye-challenge.js                 LocalStorage + IndexedDB)
    └── features/ar-filter-manager.js
           │
           ▼
@@ -291,17 +291,17 @@ A real-time, landmark-anchored augmented reality filter engine rendered locally 
 | **Rendering** | `js/rendering/hud-renderer.js` | Arcane-tech framing elements, mode HUD accents, target brackets, visual badges |
 | **Rendering** | `js/rendering/scan-renderer.js` | Vertical/horizontal face-anchored scanning lines, progress bars, completion bursts |
 | **Rendering** | `js/rendering/filter-renderer.js` | Renders all 6 AR filter presets + particle pool + intensity scaling |
-| **Features** | `js/features/face-scan-manager.js` | Multi-face scanning state machine (`INITIALIZING SCANNER` → `SCAN COMPLETE`) & per-face telemetry |
-| **Features** | `js/features/eye-challenge-manager.js` | Challenge state machine, Novice/Adept/Master rules, target spawner, dwell lock, anti-double-score, touch fallback |
-| **Features** | `js/features/vision-statistics-manager.js` | Real-time counters, rolling FPS/activity buffers, session clock, IndexedDB session history |
+| **Features** | `js/features/face-scan.js` | Multi-face scanning state machine (`INITIALIZING SCANNER` → `SCAN COMPLETE`) & per-face telemetry |
+| **Features** | `js/features/eye-challenge.js` | Challenge state machine, Novice/Adept/Master rules, target spawner, dwell lock, anti-double-score, touch fallback |
+| **Features** | `js/features/vision-statistics.js` | Real-time counters, rolling FPS/activity buffers, session clock, IndexedDB session history |
 | **Features** | `js/features/ar-filter-manager.js` | Active preset state, individual effect layer toggles, intensity value, particle lifecycle management |
 | **UI** | `js/ui/ui-manager.js` | 7-mode navigation controller, panel/drawer transitions, responsive layout hooks |
-| **UI** | `js/ui/settings-manager.js` | Settings panel bindings, Performance Profile switching, LocalStorage persistence |
+| **UI** | `js/ui/settings.js` | Settings panel bindings, Performance Profile switching, LocalStorage persistence |
 | **UI** | `js/ui/statistics-ui.js` | Throttled DOM card updater, lightweight SVG/Canvas sparklines & bar charts, Reset button handler |
 | **UI** | `js/ui/status-manager.js` | Camera active indicator, AI download/cache banners, permission dialogs, toast notifications |
-| **Utils** | `js/utils/performance.js` | FPS rolling calculator, frame-time budgeting, adaptive inference throttling, device capability heuristics |
-| **Utils** | `js/utils/storage.js` | Safe wrappers for `LocalStorage` and `IndexedDB` (with graceful fallback in private browsing) |
-| **Utils** | `js/utils/math.js` | Clamping, linear interpolation (`lerp`), vector distance, bounding-box smoothing |
+| **Utils** | `js/utils/constants.js` | Centralized app config, mode IDs, states, performance profiles, filter presets, relative paths |
+| **Utils** | `js/utils/helpers.js` | Clamping, linear interpolation (`lerp`), formatting, secure-context helpers |
+| **Utils** | `js/utils/performance.js` | FPS rolling calculator, frame-time budgeting, DPR capping, adaptive inference throttling |
 
 ---
 
@@ -357,21 +357,21 @@ ARCANIS/
 │   │   └── filter-renderer.js
 │   │
 │   ├── features/
-│   │   ├── face-scan-manager.js
-│   │   ├── eye-challenge-manager.js
-│   │   ├── vision-statistics-manager.js
+│   │   ├── face-scan.js
+│   │   ├── eye-challenge.js
+│   │   ├── vision-statistics.js
 │   │   └── ar-filter-manager.js
 │   │
 │   ├── ui/
 │   │   ├── ui-manager.js
-│   │   ├── settings-manager.js
-│   │   ├── statistics-ui.js
-│   │   └── status-manager.js
+│   │   ├── settings.js
+│   │   ├── status-manager.js
+│   │   └── statistics-ui.js
 │   │
 │   └── utils/
-│       ├── performance.js
-│       ├── storage.js
-│       └── math.js
+│       ├── constants.js
+│       ├── helpers.js
+│       └── performance.js
 │
 ├── models/
 │   └── face_landmarker.task       # Local/cached MediaPipe Face Landmarker model

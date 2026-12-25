@@ -1,0 +1,62 @@
+/* ==========================================================================
+   ARCANIS — Responsive Mobile-First & Desktop Adaptations
+   ========================================================================== */
+
+/* Compact Small Mobile Viewports (<= 380px) */
+@media (max-width: 380px) {
+  .hud-header {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .status-pill {
+    padding: 3px 8px;
+    font-size: 0.65rem;
+  }
+
+  .arcane-card {
+    padding: var(--space-4);
+  }
+}
+
+/* Landscape Smartphone Adaptation */
+@media (max-height: 520px) and (orientation: landscape) {
+  .standby-crest {
+    display: none;
+  }
+
+  .standby-card {
+    padding: var(--space-3);
+  }
+
+  .standby-description {
+    margin-bottom: var(--space-3);
+  }
+}
+
+/* Tablet & Desktop Browser Enhancements */
+@media (min-width: 768px) {
+  .nav-list {
+    justify-content: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .nav-item {
+    flex: 0 1 104px;
+  }
+
+  .mode-panel {
+    align-items: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stage-standby {
+    max-width: 540px;
+  }
+}

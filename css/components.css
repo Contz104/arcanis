@@ -1,0 +1,141 @@
+/* ==========================================================================
+   ARCANIS — Holographic UI Components
+   ========================================================================== */
+
+.arcane-card {
+  position: relative;
+  background: var(--color-surface-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--glow-purple);
+  backdrop-filter: blur(14px);
+}
+
+.arcane-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid rgba(212, 175, 55, 0.35);
+  pointer-events: none;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(11, 11, 22, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.status-pill--active {
+  color: var(--color-accent-cyan);
+  border-color: rgba(0, 229, 255, 0.45);
+}
+
+.status-pill--active .status-dot {
+  background: var(--color-status-ok);
+  box-shadow: 0 0 8px var(--color-status-ok);
+}
+
+.status-pill--warn {
+  color: var(--color-status-warn);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.status-pill--warn .status-dot {
+  background: var(--color-status-warn);
+}
+
+.status-pill--error {
+  color: var(--color-status-alert);
+  border-color: rgba(255, 77, 109, 0.45);
+}
+
+.status-pill--error .status-dot {
+  background: var(--color-status-alert);
+}
+
+.eyebrow-tag {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-accent-gold);
+}
+
+.arcane-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--color-surface-panel);
+  color: var(--color-text-main);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.arcane-btn--primary {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 92, 246, 0.24));
+  border-color: rgba(0, 229, 255, 0.5);
+  color: var(--color-text-main);
+  box-shadow: var(--glow-cyan);
+}
+
+.arcane-btn--ghost {
+  min-width: 44px;
+  padding: 6px 12px;
+  background: transparent;
+  border-color: var(--border-subtle);
+}
+
+.arcane-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.toast-region {
+  position: fixed;
+  top: calc(var(--hud-header-height) + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(92vw, 380px);
+  pointer-events: none;
+}
+
+.toast-item {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--border-purple);
+  color: var(--color-text-main);
+  font-size: 0.82rem;
+  text-align: center;
+  box-shadow: var(--glow-purple);
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B16">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="ARCANIS — The Arcane Vision Engine. See Beyond the Visible. Privacy-first AI camera, face & iris tracking, interactive vision playground, and AR experience PWA by Starless Studio.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ARCANIS">
+
+  <title>ARCANIS — The Arcane Vision Engine</title>
+
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Modular ARCANIS Stylesheets -->
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/camera.css">
+  <link rel="stylesheet" href="./css/hud.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/modes.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div id="arcanis-app" class="app-shell" data-mode="camera" data-profile="balanced">
+    <!-- Top Arcane HUD Header -->
+    <header class="hud-header" role="banner">
+      <div class="brand-lockup">
+        <span class="brand-sigil" aria-hidden="true">◈</span>
+        <div class="brand-text">
+          <h1 class="brand-title">ARCANIS</h1>
+          <p class="brand-tagline">See Beyond the Visible.</p>
+        </div>
+      </div>
+
+      <div class="hud-status-group" aria-live="polite">
+        <span id="status-camera" class="status-pill status-pill--idle" title="Camera status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Camera Standby</span>
+        </span>
+        <span id="status-ai" class="status-pill status-pill--idle" title="AI Engine status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">AI Unloaded</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Primary Viewport & Overlay Workspace -->
+    <main class="app-main" role="main">
+      <!-- Vision Stage (Camera + Canvas Layers) -->
+      <section id="vision-stage" class="vision-stage" aria-label="Arcane Vision Viewport">
+        <video
+          id="camera-video"
+          class="camera-video"
+          playsinline
+          muted
+          aria-hidden="true"
+        ></video>
+        <canvas
+          id="vision-canvas"
+          class="vision-canvas"
+          aria-label="Real-time vision overlay canvas"
+        ></canvas>
+
+        <!-- Foundational Standby Interface (Phase 01 — Milestone 01) -->
+        <div id="stage-standby" class="stage-standby">
+          <article class="arcane-card standby-card">
+            <div class="standby-crest" aria-hidden="true">
+              <span class="crest-ring crest-ring--outer"></span>
+              <span class="crest-ring crest-ring--inner"></span>
+              <span class="crest-core">◈</span>
+            </div>
+
+            <p class="eyebrow-tag">Starless Studio · v<span id="app-version">0.1.0-dev</span></p>
+            <h2 class="standby-heading">ARCANIS — The Arcane Vision Engine</h2>
+            <p class="standby-description">
+              Foundation architecture initialized. Camera activation, MediaPipe AI loading, and real-time vision modules are staged for upcoming Phase 01 &amp; Phase 02 milestones.
+            </p>
+
+            <dl class="system-readout" aria-label="Foundation System Status">
+              <div class="readout-item">
+                <dt>Engine State</dt>
+                <dd id="readout-init">Initializing…</dd>
+              </div>
+              <div class="readout-item">
+                <dt>Active Mode</dt>
+                <dd id="readout-mode">Camera Mode</dd>
+              </div>
+              <div class="readout-item">
+                <dt>Profile</dt>
+                <dd id="readout-profile">Balanced</dd>
+              </div>
+              <div class="readout-item">
+                <dt>PWA Worker</dt>
+                <dd id="readout-sw">Checking…</dd>
+              </div>
+            </dl>
+
+            <div class="standby-actions">
+              <button
+                id="btn-activate-camera"
+                type="button"
+                class="arcane-btn arcane-btn--primary"
+                disabled
+                aria-disabled="true"
+              >
+                Activate Vision (Milestone 02)
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Dedicated Context Panel (Active Mode Info / Future Feature Panels) -->
+      <aside
+        id="mode-panel"
+        class="mode-panel"
+        aria-label="Active Mode Information"
+        hidden
+      >
+        <div class="arcane-card mode-panel-card">
+          <header class="mode-panel-header">
+            <h2 id="mode-panel-title" class="mode-panel-title">Mode Overview</h2>
+            <button
+              id="btn-close-panel"
+              type="button"
+              class="arcane-btn arcane-btn--ghost"
+              aria-label="Close mode panel"
+            >
+              ✕
+            </button>
+          </header>
+          <div id="mode-panel-body" class="mode-panel-body"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile-First 7-Mode Arcane Navigation Rail -->
+    <nav class="hud-nav" aria-label="ARCANIS Application Modes">
+      <ul class="nav-list" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn is-active" data-mode="camera" role="tab" aria-selected="true">
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span class="nav-label">Camera</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="face-scan" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">⌖</span>
+            <span class="nav-label">Face Scan</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="iris-tracking" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">◉</span>
+            <span class="nav-label">Iris</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="eye-challenge" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">✦</span>
+            <span class="nav-label">Challenge</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="vision-statistics" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">▤</span>
+            <span class="nav-label">Stats</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="ar-filter" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">✧</span>
+            <span class="nav-label">AR Filter</span>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-btn" data-mode="settings" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Non-Intrusive Toast / Status Notification Region -->
+    <div id="status-toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- Vanilla ES Module Entry Point -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
