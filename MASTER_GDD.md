@@ -1,275 +1,317 @@
-# IRISCLONE — MASTER GDD (SINGLE SOURCE OF TRUTH)
+# ARCANIS — MASTER GAME & APPLICATION DESIGN DOCUMENT (MASTER GDD)
 
-**Version:** 2.0 (Official Creative Features Expansion)  
-**Product Identity:** Real-Time AI Camera, Face & Iris Tracking, Interactive Vision Playground, and AR Experience PWA  
-**Platform Target:** Mobile-First Progressive Web App (Android Chrome Priority, Desktop Compatible)  
-**Author / Studio:** Contz104 / Starless Studio  
-**Document Status:** Approved Specification — Single Source of Truth for All Future Development  
-
----
-
-## 1. EXECUTIVE SUMMARY & PRODUCT VISION
-
-### 1.1 Evolution from Legacy `IrisClone` (Android Native)
-The original **IrisClone** prototype (`com.example.irisclone`) was a minimal native Android application built in Java 11 (`minSdk 26`, `targetSdk 34`) using **AndroidX CameraX** (`1.3.0`) and **Google Play Services ML Kit Face Detection** (`17.1.0`). Its verified baseline capabilities were:
-- Requesting runtime `CAMERA` permission with user feedback on denial.
-- Full-screen live camera preview (`PreviewView`), defaulting to the front camera (`LENS_FACING_FRONT`).
-- Real-time camera lens switching (`Flip` button toggling between front and back cameras).
-- Single-threaded background frame analysis (`STRATEGY_KEEP_ONLY_LATEST`) reporting live face count (`"Face Detected: N"`).
-- Unused placeholder dependency for Google ARCore (`com.google.ar:core:1.27.0`) and unimplemented iris/eye tracking.
-
-### 1.2 Official Expanded Vision (IRISCLONE v2.0 PWA)
-**IRISCLONE** is officially reborn as a lightweight, zero-install, privacy-first **Progressive Web App (PWA)** powered by **MediaPipe Face Landmarker** and **HTML5 Canvas**. It eliminates heavy native IDE/Gradle overhead while preserving 100% of the original app's camera and face-counting core — and officially integrating four flagship **Creative Features**:
-
-1. **Face Scan Mode** — Futuristic real-time multi-face scanning HUD with dynamic state machine.
-2. **Eye Tracking Challenge** — Interactive gaze-driven mini-game with calibration, difficulty tiers, and touch fallback.
-3. **Vision Statistics** — Real-time and session-based analytics dashboard for face, eye/blink, performance, and session metrics.
-4. **AR Filter Mode** — Real-time landmark-anchored visual effects across Face, Eye, HUD, and Particle categories.
-
-### 1.3 Privacy & Local-First Guarantee
-- **100% Local Processing:** All camera frame capture, MediaPipe AI inference, gaze estimation, blink detection, statistics aggregation, and AR Canvas rendering execute strictly on-device inside the browser.
-- **Zero Data Upload:** Camera footage, facial landmarks, iris coordinates, and session statistics are never transmitted to any external server.
+**Full Title:** ARCANIS — The Arcane Vision Engine  
+**Tagline:** *See Beyond the Visible.*  
+**Version:** 3.0 (Official ARCANIS Identity & Full Creative Features Specification)  
+**Developer:** Starless Studio  
+**Project Category:** AI-Powered Camera & Vision Tracking Platform  
+**Application Format:** Progressive Web App (PWA)  
+**Primary Platform:** Android Smartphone (Android Chrome Priority)  
+**Secondary Platform:** Desktop Browser (Chrome, Edge, Firefox, Safari)  
+**Hosting Target:** HTTPS Static Hosting / GitHub Pages Compatible  
+**Document Status:** Official Baseline — Single Source of Truth for All Future ARCANIS Development  
 
 ---
 
-## 2. OFFICIAL FEATURE SPECIFICATION
+## 1. OFFICIAL PROJECT IDENTITY & PRODUCT VISION
 
-### 2.1 Core Baseline Features (Preserved & Enhanced)
-- **Camera Mode (Core View):**
-  - Full-viewport live WebRTC camera stream (`navigator.mediaDevices.getUserMedia`).
-  - Seamless Front (`user`) / Back (`environment`) camera switching without app reload.
-  - Automatic horizontal mirroring for front-facing camera (synchronized across video feed and Canvas overlays).
-  - Live face counter HUD (`Face Detected: N`) and optional face bounding boxes.
-  - Graceful camera permission handling, device-not-found recovery, and HTTPS requirement notices.
-- **Iris Tracking Mode:**
-  - Dedicated real-time visualization of MediaPipe's 478 facial landmarks with emphasis on left/right eye contours and iris centers (landmarks `468–477`).
-  - Live pupil/iris position indicators, eye openness ratio / blink state indicators, and approximate gaze vector visualization.
+### 1.1 Product Definition
+**ARCANIS — The Arcane Vision Engine** is a lightweight, modular, privacy-first, AI-powered camera and computer vision **Progressive Web App (PWA)** developed by **Starless Studio**. It combines real-time face detection, 478-point facial landmark tracking, precision left/right iris tracking, blink detection, gaze estimation, futuristic-arcane scanning HUDs, an interactive eye-tracking mini-game, local vision analytics, and landmark-anchored augmented reality filters — all running locally inside a mobile or desktop web browser.
+
+### 1.2 Concept & Aesthetic Philosophy
+ARCANIS merges **cutting-edge client-side computer vision** with **arcane fantasy aesthetics**. Rather than feeling like a sterile clinical camera utility, the interface evokes an **ancient magical vision apparatus powered by advanced optical technology** — crisp holographic telemetry panels accented by subtle arcane geometry, glowing cyan/purple energy lines, and restrained arcane gold highlights.
+
+### 1.3 Project Lineage
+ARCANIS evolves from an initial native Android prototype (CameraX + ML Kit real-time face counting with front/back camera switching). All original core capabilities — live camera preview, front/back lens switching, real-time face detection, and face counting — are fully preserved and elevated into a zero-install, cross-platform PWA architecture with MediaPipe Face Landmarker and four officially integrated Creative Features.
 
 ---
 
-### 2.2 Creative Feature 1 — FACE SCAN MODE
-A dedicated futuristic facial scanning experience designed as a **visual face scanning interface** (explicitly **not** biometric identity recognition or authentication).
+## 2. OFFICIAL VISUAL IDENTITY & DESIGN SYSTEM
 
-#### Capabilities
-- **Face-Anchored Animated Scan Line:** Horizontal/vertical glowing cybernetic sweep line constrained to and moving dynamically across each detected face's bounding box (follows face movement in real time; never static on screen).
-- **Real-Time Facial Landmark Visualization:** Selective high-tech mesh/node highlights drawn over facial contours, eyes, nose bridge, and jawline.
-- **Face Bounding Box & Tracking Brackets:** Corner-bracketed reticle frames with smooth interpolation (lerp) to avoid jitter.
-- **Multi-Face Support:** Tracks and independently animates scanning progress and status telemetry for multiple detected faces simultaneously.
-- **Per-Face Telemetry Overlay:** Displays compact non-biometric scanning readouts next to each tracked face (e.g., `SUBJECT #01`, tracking confidence/state, scan progress `%`, landmark lock status).
-- **Completion Effects:** Visual pulse/lock ring and clean transition into completion HUD readout when scan reaches 100%.
+### 2.1 Theme Direction
+- **Theme:** **Arcane Fantasy Technology**
+- **Mood:** Mystical, high-precision, atmospheric, clean, and effortless to operate on a smartphone screen.
+- **Golden Rule of Usability:** Visual flair must **never** obstruct the live camera feed, obscure facial tracking targets, or compromise text legibility. Readability, touch ergonomics, and smooth frame pacing always come first.
 
-#### Scanning State Machine
-Transitions between states must be smooth and debounced to prevent rapid flickering:
+### 2.2 Official Colour Palette
 
-| State | Trigger / Behavior | Visual Feedback |
+| Token | CSS Variable | Hex Value | Official Usage |
+| :--- | :--- | :--- | :--- |
+| **Almost Black** | `--color-bg-primary` | `#0B0B16` | Primary app canvas, fullscreen backdrop, deep viewport frame |
+| **Dark Panel** | `--color-surface-panel` | `#1A1A2E` | Holographic cards, modals, navigation dock, settings & statistics panels |
+| **Electric Cyan** | `--color-accent-cyan` | `#00E5FF` | Primary interactive highlights, active HUD brackets, scan lines, iris reticles |
+| **Mystic Purple** | `--color-accent-purple` | `#8B5CF6` | Secondary arcane glow, aura effects, scan completion transitions, secondary charts |
+| **Arcane Gold** | `--color-accent-gold` | `#D4AF37` | Sparingly used prestige accents: titles, active crests, Master tier badges, high-score seals |
+| **Main Text** | `--color-text-main` | `#E6E6F0` | Primary body copy, HUD labels, metrics, accessibility-compliant text |
+| **Muted Text** | `--color-text-muted` | `#9CA3B8` | Secondary captions, timestamps, unit labels, subtle hints |
+| **Semantic Success** | `--color-status-ok` | `#10F5A0` | Camera ready, AI loaded, target lock hit |
+| **Semantic Alert** | `--color-status-alert` | `#FF4D6D` | Permission denied, tracking lost, critical warnings |
+
+### 2.3 Design Principles & UI Styling
+- **Holographic Panels:** Translucent `#1A1A2E` cards (`rgba(26, 26, 46, 0.82)`) with `1px` cyan/purple hairlines, crisp inner borders, and controlled backdrop blur (automatically disabled in Performance Mode).
+- **Arcane Geometry:** Subtle SVG corner runes, concentric orbital rings around irises, and hairline sigil dividers — kept low-opacity (`8%–20%`) so the live video feed remains sharp.
+- **Gold Restraint:** `#D4AF37` is reserved exclusively for brand crests, milestone/rank highlights, and primary action borders so it feels ceremonial rather than noisy.
+- **Typography:** Clean geometric display/UI sans-serif paired with tabular monospace (`font-variant-numeric: tabular-nums`) for FPS counters, timers, face counts, and gaze coordinates to prevent layout jitter as numbers update.
+- **Mobile-First Ergonomics:** Full dynamic viewport (`100dvh`), safe-area inset padding (`env(safe-area-inset-*)`), thumb-reachable bottom controls, and minimum `44×44px` touch targets.
+
+---
+
+## 3. OFFICIAL FEATURE SPECIFICATION
+
+### 3.1 Section A — Core Vision Features (Mandatory)
+
+1. **Real-Time Face Detection**
+   - Detects human faces in live camera frames using MediaPipe Face Landmarker.
+   - Displays live visible face count and optional clean face bounding boxes.
+2. **Face Landmark Detection**
+   - Extracts all 478 normalized 3D facial landmarks per detected face (jawline, brows, nose bridge, lips, eye contours, and iris points).
+   - Supports toggling raw/stylized landmark overlays cleanly.
+3. **Multiple Face Tracking**
+   - Supports simultaneous tracking of multiple faces (configurable by Performance Profile, e.g., `1–4` faces) with lightweight nearest-centroid ID persistence across frames.
+4. **Iris Tracking**
+   - Isolates MediaPipe left iris landmarks (`468–472`) and right iris landmarks (`473–477`).
+   - Computes real-time iris center coordinates `(x, y)` and approximate iris radius in viewport space.
+5. **Left and Right Eye Tracking**
+   - Tracks upper/lower eyelid contours and inner/outer eye corners independently for left and right eyes.
+   - Calculates eye aspect metrics and normalized relative iris offsets inside each eye socket.
+6. **Blink Detection**
+   - Detects independent left-eye, right-eye, and simultaneous blinks using MediaPipe face blendshapes (`eyeBlinkLeft`, `eyeBlinkRight`) with Eye Aspect Ratio (EAR) geometric fallback.
+   - Applies hysteresis thresholds and refractory debouncing to prevent double-counting a single blink.
+7. **Gaze Direction Estimation**
+   - Estimates approximate directional gaze (`Center`, `Left`, `Right`, `Up`, `Down`, and normalized screen coordinates `(gx, gy)`) by combining relative iris position within eye bounds with lightweight head-pose compensation and exponential smoothing.
+   - Explicitly treated as approximate vision-based estimation rather than clinical infrared eye-tracking hardware.
+8. **Real-Time HUD Visualization**
+   - Synchronized HTML5 Canvas 2D overlay delivering crisp, non-intrusive arcane-tech telemetry (camera active indicator, AI status pill, live FPS readout, active mode header, mirror-accurate coordinate projection).
+
+---
+
+### 3.2 Section B — Official Creative Features (Mandatory Core Scope)
+
+All four Creative Features below are **officially approved, permanent core features** of ARCANIS — not optional add-ons.
+
+---
+
+#### Creative Feature 1: FACE SCAN MODE
+A dedicated arcane-futuristic visual facial scanning experience. It is strictly a **visual scanning HUD** and performs **no biometric identity recognition** or facial authentication.
+
+**Functional Requirements:**
+- **Vertical & Horizontal Animated Scanning Lines:** Glowing cyan/purple sweep beams moving dynamically across each detected face's bounding region.
+- **Face-Anchored Tracking:** Every bounding box, scan beam, landmark lattice, and progress ring dynamically tracks the moving face in real time (never pinned statically to screen center).
+- **Face Bounding Boxes & Arcane Reticles:** Smoothly interpolated corner brackets with subtle arcane notch geometry.
+- **Facial Landmark Visualization:** Progressive illumination of facial contours, eye rings, and key geometric nodes during active scanning.
+- **Scanning Progress Animation:** Continuous `0% → 100%` progress ring/bar synced with landmark analysis.
+- **Face Information Panel:** Compact non-biometric HUD readout per detected face (e.g., `ENTITY #01`, landmark lock count `478 PTS`, eye state, scan progress `%`, stability index).
+- **Multi-Face Support:** Supports independent scanning state machines and visual overlays for multiple faces simultaneously.
+- **Scan Completion State:** Distinct visual lock pulse (Electric Cyan → Mystic Purple → Arcane Gold seal accent) when scan reaches `100%`.
+
+**Official Scanning State Machine:**
+
+| State | Entry Condition | Visual & HUD Behavior |
 | :--- | :--- | :--- |
-| `INITIALIZING` | AI model loading or camera stream warming up | Subtle grid pulse + status pill `"INITIALIZING OPTICS..."` |
-| `SEARCHING` | Camera active, AI ready, scanning viewport for faces | Radar/reticle sweep indicator + `"SEARCHING..."` |
-| `FACE DETECTED` | One or more faces enter frame (brief lock-on phase ~0.4s) | Corner brackets snap smoothly to face bounds |
-| `SCANNING` | Face remains tracked; scan progress increments `0% -> 100%` | Animated scan line sweeps face + landmarks illuminate + progress bar |
-| `SCAN COMPLETE` | Scan progress reaches `100%` while face stays tracked | Cyan-to-purple lock pulse + `"SCAN COMPLETE"` badge + telemetry summary |
-| `NO FACE DETECTED` | Previously tracked face leaves frame (after short grace timeout) | Graceful fade-out of brackets + status `"NO FACE DETECTED"` before returning to `SEARCHING` |
+| `INITIALIZING SCANNER` | Camera starting or MediaPipe model initializing | Pulsing arcane ring + `"INITIALIZING SCANNER"` status indicator |
+| `SEARCHING FOR TARGET` | Camera active & AI ready; no faces currently locked | Subtle viewport perimeter sweep + `"SEARCHING FOR TARGET"` |
+| `FACE DETECTED` | Face enters viewport (brief lock-on stabilization ~350ms) | Brackets snap smoothly around face bounds + `"FACE DETECTED"` |
+| `ANALYZING LANDMARKS` | Face held steady in frame; progress advances `0% → 100%` | Vertical & horizontal scan lines sweep across face + landmarks illuminate + progress bar fills |
+| `SCAN COMPLETE` | Scan reaches `100%` while face remains tracked | Arcane Gold/Cyan lock pulse + `"SCAN COMPLETE"` badge + persistent face telemetry card |
+| `TARGET LOST` *(Grace Fallback)* | Tracked face exits frame for >600ms | Smooth bracket fade-out before returning cleanly to `SEARCHING FOR TARGET` |
 
 ---
 
-### 2.3 Creative Feature 2 — EYE TRACKING CHALLENGE
-An interactive vision mini-game powered by MediaPipe eye and iris landmarks.
+#### Creative Feature 2: EYE TRACKING CHALLENGE
+An interactive vision mini-game driven by MediaPipe eye and iris gaze estimation, styled as an arcane focus trial.
 
-> **Accuracy Disclaimer:** Gaze estimation from a standard smartphone webcam is **approximate**, not medical or professional infrared eye-tracking hardware. Gameplay tolerances, calibration, and fallback controls are specifically engineered around approximate directional gaze.
+> **Engineering Note:** Webcam-based gaze estimation is approximate. Target hit zones, dwell confirmation, calibration offsets, and touch fallback controls are designed to ensure fair, enjoyable gameplay on real Android smartphones.
 
-#### Gameplay Loop
-1. **Setup Screen:** Choose Difficulty (`Easy`, `Normal`, `Hard`), adjust **Gaze Sensitivity**, and optionally toggle **Touch Fallback**.
-2. **Calibration Step (Mandatory Before First Run, Skippable/Recalibratable Later):**
-   - Guides the user to look at key reference zones (Center, Left, Right, Top, Bottom) to establish personal iris-offset baseline and normalize head/eye resting position.
-3. **Active Challenge:**
-   - Interactive neon targets spawn across distinct screen zones (e.g., Top-Left, Top-Right, Center, Bottom-Left, Bottom-Right, Mid-Left, Mid-Right).
-   - Player looks toward the active target; estimated gaze cursor/zone indicator highlights when aligned.
-   - **Dwell / Lock Selection:** Holding gaze within the target zone for a short confirmation duration (or blinking/tapping in fallback mode) selects the target.
-   - **Anti-Duplicate Scoring Lock:** Once a target is scored, it is immediately locked/consumed and replaced by a new target at a different position so a single selection can never award repeated points.
-   - **Visual Feedback:** Target fill ring, burst animation, floating `+SCORE` indicator, and streak feedback on hit.
-   - **Countdown Timer:** Fixed session countdown displays remaining time prominently.
+**Core Gameplay Loop:**
+1. **Challenge Lobby:** Select Difficulty (**Novice**, **Adept**, **Master**), configure **Gaze Sensitivity**, review/launch **Basic Eye Calibration**, or toggle **Touch Fallback Mode**.
+2. **Basic Eye Calibration Step:**
+   - Guides the player to focus briefly on 5 reference runes (Center, Top, Bottom, Left, Right).
+   - Records personal iris-offset boundaries and resting neutral gaze point, storing calibration in memory/LocalStorage for the session.
+3. **Active Trial:**
+   - Glowing arcane rune targets spawn across distinct screen sectors (preventing consecutive spawns in the exact same location).
+   - A subtle gaze reticle tracks the player's estimated look zone.
+   - Focusing gaze inside the target radius fills a luminous dwell ring; completing the dwell confirms target selection.
+   - **Anti-Duplicate Scoring Lock:** Immediately marks a hit target as consumed/locked on selection so a single focus event can never trigger repeated points.
+   - Live HUD displays **Score**, **Countdown Timer**, **Accuracy Indicator (%)**, and active **Combo/Streak**.
 4. **Results Screen:**
-   - Final Score, Targets Hit, Accuracy/Reaction Summary, Best Streak, and **Restart** / **Recalibrate** / **Change Difficulty** controls.
+   - Displays Final Score, Targets Captured, Accuracy Percentage, Difficulty Rank Badge (Arcane Gold accent for Master/high scores), plus **Play Again**, **Recalibrate**, and **Change Difficulty** buttons.
 
-#### Difficulty Matrix
-| Difficulty | Target Size (Viewport %) | Dwell Lock Time | Target Timeout / Pace | Points per Hit |
-| :--- | :--- | :--- | :--- | :--- |
-| **Easy** | Large (22–26% min-dim) | Forgiving (~350ms) | Longer response window (5.0s) | 100 pts |
-| **Normal** | Medium (16–20% min-dim) | Moderate (~450ms) | Moderate response window (3.5s) | 150 pts |
-| **Hard** | Small (12–15% min-dim) | Precise (~550ms) | Shorter response window (2.2s) | 250 pts |
+**Official Difficulty Levels:**
 
-#### Additional Requirements
-- **Gaze Sensitivity Slider:** Scales horizontal/vertical gaze gain (`0.5x – 2.0x`) and smoothing factor in real time.
-- **Touch Fallback Controls:** Automatically offered if face/iris landmarks are unavailable or lost, and manually toggleable so users can tap targets directly to complete the challenge on unsupported lighting/angles.
+| Difficulty | Target Size (Viewport Min-Dim) | Dwell Lock Time | Target Active Window | Session Duration | Base Points |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Novice** | Large (`24%`) | Forgiving (`350ms`) | Generous (`5.0s`) | `45s` | `100 pts` |
+| **Adept** | Medium (`18%`) | Balanced (`450ms`) | Moderate (`3.5s`) | `45s` | `175 pts` |
+| **Master** | Small (`13%`) | Strict (`550ms`) | Fast (`2.3s`) | `60s` | `300 pts` |
 
----
-
-### 2.4 Creative Feature 3 — VISION STATISTICS
-A dedicated local-only analytics dashboard presenting real-time and cumulative session telemetry.
-
-#### Tracked Metrics
-
-**1. Face Analytics**
-- Current visible face count.
-- Total face detection events (new face appearances / detection entries).
-- Maximum simultaneous faces detected in the session.
-
-**2. Eye Analytics**
-- Total blinks detected.
-- Left-eye blink events (via MediaPipe `eyeBlinkLeft` blendshape or Eye Aspect Ratio fallback).
-- Right-eye blink events (via MediaPipe `eyeBlinkRight` blendshape or EAR fallback).
-
-**3. Performance Analytics**
-- Current AI inference FPS (rolling window).
-- Average inference FPS across the session.
-- Active camera resolution (`width × height`).
-- Tracking status (`Active`, `Searching`, `Paused`, `Error`).
-- AI model loading status (`Loading`, `Ready`, `Cached / Offline`, `Failed`).
-
-**4. Session Analytics**
-- Total active tracking duration (`HH:MM:SS`).
-- Session start timestamp.
-- Session summary (high-level digest of faces seen, blinks/min rate, average performance).
-- Tracking activity overview (lightweight timeline / bar or sparkline chart of FPS & face/blink activity over time).
-
-#### UI & Performance Requirements
-- **Modern Dashboard Cards:** Grouped into clean dark-glass cards for Face, Eye, Performance, and Session sections.
-- **Simple Lightweight Charts:** Pure HTML5 Canvas / inline SVG sparklines & bar indicators (zero external charting libraries).
-- **Throttled DOM Updates:** Live dashboard DOM refreshes on a controlled cadence (e.g., `250ms–500ms` interval or dirty-flag diffing) rather than every `requestAnimationFrame` tick, preventing layout thrashing.
-- **Reset Session Statistics Button:** Resets all counters, charts, max peaks, and restarts session clock cleanly (with brief visual confirmation).
-- **Mobile-Responsive Grid:** Single-column stack on phones, multi-column grid on tablets/desktops.
+**Accessibility & Fallback Requirements:**
+- **Sensitivity Settings:** Adjustable horizontal/vertical gaze gain (`0.5x – 2.0x`) and smoothing filter (`Low / Medium / High`).
+- **Touch-Based Fallback Controls:** Players can tap targets directly if gaze tracking is unavailable, lighting is poor, or they enable Touch Fallback manually — ensuring the game remains 100% playable on every device.
 
 ---
 
-### 2.5 Creative Feature 4 — AR FILTER MODE
-A real-time Canvas-based AR visual effects suite anchored directly to MediaPipe facial and iris landmarks.
+#### Creative Feature 3: VISION STATISTICS
+A dedicated local-only analytics dashboard providing live operational telemetry and session summaries without transmitting any data off-device.
 
-#### Official Filter Categories
+**Tracked Metric Groups:**
 
-**A. Face Effects**
-- Futuristic face frame (geometric corner brackets / hex frame).
-- Facial landmark particles (glowing constellation points along key mesh vertices).
-- Holographic face outline (translucent Electric Cyan & Mystic Purple neon contour).
-- Scanning effects (subtle holographic scan shimmer over facial geometry).
+| Category | Metrics Included |
+| :--- | :--- |
+| **Face Analytics** | `Current Faces`, `Total Faces Detected` (cumulative entry events), `Maximum Simultaneous Faces` |
+| **Eye Analytics** | `Total Blinks`, `Left Eye Blinks` (where available), `Right Eye Blinks` (where available), live Blink Rate (`blinks/min`) |
+| **Performance Analytics** | `Average FPS`, Current AI Inference FPS, Canvas Render FPS, `Camera Resolution` (`W × H`), `AI Model Status` (`Idle / Loading / Ready / Cached / Error`), Active Performance Profile |
+| **Session Analytics** | `Tracking Duration` (`HH:MM:SS`), Session Start Timestamp, `Session Summary` card, Rolling Activity Overview |
 
-**B. Eye Effects**
-- Glowing iris effects (luminous cybernetic rings tracking exact iris center & radius).
-- Eye tracking indicators (precision crosshairs / orbital ticks around pupils).
-- Animated eye connection lines (dynamic energy arc / telemetry line linking left & right iris).
-- Digital eye highlights (HUD glint & micro-reticle accents).
-
-**C. HUD Effects**
-- Futuristic tracking frames (adaptive bounding HUD around head).
-- Cybernetic interface elements (animated corner data ticks, angle arcs, status bars).
-- Face tracking grids (subtle curved wireframe mesh overlay).
-- Animated scanning overlays (periodic wave sweep synchronized to face orientation).
-
-**D. Particle Effects**
-- Floating particles around the face (low-overhead pooled particles drifting near face perimeter).
-- Glowing visual effects (additive-blend bloom halos without heavy blur filters).
-- Animated digital elements (minimal floating glyphs / micro-chevrons).
-
-#### Filter Management Requirements
-- **Filter Presets:** Multiple curated presets combining categories (e.g., *None*, *Cyber Iris [Default]*, *Holo Mesh*, *Neon Pulse*, *Full HUD Overdrive*).
-- **Real-Time Switching:** Instant preset switching with zero camera restart.
-- **Granular Toggles:** Users can toggle individual effect layers (Face, Eye, HUD, Particles) on or off independently.
-- **Default & No-Filter Options:** Always includes a sensible **Default** filter and a clean **No Filter** option.
-- **Multi-Face Support:** Renders lightweight effects across multiple detected faces where performance permits (automatically reducing particle density for secondary faces).
-- **Android Optimization:** Strict particle pool caps, avoiding expensive `ctx.shadowBlur` per-point on mobile GPUs (preferring pre-rendered glow sprites or layered alpha strokes).
+**Dashboard UI & Storage Requirements:**
+- **Live Counters:** Tabular-numeric holographic cards inside `#1A1A2E` containers with Electric Cyan & Mystic Purple accents.
+- **Simple Charts:** Lightweight custom HTML5 Canvas / inline SVG sparklines & bar graphs (FPS history, face count timeline, left vs. right blink distribution) with zero external charting libraries.
+- **Throttled UI Updates:** Dashboard DOM refreshes at a controlled cadence (`250ms–500ms`) only while the dashboard is open to avoid unnecessary reflows/re-renders.
+- **Reset Statistics:** Dedicated **Reset Statistics** button (with confirmation safeguard) that zeros active counters, clears live charts, and optionally clears saved local session history.
+- **Local Persistence Architecture:**
+  - **LocalStorage:** Persists user settings, selected performance profile, preferred AR filter, gaze sensitivity, and calibration parameters.
+  - **IndexedDB:** Stores optional local session history snapshots (start time, duration, total faces, peak faces, total blinks, average FPS) so users can inspect past sessions locally with full wipe control.
 
 ---
 
-## 3. MAIN UI/UX SPECIFICATION
+#### Creative Feature 4: AR FILTER MODE
+A real-time, landmark-anchored augmented reality filter engine rendered locally via **HTML5 Canvas 2D**.
 
-### 3.1 Visual Identity & Design System
-- **Theme:** Dark Futuristic Cyber-Vision HUD.
-- **Color Palette:**
-  - **Primary Background:** Almost Black `#060913` / Dark Navy `#0B1120`
-  - **Elevated Surface / Panels:** Deep Slate Navy `rgba(13, 21, 38, 0.84)` with subtle glass blur (`backdrop-filter`)
-  - **Primary Accent:** Electric Cyan `#00F0FF`
-  - **Secondary Accent:** Mystic Purple `#8B5CF6`
-  - **Success / Lock:** Neon Mint `#10F5A0`
-  - **Warning / Alert:** Amber `#F59E0B` / Crimson `#FF3B6B`
-  - **Text:** Crisp White `#F8FAFC` (primary), Muted Cool Gray `#94A3B8` (secondary)
-- **Typography:** Clean geometric sans-serif (`Inter` / system UI) paired with monospace (`JetBrains Mono` / `ui-monospace`) for telemetry numbers, FPS, timers, and HUD labels.
+**Official Initial Filter Presets (Plus No-Filter / Off Option):**
 
-### 3.2 Main Navigation Architecture
-Accessible via a sleek, mobile-first bottom navigation rail / expandable mode dock (thumb-reachable on phones) without cluttering the live viewport:
+| Preset Name | Primary Aesthetic | Landmark Attachments & Visual Layers |
+| :--- | :--- | :--- |
+| **Arcane Vision** *(Default)* | Signature ARCANIS | Rotating arcane gold/cyan geometric eye runes anchored to irises, subtle holographic face sigil frame, ambient floating mana motes |
+| **Cyber Scanner** | High-Tech Tactical HUD | Precision cyan face wireframe grid, orbital eye crosshairs, animated telemetry ticks, periodic horizontal scan shimmer |
+| **Mystic Aura** | Ethereal Fantasy Energy | Soft layered Mystic Purple & Electric Cyan halo around facial contour, drifting perimeter arcane particles, subtle brow crest |
+| **Holographic Mask** | Translucent Geometric Mesh | Stylized polygonal mask traced dynamically onto facial landmarks (cheekbones, nose bridge, jawline, brow ridge) |
+| **Iris Glow** | Focused Ocular Enhancement | Luminous glowing iris rings, animated energy connection arc between left & right pupils, crisp digital eye highlights |
+| **Spectral Vision** | Ghostly Arcane Pulse | High-contrast cyan/violet facial contour echoes, ethereal eye trails, slow-pulsing spectral particles around head perimeter |
+| **None (No Filter)** | Clean Camera | Disables all AR layers for unobstructed live view |
 
-1. **Camera Mode** — Clean live preview, face count, optional bounding box, Flip Camera button.
-2. **Face Scan Mode** — Dedicated scanning HUD, state badge, scan line overlay, multi-face telemetry.
-3. **Iris Tracking Mode** — High-precision eye/iris overlay, blink indicator, gaze direction display.
-4. **Eye Tracking Challenge** — Fullscreen game overlay with setup/calibration modal, target arena, HUD timer/score, and results panel.
-5. **Vision Statistics** — Dedicated slide-over / full-height scrollable analytics dashboard (camera remains alive in background or mini-pip preview without restarting).
-6. **AR Filter Mode** — Live camera viewport with bottom horizontal preset carousel and collapsible layer toggle drawer.
-7. **Settings** — Dedicated panel for camera resolution/quality tier, gaze sensitivity, mirror mode, performance mode (Auto / Battery / High), PWA install trigger, and privacy info.
-
-### 3.3 Mobile-First Layout Principles
-- Keep the live camera viewport unobstructed (`100dvh`, safe-area inset aware for notched Android devices).
-- Persistent lightweight top HUD bar: Active Mode indicator, AI status dot, quick Flip Camera button.
-- Dedicated modal/panel overlays for **Vision Statistics**, **Eye Tracking Challenge Setup/Results**, and **Settings** so controls never crowd the camera screen.
-- Minimum `44×44px` touch targets for all buttons and toggles.
+**Functional & Controls Requirements:**
+- **Live Filter Preview:** Instant real-time rendering directly over the live camera stream.
+- **Real-Time Filter Selection:** Horizontal touch-scrollable preset carousel at bottom of viewport; zero camera restart on switch.
+- **Enable / Disable Individual Effects:** Granular toggle switches for **Face Effects**, **Eye Effects**, **HUD Effects**, and **Particle Effects**.
+- **Adjustable Effect Intensity:** Continuous slider (`0% – 100%`) dynamically scaling opacity, glow radius, line thickness, and particle density.
+- **Landmark Attachment:** Face effects anchor strictly to facial mesh coordinates (scaling with face size & head tilt); eye effects anchor strictly to left/right eye & iris landmarks.
+- **Multi-Face Support:** Applies active filters across multiple detected faces where performance allows (automatically scaling particle budgets for secondary faces).
 
 ---
 
-## 4. TECHNICAL ARCHITECTURE
+## 4. APPLICATION MODES & MOBILE-FIRST NAVIGATION
 
-### 4.1 Technology Stack (Strictly Vanilla & Lightweight)
-- **Markup & Styling:** HTML5, CSS3 (Custom Properties, Grid/Flexbox, `dvh` units).
-- **Logic:** Vanilla JavaScript ES Modules (`type="module"`), **zero frontend frameworks** (no React/Vue/Angular/Tailwind runtime).
-- **Camera Capture:** WebRTC `navigator.mediaDevices.getUserMedia`.
-- **Computer Vision / AI:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`) with `outputFaceBlendshapes: true` and multi-face `numFaces` configuration.
-- **Graphics Rendering:** Single synchronized HTML5 2D `<canvas>` pipeline.
-- **PWA Capabilities:** `manifest.json`, Service Worker (`sw.js`) for app shell & static/model caching, HTTPS deployment.
+### 4.1 Official 7 Application Modes
 
-### 4.2 Unified Single-Inference Data Pipeline
-To guarantee smooth Android performance and instant mode switching:
+1. **Camera Mode** — Clean live preview, explicit camera start/stop control, Front/Back flip, face count pill, optional bounding box.
+2. **Face Scan Mode** — Dedicated scanner HUD, vertical/horizontal face-anchored scan beams, state indicator, per-face telemetry panel.
+3. **Iris Tracking Mode** — Precision eye contour & iris reticle view, left/right blink indicator, live gaze direction compass.
+4. **Eye Tracking Challenge** — Fullscreen game arena with lobby/difficulty selector, calibration overlay, target HUD, and results modal.
+5. **Vision Statistics** — Dedicated scrollable analytics dashboard panel with live counters, charts, session history, and Reset button.
+6. **AR Filter Mode** — Live camera view with preset selector carousel, intensity slider, and collapsible effect-layer toggles.
+7. **Settings** — Dedicated panel for Performance Profile (`Performance / Balanced / Quality`), camera resolution preference, gaze sensitivity, front-camera mirror toggle, PWA install button, storage/history clear, and privacy disclosures.
+
+### 4.2 Mobile Navigation Pattern
+- **Primary (Android Smartphone):** Compact **bottom navigation rail** with horizontal swipe/scroll or 5 primary quick-tabs + compact **"More / Drawer"** trigger so all 7 modes are accessible within one thumb tap without crowding small `360px` screens.
+- **Top Minimal Status Bar:** Brand crest (`ARCANIS`), live **Camera Activity Indicator** (glowing green/cyan dot when camera tracks are active), AI status pill, and quick **Flip Camera** / **Stop Camera** controls.
+- **Desktop Browser Layout:** Responsive adaptation placing the navigation dock cleanly along the left sidebar or centered floating glass dock while keeping the camera canvas centered at optimal aspect ratio.
+- **Persistent Camera Rule:** Switching between any of the 7 modes never tears down or restarts an active camera stream.
+
+---
+
+## 5. TECHNICAL ARCHITECTURE
+
+### 5.1 Technology Stack
+- **Markup:** Semantic HTML5
+- **Styling:** Modular CSS3 with CSS Custom Properties, Flexbox, CSS Grid, `100dvh`, and `env(safe-area-inset-*)`
+- **Scripting:** Vanilla JavaScript (ES2022+ **ES Modules**, zero build-step mandatory requirement, zero heavy frameworks)
+- **Camera API:** WebRTC `navigator.mediaDevices.getUserMedia`
+- **AI Engine:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`) with local/cached WASM runtime (`wasm/`) and model (`models/face_landmarker.task`)
+- **Graphics Engine:** Single synchronized **HTML5 Canvas 2D** rendering pipeline
+- **Storage:** `LocalStorage` (settings, calibration, preferences) + `IndexedDB` (optional local session history)
+- **PWA Stack:** `manifest.json`, `service-worker.js`, Cache Storage API, HTTPS / GitHub Pages relative-path deployment
+
+### 5.2 Core Architecture Rule — Shared Single Inference Pipeline
 
 ```text
-[WebRTC <video> Stream (Persistent)]
-                │
-                ▼  (requestAnimationFrame loop — paused when tab hidden)
-     [Single MediaPipe FaceLandmarker Instance]
-                │  (1 inference pass per frame, throttled if needed)
-                ▼
-       [js/ai/face-processor.js]  ──► Normalized FrameResult
-          ├── Face Bounding Boxes & Tracking IDs
-          ├── 478 Landmarks per Face
-          ├── Iris Tracker (iris-tracker.js)      ──► Pupil centers, iris radius
-          ├── Blink Detector (blink-detector.js)  ──► Left/Right blink events & state
-          └── Gaze Estimator (gaze-estimator.js)  ──► Calibrated normalized (x, y) gaze
-                │
-       ┌────────┴────────────────────────────┐
-       ▼                                     ▼
-[Active Feature Controller]        [Always-On Session Recorder]
-  - face-scan.js                     - vision-statistics.js
-  - eye-challenge.js                   (tracks counters, FPS, blinks,
-  - ar-filter-manager.js                duration locally)
-       │
-       ▼
-[js/rendering/canvas-renderer.js]  (Single Canvas clear & composite per frame)
-  ├── face-overlay.js
-  ├── iris-overlay.js
-  ├── hud-renderer.js
-  ├── scan-renderer.js
-  └── filter-renderer.js
+                [Explicit User Action: Activate Camera]
+                                   │
+                                   ▼
+                 [camera/camera-manager.js + controls]
+                   (Persistent WebRTC <video> Stream)
+                                   │
+                                   ▼  (RAF Loop — Paused when tab hidden)
+                 [ai/face-landmarker.js (SINGLETON)]
+              (1 MediaPipe inference pass per video frame)
+                                   │
+                                   ▼
+                    [ai/face-processor.js]
+           ├── Face Bounds, Pose & Multi-Face IDs
+           ├── ai/iris-tracker.js     ──► Left/Right Iris Centers & Radii
+           ├── ai/blink-detector.js   ──► Left/Right/Total Blink Events
+           └── ai/gaze-estimator.js   ──► Calibrated Gaze (x, y) & Direction
+                                   │
+          ┌────────────────────────┴────────────────────────┐
+          ▼ (Shared Immutable VisionFrame Payload)          ▼ (Always-On Local Telemetry)
+  [Active Mode Feature Manager]               [features/vision-statistics-manager.js]
+   ├── features/face-scan-manager.js            (Counters, FPS, Duration,
+   ├── features/eye-challenge-manager.js         LocalStorage + IndexedDB)
+   └── features/ar-filter-manager.js
+          │
+          ▼
+  [rendering/canvas-renderer.js]  (Single Clear + Layer Composite @ 30 FPS target)
+   ├── rendering/face-overlay.js
+   ├── rendering/iris-overlay.js
+   ├── rendering/hud-renderer.js
+   ├── rendering/scan-renderer.js
+   └── rendering/filter-renderer.js
 ```
 
-**Key Architectural Invariants:**
-1. **Single `FaceLandmarker` Instance:** Never instantiate separate AI models per feature.
-2. **Persistent Camera Stream:** Switching between any of the 7 navigation modes never stops or restarts the active `MediaStream`.
-3. **Shared Frame Payload:** Every feature consumes the exact same processed frame output from `face-processor.js`.
-4. **Decoupled Orchestration:** `app.js` acts strictly as the lightweight bootstrapper & lifecycle coordinator; all domain logic lives in dedicated modules.
+**Strict Architectural Invariants:**
+1. **Single AI Instance:** Exactly one `FaceLandmarker` instance exists for the entire application lifecycle; all modes read from the same processed `VisionFrame` object.
+2. **Zero Mode-Switch Camera Restarts:** Changing modes updates `state.activeMode` and swaps active feature/renderer callbacks while leaving the `<video>` stream untouched.
+3. **Strict Module Boundaries:** `app.js` coordinates boot, event wiring, and the main frame scheduler; no feature logic or drawing code is placed in `app.js`.
+4. **Relative Path Discipline:** Every fetch, model path, WASM path, icon path, and Service Worker registration uses relative URLs (`./models/face_landmarker.task`, `./wasm`, `./service-worker.js`) for seamless **GitHub Pages subdirectory** deployment.
+
+### 5.3 Official Module Responsibilities
+
+| Layer | Module File | Clear Responsibility |
+| :--- | :--- | :--- |
+| **Core** | `js/app.js` | Application bootstrap, module initialization, RAF loop coordinator, `visibilitychange` lifecycle |
+| **Core** | `js/state.js` | Centralized reactive state container (active mode, camera status, AI status, settings, active profile) |
+| **Camera** | `js/camera/camera-manager.js` | Explicit `getUserMedia` activation, track cleanup (`track.stop()`), resolution constraints, mirror state |
+| **Camera** | `js/camera/camera-controls.js` | Front/back camera switching (`user` / `environment`), device enumeration, permission & error recovery |
+| **AI** | `js/ai/face-landmarker.js` | Singleton MediaPipe Face Landmarker loader, WASM/model resolution, GPU/CPU delegate fallback, inference execution |
+| **AI** | `js/ai/face-processor.js` | Coordinate normalization, front-camera mirror projection, bounding box extraction, multi-face ID association |
+| **AI** | `js/ai/iris-tracker.js` | Left/right eye & iris landmark extraction (`468–477`), pupil center & radius calculation |
+| **AI** | `js/ai/blink-detector.js` | Left/right/total blink state machine using blendshapes + EAR fallback with debounce |
+| **AI** | `js/ai/gaze-estimator.js` | Calibration storage/application, iris-to-socket offset mapping, sensitivity gain & exponential smoothing |
+| **Rendering** | `js/rendering/canvas-renderer.js` | Master Canvas 2D lifecycle, DPR scaling, resize/orientation sync, layered render dispatch |
+| **Rendering** | `js/rendering/face-overlay.js` | Face bounding boxes, facial landmark points/mesh subsets, face count markers |
+| **Rendering** | `js/rendering/iris-overlay.js` | Iris circles, eye contour outlines, gaze reticle & direction indicators |
+| **Rendering** | `js/rendering/hud-renderer.js` | Arcane-tech framing elements, mode HUD accents, target brackets, visual badges |
+| **Rendering** | `js/rendering/scan-renderer.js` | Vertical/horizontal face-anchored scanning lines, progress bars, completion bursts |
+| **Rendering** | `js/rendering/filter-renderer.js` | Renders all 6 AR filter presets + particle pool + intensity scaling |
+| **Features** | `js/features/face-scan-manager.js` | Multi-face scanning state machine (`INITIALIZING SCANNER` → `SCAN COMPLETE`) & per-face telemetry |
+| **Features** | `js/features/eye-challenge-manager.js` | Challenge state machine, Novice/Adept/Master rules, target spawner, dwell lock, anti-double-score, touch fallback |
+| **Features** | `js/features/vision-statistics-manager.js` | Real-time counters, rolling FPS/activity buffers, session clock, IndexedDB session history |
+| **Features** | `js/features/ar-filter-manager.js` | Active preset state, individual effect layer toggles, intensity value, particle lifecycle management |
+| **UI** | `js/ui/ui-manager.js` | 7-mode navigation controller, panel/drawer transitions, responsive layout hooks |
+| **UI** | `js/ui/settings-manager.js` | Settings panel bindings, Performance Profile switching, LocalStorage persistence |
+| **UI** | `js/ui/statistics-ui.js` | Throttled DOM card updater, lightweight SVG/Canvas sparklines & bar charts, Reset button handler |
+| **UI** | `js/ui/status-manager.js` | Camera active indicator, AI download/cache banners, permission dialogs, toast notifications |
+| **Utils** | `js/utils/performance.js` | FPS rolling calculator, frame-time budgeting, adaptive inference throttling, device capability heuristics |
+| **Utils** | `js/utils/storage.js` | Safe wrappers for `LocalStorage` and `IndexedDB` (with graceful fallback in private browsing) |
+| **Utils** | `js/utils/math.js` | Clamping, linear interpolation (`lerp`), vector distance, bounding-box smoothing |
 
 ---
 
-## 5. PROJECT FOLDER STRUCTURE
+## 6. OFFICIAL PROJECT FOLDER STRUCTURE
 
 ```text
-irisclone-pwa/
+ARCANIS/
 ├── index.html
 ├── manifest.json
-├── sw.js
+├── service-worker.js
 ├── MASTER_GDD.md
 ├── README.md
 │
@@ -278,153 +320,247 @@ irisclone-pwa/
 │   │   ├── icon-192.png
 │   │   ├── icon-512.png
 │   │   └── icon-maskable-512.png
-│   └── models/                    # Optional local/cached MediaPipe WASM & face_landmarker.task
+│   ├── images/                    # Arcane crest SVGs, subtle sigil overlays, OG preview
+│   ├── filters/                   # Pre-rendered glow sprites / arcane rune decals for Canvas
+│   └── fonts/                     # Optional self-hosted geometric & monospace webfonts
 │
 ├── css/
-│   ├── variables.css              # Palette, typography, spacing tokens
-│   ├── base.css                   # Reset, safe areas, fullscreen viewport
-│   ├── hud.css                    # Top bar, bottom nav, buttons, overlays
-│   ├── panels.css                 # Vision Statistics dashboard, Settings, Modals
-│   └── challenge.css              # Eye Tracking Challenge targets & calibration UI
+│   ├── main.css                   # Entry stylesheet importing/layering CSS modules & resets
+│   ├── theme.css                  # Official ARCANIS colour palette, arcane borders, glow tokens
+│   ├── camera.css                 # Fullscreen <video> + <canvas> stacking, mirror transforms
+│   ├── hud.css                    # Top bar, camera activity dot, live status pills, bottom nav
+│   ├── components.css             # Holographic cards, buttons, sliders, toggles, modals
+│   ├── modes.css                  # Face Scan telemetry, Eye Challenge targets, Filter carousel, Stats cards
+│   └── responsive.css             # Mobile-first breakpoints, landscape & desktop adaptations
 │
-└── js/
-    ├── app.js                     # Bootstrap, main loop, mode routing, visibility lifecycle
-    │
-    ├── core/
-    │   ├── camera-manager.js      # getUserMedia, front/back flip, resolution & lifecycle
-    │   ├── state-store.js         # Shared reactive app state & mode management
-    │   └── performance-monitor.js # FPS tracking, device tier detection, adaptive throttling
-    │
-    ├── ai/
-    │   ├── face-landmarker.js     # Single MediaPipe FaceLandmarker loader & inference wrapper
-    │   ├── face-processor.js      # Normalizes landmarks, bounding boxes, mirror transforms, face IDs
-    │   ├── iris-tracker.js        # Extracts left/right iris centers, radii, eye bounds
-    │   ├── blink-detector.js      # Left/right/total blink detection with debounce
-    │   └── gaze-estimator.js      # Calibration profiles, sensitivity scaling, smoothed gaze coords
-    │
-    ├── features/
-    │   ├── face-scan.js           # 6-state Face Scan state machine & multi-face progress tracking
-    │   ├── eye-challenge.js       # Game loop, difficulty tiers, target spawning, anti-double-score, touch fallback
-    │   ├── vision-statistics.js   # Local session analytics aggregator & time-series ring buffer
-    │   └── ar-filter-manager.js   # Filter presets, individual effect layer toggles, particle pool state
-    │
-    ├── rendering/
-    │   ├── canvas-renderer.js     # Master canvas sizing, DPR scaling, mirror context & render pipeline
-    │   ├── face-overlay.js        # Bounding boxes, landmarks, face counters
-    │   ├── iris-overlay.js        # Iris rings, eye contours, gaze pointer visualization
-    │   ├── hud-renderer.js        # Shared cybernetic HUD frames, reticles, telemetry badges
-    │   ├── scan-renderer.js       # Face-anchored scan lines, progress bars, completion bursts
-    │   └── filter-renderer.js     # AR Face, Eye, HUD, and Particle visual renderers
-    │
-    └── ui/
-        ├── ui-manager.js          # Navigation bar, mode transitions, panel open/close
-        ├── settings.js            # Settings UI bindings & localStorage persistence
-        ├── status-manager.js      # Toasts, permission prompts, AI/camera status banners
-        └── statistics-ui.js       # Throttled dashboard DOM updates & lightweight Canvas/SVG charts
+├── js/
+│   ├── app.js
+│   ├── state.js
+│   │
+│   ├── camera/
+│   │   ├── camera-manager.js
+│   │   └── camera-controls.js
+│   │
+│   ├── ai/
+│   │   ├── face-landmarker.js
+│   │   ├── face-processor.js
+│   │   ├── iris-tracker.js
+│   │   ├── blink-detector.js
+│   │   └── gaze-estimator.js
+│   │
+│   ├── rendering/
+│   │   ├── canvas-renderer.js
+│   │   ├── face-overlay.js
+│   │   ├── iris-overlay.js
+│   │   ├── hud-renderer.js
+│   │   ├── scan-renderer.js
+│   │   └── filter-renderer.js
+│   │
+│   ├── features/
+│   │   ├── face-scan-manager.js
+│   │   ├── eye-challenge-manager.js
+│   │   ├── vision-statistics-manager.js
+│   │   └── ar-filter-manager.js
+│   │
+│   ├── ui/
+│   │   ├── ui-manager.js
+│   │   ├── settings-manager.js
+│   │   ├── statistics-ui.js
+│   │   └── status-manager.js
+│   │
+│   └── utils/
+│       ├── performance.js
+│       ├── storage.js
+│       └── math.js
+│
+├── models/
+│   └── face_landmarker.task       # Local/cached MediaPipe Face Landmarker model
+│
+└── wasm/
+    ├── vision_wasm_internal.js    # MediaPipe Tasks Vision WASM loader
+    └── vision_wasm_internal.wasm  # MediaPipe Tasks Vision WASM binary
 ```
 
 ---
 
-## 6. PERFORMANCE & MOBILE OPTIMIZATION SPECIFICATION
+## 7. PERFORMANCE REQUIREMENTS & OPTIMIZATION PROFILES
 
-### 6.1 Target Budgets (Android Chrome)
-- **Camera Preview:** Smooth `30–60 FPS` native `<video>` playback unaffected by AI latency.
-- **AI Inference FPS:** Target `20–30 FPS` on mid-range Android devices; graceful degradation to `15 FPS` on low-end devices without UI freeze.
-- **Frame Memory:** Zero per-frame object/DOM churn inside hot render paths; use pre-allocated arrays and particle object pools.
+### 7.1 Baseline Performance Targets
+- **Camera Stream:** `30 FPS` target (`480p–720p` initial constraints: ideal `1280×720` or `640×480` depending on profile).
+- **AI Inference:** `15–20 FPS` steady target on mid-range Android smartphones (decoupled from Canvas redraw via timestamp gating so camera & UI remain smooth).
+- **Canvas Rendering:** `30 FPS` target with smooth landmark interpolation (`lerp`) between AI ticks.
+- **Memory Discipline:** Pre-allocated particle pools, zero per-frame DOM mutations inside render loops, no `ctx.shadowBlur` per landmark vertex on mobile GPUs (use pre-rendered radial glow sprites or dual-pass alpha strokes).
+- **Background Power Saving:** Automatic pause of AI inference and Canvas loops when `document.visibilityState === 'hidden'`; clean resume on return.
 
-### 6.2 Optimization Strategies
-1. **Shared Single AI Pass:** Run `detectForVideo()` once per new video frame (`video.currentTime` change check prevents duplicate inference on identical frames).
-2. **Adaptive Resolution & DPR Capping:** Cap Canvas `devicePixelRatio` to `Math.min(window.devicePixelRatio, 2)` and default camera constraints to ideal `720p` (`1280×720` / `640×480` fallback) to keep pixel processing fast.
-3. **Adaptive Effect Scaling:** `performance-monitor.js` monitors rolling inference FPS; if FPS drops below threshold (`< 15 FPS`), automatically reduce AR particle counts, disable expensive glow passes, and simplify landmark mesh density.
-4. **Background Power Conservation:** Listen to `document.visibilitychange`; when app is backgrounded or screen locks, pause the AI inference and Canvas render loop immediately (and resume cleanly when visible).
-5. **Mode-Aware Computation:** Only compute gaze projection when in *Iris Tracking* or *Eye Tracking Challenge*; only update particle physics when *AR Filter Mode* is active.
-6. **Zero Camera Restarts on Mode Switch:** Camera `<video>` element remains mounted and active across all 7 modes; only the overlay/panel visibility and active feature processor change.
-7. **Throttled Statistics Rendering:** Update Vision Statistics DOM cards at max `4 Hz` (`250ms`) and only while the Vision Statistics panel is open.
+### 7.2 Official Three Performance Profiles
 
----
+| Profile | Target Resolution | AI Inference Cap | Max Faces | Canvas DPR Cap | Particle Pool Cap | Visual Polish |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. Performance Mode** | `480p` (`640×480`) | `15 FPS` | `1–2` | `1.0` | Low (`20`) | Disables glass blur & heavy glows; minimal landmark subset; built for older/low-RAM Android phones |
+| **2. Balanced Mode** *(Default)* | `720p` (`1280×720` / `960×540`) | `20 FPS` | `2–3` | `1.5` | Medium (`50`) | Full arcane HUD, smooth animations, balanced filter effects; ideal for standard Android smartphones |
+| **3. Quality Mode** | `720p+` (`1280×720`) | `25–30 FPS` | `4` | `min(DPR, 2.0)` | High (`100`) | Full landmark detail, richest AR presets & glow sprites; ideal for flagship Android & Desktop |
 
-## 7. DEVELOPMENT ROADMAP & MILESTONES
-
-Each milestone must be implemented and verified against its exit criteria before advancing to the next.
-
-### PHASE 01 — MVP CAMERA + FACE DETECTION
-- **Milestone 1.1 — Project Setup & Base UI Shell:** Initialize modular folder structure, dark futuristic CSS tokens, responsive fullscreen viewport, top status bar, and navigation shell.
-- **Milestone 1.2 — Camera Engine & Lens Switching:** Implement `camera-manager.js` (`getUserMedia`), front/back Flip button, front-camera mirroring, permission denial handling, and error states.
-- **Milestone 1.3 — MediaPipe Face Detection Core:** Integrate single `FaceLandmarker` instance (`face-landmarker.js`, `face-processor.js`), live face counter (`Face Detected: N`), face bounding boxes (`canvas-renderer.js`, `face-overlay.js`), and AI loading indicator.
-
-### PHASE 02 — IRIS TRACKING + OFFICIAL CREATIVE FEATURES
-- **Milestone 2.1 — Facial Landmarks & Iris Tracking Mode:** Implement `iris-tracker.js` and `iris-overlay.js` for real-time 478-landmark subset rendering, iris center/radius tracking, and dedicated Iris Tracking Mode.
-- **Milestone 2.2 — Blink Detection & Gaze Estimation Core:** Implement `blink-detector.js` (left/right/total blink events) and `gaze-estimator.js` (calibration baseline, sensitivity multiplier, smoothing).
-- **Milestone 2.3 — Face Scan Mode:** Implement `face-scan.js` (all 6 states, multi-face independent state tracking) and `scan-renderer.js` (face-anchored animated scan line, landmark illumination, completion effects).
-- **Milestone 2.4 — Eye Tracking Challenge:** Implement `eye-challenge.js` and challenge UI (calibration flow, Easy/Normal/Hard difficulty presets, gaze sensitivity, dwell selection, anti-repeat-score lock, countdown timer, results screen, restart, and touch fallback).
-- **Milestone 2.5 — Vision Statistics Dashboard:** Implement `vision-statistics.js` and `statistics-ui.js` (Face, Eye, Performance, and Session analytics cards, simple live charts, throttled DOM refresh, and Reset Session button).
-- **Milestone 2.6 — AR Filter Mode:** Implement `ar-filter-manager.js` and `filter-renderer.js` (Face, Eye, HUD, and Particle categories; presets + Default + No-Filter; individual layer toggles; multi-face support; mobile particle pooling).
-- **Milestone 2.7 — Full Navigation, HUD Polish & Settings:** Unify all 7 navigation modes (`ui-manager.js`), persistent Settings (`settings.js`), and cross-mode seamless transitions without camera restart.
-
-### PHASE 03 — PWA + OPTIMIZATION + ANDROID CHROME QA
-- **Milestone 3.1 — PWA Packaging & Offline Support:** Configure `manifest.json`, maskable app icons, and `sw.js` Service Worker caching for app shell and AI assets; verify Android Chrome "Add to Home Screen" / Installability over HTTPS.
-- **Milestone 3.2 — Performance Tuning & Background Lifecycle:** Integrate adaptive quality scaling (`performance-monitor.js`), visibility-change pause/resume, memory leak audit, and multi-face stress optimization.
-- **Milestone 3.3 — End-to-End Android Chrome Verification:** Execute complete Testing Checklist across real Android devices (front/back camera, rotation, low light, offline launch, all 4 Creative Features).
+Additionally, `js/utils/performance.js` monitors rolling inference time and can automatically step down particle density or suggest switching to **Performance Mode** if sustained inference drops below `12 FPS`.
 
 ---
 
-## 8. TESTING & VERIFICATION CHECKLIST
+## 8. PRIVACY & SECURITY SPECIFICATION
 
-### 8.1 Core Camera & Face Detection (Phase 01)
-- [ ] App requests camera permission cleanly and displays actionable fallback UI if denied.
-- [ ] Front camera preview is properly mirrored; back camera is unmirrored; overlays match orientation accurately in both modes.
-- [ ] Flip button switches smoothly between front and back cameras without freezing or leaking tracks.
-- [ ] Face counter updates accurately for `0`, `1`, and multiple simultaneous faces.
-- [ ] Switching across all 7 navigation modes does **not** restart the camera stream.
+ARCANIS enforces strict **Privacy-by-Design** rules across every layer:
 
-### 8.2 Face Scan Mode
-- [ ] Animated scan line tracks and stays anchored to the moving face (not fixed to screen coordinates).
-- [ ] Multiple faces in frame each receive independent bounding brackets, scan lines, and telemetry.
-- [ ] All 6 states (`INITIALIZING`, `SEARCHING`, `FACE DETECTED`, `SCANNING`, `SCAN COMPLETE`, `NO FACE DETECTED`) transition smoothly without rapid flicker.
+1. **Explicit User Activation Only:** The camera is **never** activated automatically on initial page load. The user must click/tap an explicit **Activate Camera / Awaken Vision** control first.
+2. **Persistent Camera Activity Indicator:** Whenever any `MediaStreamTrack` is live, a clear visual indicator (`LIVE` dot + label) remains visible in the top HUD bar.
+3. **Zero Automatic Recording:** ARCANIS never records video or captures background snapshots automatically.
+4. **Zero Cloud Uploads:** No video frames, images, facial landmarks, iris vectors, or analytics are ever uploaded to any server or third-party analytics service.
+5. **No Biometric Identity Recognition:** Face Scan Mode and tracking systems perform geometric visual tracking only — never facial recognition, identity matching, or biometric template storage.
+6. **Strict Track Teardown:** When the user taps Stop Camera, closes the app, or revokes access, every track in the active `MediaStream` is immediately terminated via `track.stop()` and `<video>.srcObject = null`.
+7. **Full Local Data Control:** Users can reset live session statistics and purge all stored `LocalStorage` settings / `IndexedDB` session history at any time from Vision Statistics or Settings.
 
-### 8.3 Eye Tracking Challenge
-- [ ] Calibration flow completes cleanly and visibly improves directional gaze responsiveness.
-- [ ] Targets highlight and can be selected via gaze estimation with clear visual lock feedback.
-- [ ] Single target selection awards points strictly once (no duplicate scoring bug).
-- [ ] Countdown timer, final score, and Restart flow work accurately.
-- [ ] Easy, Normal, and Hard difficulties correctly alter target size and response timing.
+---
+
+## 9. PWA & GITHUB PAGES DEPLOYMENT SPECIFICATION
+
+### 9.1 Progressive Web App Requirements
+- **Web App Manifest (`manifest.json`):**
+  - `name`: `"ARCANIS — The Arcane Vision Engine"`
+  - `short_name`: `"ARCANIS"`
+  - `description`: `"See Beyond the Visible. AI-powered real-time face & iris tracking, interactive vision playground, and arcane AR experience."`
+  - `start_url`: `"./index.html"`
+  - `scope`: `"./"`
+  - `display`: `"standalone"`
+  - `orientation`: `"portrait-primary"` (gracefully responsive in landscape/desktop)
+  - `background_color`: `"#0B0B16"`
+  - `theme_color`: `"#0B0B16"`
+  - Icons: `192×192`, `512×512`, and `maskable 512×512` PNGs in `./assets/icons/`.
+- **Service Worker (`service-worker.js`):**
+  - Pre-caches the offline application shell (`./index.html`, `./manifest.json`, `./css/*`, `./js/*`, `./assets/icons/*`).
+  - Caches MediaPipe WASM runtime files (`./wasm/*`) and AI model (`./models/face_landmarker.task`) using a Cache-First / Stale-While-Revalidate strategy once successfully downloaded so subsequent launches work offline.
+  - Uses versioned cache keys (`arcanis-shell-v1`, `arcanis-ai-assets-v1`) with automatic cleanup of old caches on `activate`.
+
+### 9.2 GitHub Pages Subdirectory Compatibility
+- **No Root-Absolute URLs:** Never reference `/css/main.css`, `/js/app.js`, `/models/face_landmarker.task`, or `/service-worker.js`.
+- **Relative Path Enforcement:** Always resolve paths relative to `new URL('./', import.meta.url)` or `self.registration.scope` inside `service-worker.js` so deployment at both root domains and GitHub Pages subpaths (e.g., `https://contz104.github.io/arcanis/`) works identically without 404 errors.
+- **HTTPS Requirement:** Camera access (`getUserMedia`) and Service Workers require HTTPS (provided automatically by GitHub Pages, and supported on `localhost` for local testing).
+
+---
+
+## 10. THREE-PHASE DEVELOPMENT ROADMAP
+
+Development strictly follows incremental, verifiable milestones. Each milestone must pass its test cases before advancing.
+
+### PHASE 01 — FOUNDATION
+**Deliverable:** *Functional ARCANIS Camera MVP*
+
+- **Milestone 1.1 — Project Architecture & Arcane Base UI:**
+  - Create official `ARCANIS/` folder structure and CSS architecture (`main.css`, `theme.css`, `camera.css`, `hud.css`, `components.css`, `modes.css`, `responsive.css`).
+  - Implement official Arcane Fantasy Technology visual tokens (`#0B0B16`, `#00E5FF`, `#8B5CF6`, `#D4AF37`, `#1A1A2E`, `#E6E6F0`), top status bar, camera activity indicator, and 7-mode mobile navigation shell.
+- **Milestone 1.2 — Explicit Camera Engine & Controls:**
+  - Implement `camera-manager.js` and `camera-controls.js` (explicit user activation gate, `getUserMedia` `480p–720p`, Front/Back lens flip, front-camera mirroring, clean `track.stop()` teardown, permission denial & error UI).
+- **Milestone 1.3 — MediaPipe Singleton & Face Detection Core:**
+  - Bundle/load MediaPipe Face Landmarker (`face-landmarker.js`, `face-processor.js`, `models/face_landmarker.task`, `wasm/`).
+  - Implement `canvas-renderer.js`, `face-overlay.js`, and `hud-renderer.js` for real-time face detection, live face counter, bounding boxes, basic facial landmarks, and AI model loading status.
+
+### PHASE 02 — VISION & CREATIVE FEATURES
+**Deliverable:** *Complete ARCANIS Vision & Creative Feature Experience*
+
+- **Milestone 2.1 — Iris Tracking, Blink Detection & Gaze Core:**
+  - Implement `iris-tracker.js`, `iris-overlay.js`, `blink-detector.js`, and `gaze-estimator.js`.
+  - Deliver dedicated **Iris Tracking Mode** showing left/right iris reticles, blink indicators, and live approximate gaze direction.
+- **Milestone 2.2 — Face Scan Mode:**
+  - Implement `face-scan-manager.js` and `scan-renderer.js`.
+  - Deliver vertical & horizontal face-anchored scan beams, progressive landmark visualization, multi-face support, per-face info panel, and smooth state transitions (`INITIALIZING SCANNER` → `SEARCHING FOR TARGET` → `FACE DETECTED` → `ANALYZING LANDMARKS` → `SCAN COMPLETE`).
+- **Milestone 2.3 — Eye Tracking Challenge:**
+  - Implement `eye-challenge-manager.js` and challenge UI.
+  - Deliver 5-point basic eye calibration, **Novice / Adept / Master** difficulty levels, gaze sensitivity settings, dwell target lock, anti-duplicate scoring lock, countdown timer, accuracy indicator, results screen, and touch-based fallback controls.
+- **Milestone 2.4 — Vision Statistics Dashboard:**
+  - Implement `vision-statistics-manager.js`, `statistics-ui.js`, and `utils/storage.js` (`LocalStorage` + `IndexedDB`).
+  - Deliver real-time throttled dashboard cards (Face, Eye/Blink, Performance, Session), lightweight Canvas/SVG charts, session summary, local history, and Reset Statistics control.
+- **Milestone 2.5 — AR Filter Mode:**
+  - Implement `ar-filter-manager.js` and `filter-renderer.js`.
+  - Deliver all 6 official presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**) + **None**, live switching, individual layer toggles, intensity slider (`0%–100%`), landmark-attached particles, and multi-face scaling.
+- **Milestone 2.6 — Settings & Cross-Mode Integration:**
+  - Implement `settings-manager.js` and `ui-manager.js` unifying all 7 modes with zero camera restarts on mode switch.
+
+### PHASE 03 — PWA & OPTIMIZATION
+**Deliverable:** *Release-Ready ARCANIS PWA*
+
+- **Milestone 3.1 — PWA Manifest, Service Worker & Offline Caching:**
+  - Finalize `manifest.json`, icons, and `service-worker.js` caching app shell, `wasm/`, and `models/face_landmarker.task` with relative GitHub Pages path support.
+- **Milestone 3.2 — Performance Profiles & Mobile Tuning:**
+  - Implement `utils/performance.js` supporting **Performance Mode**, **Balanced Mode**, and **Quality Mode**, background visibility pause/resume, particle pooling, and memory audit.
+- **Milestone 3.3 — Cross-Platform QA, Bug Fixing & Release Prep:**
+  - Execute full Android Chrome & Desktop Browser testing checklist, verify GitHub Pages subdirectory deployment, resolve defects, and publish ARCANIS v1.0 release.
+
+---
+
+## 11. COMPREHENSIVE TESTING CHECKLIST
+
+### 11.1 Foundation, Camera & Privacy (Phase 01)
+- [ ] Camera does **not** activate automatically on page load; requires explicit user tap/click.
+- [ ] Active camera displays clear visual camera-activity indicator at all times.
+- [ ] Stopping camera executes `track.stop()` on all tracks and clears `<video>.srcObject`.
+- [ ] Permission denial displays clear recovery guidance without crashing the UI.
+- [ ] Front camera is mirrored accurately (video + Canvas aligned); back camera is unmirrored and aligned.
+- [ ] Flip Camera switches smoothly without leaking tracks or crashing MediaPipe.
+- [ ] Switching across all 7 modes never restarts the active camera stream.
+- [ ] Only one MediaPipe `FaceLandmarker` instance is created for the entire session.
+- [ ] Network inspection confirms zero image, video, or biometric uploads.
+
+### 11.2 Core Vision & Iris Tracking
+- [ ] Single and multiple faces are detected with accurate face counter and bounding boxes.
+- [ ] Facial landmarks align accurately during head rotation, scale changes, and orientation shifts.
+- [ ] Left and right iris rings track pupil movement smoothly.
+- [ ] Left-eye, right-eye, and simultaneous blinks register cleanly without double-counting.
+- [ ] Approximate gaze vector responds consistently to horizontal and vertical eye movement.
+
+### 11.3 Face Scan Mode
+- [ ] Vertical and horizontal scan lines stay anchored to the moving face (not fixed to viewport).
+- [ ] Multiple faces display independent scanning progress, bounding boxes, and telemetry cards.
+- [ ] All states (`INITIALIZING SCANNER`, `SEARCHING FOR TARGET`, `FACE DETECTED`, `ANALYZING LANDMARKS`, `SCAN COMPLETE`, plus graceful target-loss fallback) transition smoothly without rapid flicker.
+- [ ] Scan completion displays distinct visual lock effect and face info panel.
+
+### 11.4 Eye Tracking Challenge
+- [ ] Basic eye calibration completes smoothly and persists for the challenge session.
+- [ ] **Novice**, **Adept**, and **Master** levels visibly adjust target size, dwell time, and pace.
 - [ ] Gaze sensitivity slider noticeably adjusts responsiveness.
-- [ ] Touch fallback controls work seamlessly when gaze tracking is unavailable or toggled on.
+- [ ] Target hit increments score strictly once (anti-duplicate scoring verified).
+- [ ] Countdown timer, accuracy indicator, results screen, and Restart work accurately.
+- [ ] Touch-based fallback controls allow full gameplay when gaze tracking is unavailable or enabled manually.
 
-### 8.4 Vision Statistics
-- [ ] Face counters (current, total events, max simultaneous) update accurately.
-- [ ] Blink counters accurately distinguish and tally left-eye, right-eye, and total blinks.
-- [ ] Current FPS, average FPS, camera resolution, tracking status, and AI model status report valid real-time values.
-- [ ] Session start time and total tracking duration increment accurately and pause properly when backgrounded.
-- [ ] Dashboard cards and charts render cleanly on mobile viewports without layout thrashing.
-- [ ] Reset Session Statistics clears all counters, peaks, and charts cleanly.
-- [ ] Network tab confirms zero uploads of camera frames or tracking telemetry.
+### 11.5 Vision Statistics
+- [ ] Current Faces, Total Faces Detected, and Maximum Simultaneous Faces update accurately.
+- [ ] Total Blinks, Left Eye Blinks, and Right Eye Blinks tally correctly.
+- [ ] Average FPS, current inference FPS, camera resolution, AI model status, and tracking duration report accurately.
+- [ ] Live counters and simple charts update smoothly without layout thrashing.
+- [ ] Settings persist via `LocalStorage`; optional session history persists via `IndexedDB`.
+- [ ] Reset Statistics clears counters, charts, and (when confirmed) local session history.
 
-### 8.5 AR Filter Mode
-- [ ] All 4 categories (Face, Eye, HUD, Particle) anchor accurately to facial and iris landmarks during head movement.
-- [ ] Presets switch in real time without camera interruption.
-- [ ] Default filter and No-Filter options work as expected.
+### 11.6 AR Filter Mode
+- [ ] All 6 presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**) plus **None** render cleanly and switch in real time.
+- [ ] Face and eye effects remain tightly anchored to landmarks during movement and tilt.
 - [ ] Individual effect layers can be enabled/disabled independently.
-- [ ] Multi-face rendering operates cleanly where supported without crashing or severe FPS collapse.
-- [ ] Frame rate stays acceptable on Android Chrome.
+- [ ] Effect intensity slider smoothly scales opacity, glow, and particle density.
+- [ ] Multi-face rendering stays stable without severe frame drops.
 
-### 8.6 PWA & Android Chrome Lifecycle (Phase 03)
-- [ ] App passes PWA installability checks (`manifest.json`, icons, Service Worker, HTTPS).
-- [ ] Cached app shell loads cleanly in offline mode with clear status indicators.
-- [ ] Minimizing browser / locking phone pauses AI inference; returning resumes camera and tracking smoothly.
-- [ ] Screen orientation changes resize the `<canvas>` and recalculate coordinates cleanly.
+### 11.7 PWA, Performance Profiles & Deployment (Phase 03)
+- [ ] **Performance Mode**, **Balanced Mode**, and **Quality Mode** apply expected resolution, FPS cap, DPR, and particle changes.
+- [ ] Minimizing Android Chrome or locking screen pauses AI inference and resumes cleanly on return.
+- [ ] PWA installs cleanly on Android Chrome ("Add to Home Screen" / Install App) and opens in standalone dark theme (`#0B0B16`).
+- [ ] Offline launch loads app shell and cached WASM/model assets after initial successful load.
+- [ ] GitHub Pages subdirectory deployment resolves all CSS, JS, icons, `service-worker.js`, `wasm/`, and `models/` paths with zero 404s.
+- [ ] Responsive layout passes visual inspection on Android portrait (`360×800`), Android landscape, tablet, and desktop viewports.
 
 ---
 
-## 9. NON-NEGOTIABLE DEVELOPMENT RULES
+## 12. NON-NEGOTIABLE DEVELOPMENT RULES
 
-1. **Preserve Core Functionality:** Never drop original IRISCLONE capabilities (live preview, front/back flip, real-time face detection & counter).
-2. **Official Product Scope:** All four Creative Features (Face Scan Mode, Eye Tracking Challenge, Vision Statistics, AR Filter Mode) are mandatory first-class features.
-3. **Incremental Milestones:** Never implement all phases in a single monolithic dump; build and verify milestone by milestone.
-4. **Zero Heavy Frameworks:** Stick strictly to Vanilla HTML5, CSS3, and ES Modules.
-5. **Modular Architecture:** Keep clear separation of concerns across `core/`, `ai/`, `features/`, `rendering/`, and `ui/`. Never dump feature logic into `app.js`.
-6. **100% Local AI Processing:** All inference runs locally via MediaPipe in-browser.
-7. **Strict Privacy:** Never upload camera footage, frames, or facial/eye metrics.
-8. **Android-First Engineering:** Every UI layout, touch target, and Canvas effect must prioritize Android Chrome performance and ergonomics.
-9. **Verify Every Milestone:** Run the corresponding milestone test cases before starting the next milestone.
-10. **Living Single Source of Truth:** Update `MASTER_GDD.md` whenever architecture, features, or roadmap milestones change.
+1. **Official Identity:** All branding, UI labels, docs, metadata, and code comments use **ARCANIS — The Arcane Vision Engine** (*"See Beyond the Visible."*).
+2. **All Four Creative Features Are Mandatory:** Face Scan Mode, Eye Tracking Challenge, Vision Statistics, and AR Filter Mode are permanent core features.
+3. **Shared Single AI Pipeline:** Never instantiate multiple MediaPipe Face Landmarker instances; share one `VisionFrame` payload across all modes.
+4. **No Heavy Frameworks:** Strictly Vanilla HTML5, CSS3, and ES Modules.
+5. **Strict Modularity:** Keep all features decoupled into their designated `camera/`, `ai/`, `rendering/`, `features/`, `ui/`, and `utils/` modules.
+6. **Privacy First:** Explicit user camera activation, visible active indicator, 100% local AI processing, zero uploads, zero biometric identity recognition.
+7. **Incremental Execution:** Build and test milestone by milestone; never dump all phases at once.
+8. **Android-First Performance:** Optimize every Canvas pass, particle pool, and layout for mobile GPUs and Chrome on Android.
+9. **GitHub Pages Ready:** Use strictly relative paths everywhere for seamless static subdirectory hosting.
+10. **Living Single Source of Truth:** Keep `MASTER_GDD.md` updated whenever architecture, features, or roadmap milestones evolve.

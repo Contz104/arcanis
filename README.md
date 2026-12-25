@@ -1,48 +1,60 @@
-# IRISCLONE
+# ARCANIS — The Arcane Vision Engine
 
-> **Real-Time AI Camera, Face & Iris Tracking, Interactive Vision Playground, and AR Experience PWA**  
-> By **Starless Studio (CONTZ104)**
+> ***See Beyond the Visible.***  
+> AI-Powered Camera & Vision Tracking Platform (PWA) by **Starless Studio**
 
 ---
 
 ## Overview
 
-**IRISCLONE** is a mobile-first, privacy-focused **Progressive Web App (PWA)** built with **Vanilla HTML5, CSS3, ES Modules, WebRTC, MediaPipe Face Landmarker, and HTML5 Canvas**. All AI inference and rendering run **100% locally on-device** with zero camera footage or tracking telemetry ever uploaded.
-
-Originally prototyped as a native Android CameraX + ML Kit face-counting app, IRISCLONE v2.0 expands into a full interactive vision suite designed for **Android Chrome** (and desktop browsers).
+**ARCANIS** is a mobile-first, privacy-focused **Progressive Web App (PWA)** combining futuristic optical technology with arcane fantasy aesthetics. Built with **Vanilla HTML5, CSS3, JavaScript ES Modules, WebRTC, MediaPipe Face Landmarker, and HTML5 Canvas 2D**, ARCANIS delivers real-time face detection, 478-point landmark tracking, left/right iris tracking, blink detection, gaze estimation, interactive challenges, local vision analytics, and landmark-anchored augmented reality effects — all running **100% locally on-device**.
 
 ---
 
-## Official Features
+## Official Visual Identity
 
-- **Camera Mode** — Full-viewport WebRTC live preview, Front/Back lens flip, front-camera mirroring, and real-time multi-face detection & counting.
-- **Iris Tracking Mode** — Real-time 478 facial landmark subset visualization, left/right iris center & radius tracking, blink detection, and approximate gaze vector readout.
-- **Face Scan Mode** — Futuristic multi-face scanning HUD with face-anchored animated scan lines and a smooth 6-state machine (`INITIALIZING`, `SEARCHING`, `FACE DETECTED`, `SCANNING`, `SCAN COMPLETE`, `NO FACE DETECTED`).
-- **Eye Tracking Challenge** — Interactive gaze-driven mini-game featuring pre-game calibration, `Easy` / `Normal` / `Hard` difficulties, gaze sensitivity controls, anti-repeat-score lock, countdown timer, and touch-based fallback controls.
-- **Vision Statistics** — Local-only analytics dashboard tracking Face Analytics, Eye/Blink Analytics, Performance Analytics (current/average FPS, resolution, AI status), and Session Analytics with lightweight charts and one-tap reset.
-- **AR Filter Mode** — Landmark-anchored Canvas visual effects across **Face**, **Eye**, **HUD**, and **Particle** categories with real-time preset switching, individual layer toggles, default & no-filter modes, and Android mobile optimization.
+- **Theme:** Arcane Fantasy Technology
+- **Palette:** Almost Black `#0B0B16` · Dark Panel `#1A1A2E` · Electric Cyan `#00E5FF` · Mystic Purple `#8B5CF6` · Arcane Gold `#D4AF37` · Main Text `#E6E6F0`
+
+---
+
+## Official Application Modes & Features
+
+1. **Camera Mode** — Explicit user-activated WebRTC live preview (`480p–720p`), Front/Back camera switching, real-time multi-face detection, and live HUD telemetry.
+2. **Face Scan Mode** — Futuristic arcane scanning HUD with vertical/horizontal face-anchored scan lines, facial landmark visualization, per-face info panel, and smooth scanning states (`INITIALIZING SCANNER` → `SEARCHING FOR TARGET` → `FACE DETECTED` → `ANALYZING LANDMARKS` → `SCAN COMPLETE`).
+3. **Iris Tracking Mode** — Precision left/right eye & iris tracking, blink detection, and live approximate gaze direction visualization.
+4. **Eye Tracking Challenge** — Interactive gaze-driven mini-game featuring basic eye calibration, **Novice / Adept / Master** difficulty tiers, gaze sensitivity settings, countdown timer, accuracy indicator, results screen, and touch-based fallback controls.
+5. **Vision Statistics** — Dedicated local analytics dashboard tracking Face Analytics, Eye/Blink Analytics, Performance Analytics (FPS, resolution, AI status), and Session Analytics with live counters, simple charts, `LocalStorage` settings, optional `IndexedDB` session history, and one-tap Reset Statistics.
+6. **AR Filter Mode** — Real-time HTML5 Canvas 2D filters anchored to face & eye landmarks with 6 official presets (**Arcane Vision**, **Cyber Scanner**, **Mystic Aura**, **Holographic Mask**, **Iris Glow**, **Spectral Vision**), adjustable intensity, effect layer toggles, particles, and multi-face support.
+7. **Settings** — Performance Profiles (**Performance Mode**, **Balanced Mode**, **Quality Mode**), camera & gaze controls, PWA install options, and privacy controls.
+
+---
+
+## Privacy & Security
+
+- Camera activates **only after explicit user action** with a persistent camera activity indicator.
+- **100% local on-device AI processing** — zero video recording, zero image/video uploads, and zero biometric identity recognition.
+- Camera tracks are stopped cleanly (`track.stop()`) when camera use ends.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript ES Modules (zero heavy frameworks)
-- **Camera:** WebRTC `navigator.mediaDevices.getUserMedia`
-- **AI / Vision:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`)
-- **Rendering:** Single synchronized HTML5 2D `<canvas>` pipeline
-- **PWA:** Web App Manifest (`manifest.json`), Service Worker (`sw.js`), HTTPS
+- **Core:** HTML5, CSS3, Vanilla JavaScript ES Modules
+- **Vision & Graphics:** WebRTC (`getUserMedia`), MediaPipe Face Landmarker (`@mediapipe/tasks-vision`), HTML5 Canvas 2D
+- **Storage & PWA:** `LocalStorage`, `IndexedDB`, `manifest.json`, `service-worker.js`, Offline Caching, HTTPS / GitHub Pages compatible
 
 ---
 
 ## Documentation
 
-- **[MASTER_GDD.md](./MASTER_GDD.md)** — Complete Master Design Document (Single Source of Truth covering product vision, all 4 Creative Features, UI/UX specification, modular architecture, performance budgets, 3-phase milestone roadmap, and testing checklist).
+- **[MASTER_GDD.md](./MASTER_GDD.md)** — Official Master Game & Application Design Document (Single Source of Truth covering identity, visual design system, core & creative features, modular architecture, folder structure, performance profiles, privacy rules, 3-phase roadmap, and testing checklist).
 
 ---
 
-## Roadmap Status
+## Development Roadmap Status
 
-- [x] **Specification:** Master GDD v2.0 (Creative Features Expansion) finalized
-- [ ] **Phase 01:** MVP Camera + Face Detection
-- [ ] **Phase 02:** Iris Tracking + Official Creative Features (Face Scan, Eye Challenge, Vision Statistics, AR Filters)
-- [ ] **Phase 03:** PWA Packaging, Offline Caching & Android Chrome Optimization
+- [x] **Documentation:** Official **ARCANIS** Identity & Master GDD finalized
+- [ ] **Phase 01 — Foundation:** Functional ARCANIS Camera MVP
+- [ ] **Phase 02 — Vision & Creative Features:** Iris Tracking, Blink/Gaze, Face Scan Mode, Eye Tracking Challenge, Vision Statistics, AR Filter Mode
+- [ ] **Phase 03 — PWA & Optimization:** Service Worker Offline Caching, 3 Performance Profiles, GitHub Pages & Cross-Platform QA
