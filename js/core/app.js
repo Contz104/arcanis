@@ -61,6 +61,11 @@ import { ARInterfaceEngine, MODULE_META as arInterfaceEngineMeta } from '../visi
 import { VisualFeedbackEngine, MODULE_META as visualFeedbackMeta } from '../vision/visual-feedback-engine.js';
 import { VisualDiagnosticsEngine, MODULE_META as visualDiagnosticsMeta } from '../vision/visual-diagnostics.js';
 import { VisionSessionManager, MODULE_META as visionSessionMeta } from '../vision/vision-session-manager.js';
+import { AgentCommunicationProtocol, MODULE_META as commProtocolMeta } from '../communication/communication-protocol.js';
+import { MODULE_META as agentRegistryMeta } from '../communication/agent-registry.js';
+import { MODULE_META as messageEngineMeta } from '../communication/message-engine.js';
+import { MODULE_META as commLogMeta } from '../communication/communication-log.js';
+import { registerBuiltinAgents, MODULE_META as builtinAdaptersMeta } from '../communication/builtin-adapters.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -100,6 +105,7 @@ import { MODULE_META as trackingViewMeta } from '../ui/tracking-view.js';
 import { MODULE_META as selectionViewMeta } from '../ui/selection-view.js';
 import { MODULE_META as arViewMeta } from '../ui/ar-view.js';
 import { MODULE_META as visionDashboardViewMeta } from '../ui/vision-dashboard-view.js';
+import { MODULE_META as communicationViewMeta } from '../ui/communication-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -291,6 +297,12 @@ export class ArcanisApp {
       arEngine: this.arInterfaceEngine,
       feedbackEngine: this.visualFeedbackEngine,
     });
+    this.communicationProtocol = new AgentCommunicationProtocol({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
+    this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -415,6 +427,11 @@ export class ArcanisApp {
       visualFeedbackMeta,
       visualDiagnosticsMeta,
       visionSessionMeta,
+      commProtocolMeta,
+      agentRegistryMeta,
+      messageEngineMeta,
+      commLogMeta,
+      builtinAdaptersMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -448,6 +465,7 @@ export class ArcanisApp {
       selectionViewMeta,
       arViewMeta,
       visionDashboardViewMeta,
+      communicationViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -507,6 +525,8 @@ export class ArcanisApp {
       this.arInterfaceEngine.init();
       this.visualFeedbackEngine.init();
       this.visionSessionManager.init();
+      await this.communicationProtocol.init();
+      this._builtinAgentsHandle = registerBuiltinAgents(this.communicationProtocol, this);
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -625,6 +645,7 @@ export class ArcanisApp {
       visionSessionManager: this.visionSessionManager,
       visualFeedbackEngine: this.visualFeedbackEngine,
       visualDiagnosticsEngine: this.visualDiagnosticsEngine,
+      communicationProtocol: this.communicationProtocol,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

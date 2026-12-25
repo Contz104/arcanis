@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.17.0-dev',
-  PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 06 — Advanced Visual Feedback & Integration',
+  VERSION: '0.18.0-dev',
+  PHASE: 'Phase 04 — Communication',
+  MILESTONE: 'Milestone 01 — Agent Communication',
 });
 
 export const PATHS = Object.freeze({
@@ -152,6 +152,62 @@ export const SYSTEM_EVENTS = Object.freeze({
   VISION_SESSION_STOPPED: 'vision:session-stopped',
   VISION_SESSION_RESET: 'vision:session-reset',
   VISION_PERFORMANCE_ADAPTED: 'vision:performance-adapted',
+  COMM_AGENT_REGISTERED: 'comm:agent-registered',
+  COMM_AGENT_REMOVED: 'comm:agent-removed',
+  COMM_AGENT_STATUS_CHANGED: 'comm:agent-status-changed',
+  COMM_MESSAGE_SENT: 'comm:message-sent',
+  COMM_MESSAGE_DELIVERED: 'comm:message-delivered',
+  COMM_MESSAGE_ACKNOWLEDGED: 'comm:message-acknowledged',
+  COMM_MESSAGE_FAILED: 'comm:message-failed',
+  COMM_LOG_CLEARED: 'comm:log-cleared',
+  COMM_DIAGNOSTICS_COMPLETED: 'comm:diagnostics-completed',
+  COMM_SHUTDOWN: 'comm:shutdown',
+});
+
+export const AGENT_STATES = Object.freeze({
+  OFFLINE: 'Offline',
+  INITIALIZING: 'Initializing',
+  ONLINE: 'Online',
+  BUSY: 'Busy',
+  PAUSED: 'Paused',
+  ERROR: 'Error',
+});
+
+export const MESSAGE_TYPES = Object.freeze({
+  INFORMATION: 'INFORMATION',
+  STATUS_UPDATE: 'STATUS_UPDATE',
+  SYSTEM_EVENT: 'SYSTEM_EVENT',
+  DATA_REQUEST: 'DATA_REQUEST',
+  DATA_RESPONSE: 'DATA_RESPONSE',
+  COMMAND: 'COMMAND',
+  NOTIFICATION: 'NOTIFICATION',
+  ERROR_REPORT: 'ERROR_REPORT',
+  DIAGNOSTIC_REPORT: 'DIAGNOSTIC_REPORT',
+});
+
+export const MESSAGE_PRIORITIES = Object.freeze({
+  CRITICAL: 'CRITICAL',
+  HIGH: 'HIGH',
+  NORMAL: 'NORMAL',
+  LOW: 'LOW',
+});
+
+export const MESSAGE_STATUSES = Object.freeze({
+  PENDING: 'PENDING',
+  DELIVERED: 'DELIVERED',
+  ACKNOWLEDGED: 'ACKNOWLEDGED',
+  FAILED: 'FAILED',
+  EXPIRED: 'EXPIRED',
+  REJECTED: 'REJECTED',
+  TIMED_OUT: 'TIMED_OUT',
+});
+
+export const DEFAULT_COMM_CONFIG = Object.freeze({
+  maxPayloadBytes: 16384,      // 16 KB safe local limit
+  defaultTtlMs: 30000,         // 30s message expiration
+  defaultTimeoutMs: 4000,      // 4s ack timeout
+  logRetention: 100,           // 20 .. 500 metadata records
+  duplicateWindowMs: 60000,    // 60s duplicate ID guard
 });
 
 export const DEFAULT_FEEDBACK_SETTINGS = Object.freeze({
@@ -1131,16 +1187,16 @@ export const NAV_ITEMS = Object.freeze([
     label: 'Communication',
     shortLabel: 'Comms',
     icon: '◇',
-    status: SERVICE_STATUS.NOT_AVAILABLE,
-    available: false,
+    status: SERVICE_STATUS.READY,
+    available: true,
     mobilePrimary: false,
-    stage: 'Stage 04 — Communication',
-    description: 'Local agent communication console, centralized notification hub, mission updates, and privacy-sanitized information sharing.',
+    stage: 'Phase 04 — Milestone 01 (Agent Communication)',
+    description: 'Centralized local Agent Communication backbone: Agent Registry, Internal Message Engine, Protocol Routing, IndexedDB Logs, and Diagnostics.',
     plannedFeatures: [
-      'Local Module & Simulated Agent Communication Console',
-      'Centralized System & Mission Notification Inbox',
-      'Privacy-Sanitized Information Sharing & Export',
-      'Modular Free/Secure Remote Communication Interface',
+      'Internal Agent Registry & Live Status Discovery (Implemented)',
+      'Structured Direct & Broadcast Message Engine with Ack & Validation (Implemented)',
+      'Metadata-Only IndexedDB Communication Logs & Diagnostics (Implemented)',
+      'Remote Communication Adapters (Phase 04 — Milestone 02)',
     ],
   }),
   Object.freeze({
@@ -1214,9 +1270,9 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     title: 'Communication',
     icon: '◇',
     accent: 'purple',
-    status: SERVICE_STATUS.NOT_AVAILABLE,
-    description: 'Local agent messaging, mission updates, and privacy-sanitized information sharing.',
-    actionLabel: 'Open Comms',
+    status: SERVICE_STATUS.READY,
+    description: 'Local Agent Communication Hub: Agent Registry, Direct & Broadcast Messaging, Protocol Diagnostics, and IndexedDB Logs.',
+    actionLabel: 'Open Comms Hub',
   }),
   Object.freeze({
     id: APP_MODES.MISSIONS,
@@ -1312,8 +1368,9 @@ export const STORAGE_KEYS = Object.freeze({
   AR_SETTINGS: 'ar_interface_settings_v1',
   AR_CUSTOM_MODE: 'ar_custom_mode_v1',
   VISION_FEEDBACK_SETTINGS: 'vision_feedback_settings_v1',
+  COMM_CONFIG: 'comm_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 8,
+  INDEXED_DB_VERSION: 9,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1329,6 +1386,7 @@ export const STORAGE_STORES = Object.freeze({
   INTELLIGENCE_REPORTS: 'intelligence_reports',
   TRACKING_HISTORY: 'tracking_history',
   SELECTION_HISTORY: 'selection_history',
+  COMMUNICATION_LOGS: 'communication_logs',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

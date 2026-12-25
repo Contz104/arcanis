@@ -301,6 +301,19 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.VISION_PERFORMANCE_ADAPTED, ({ profileId, reason }) => {
       this.record('Perf', `Adaptive performance set to ${profileId} (${reason || 'tuned'}).`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.COMM_MESSAGE_FAILED, ({ senderId, receiverId, status }) => {
+      this.record('Comms', `Agent message ${senderId} → ${receiverId} ended (${status}).`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.COMM_DIAGNOSTICS_COMPLETED, ({ overallHealth, summary }) => {
+      const detail = summary ? `${summary.pass}/${summary.total} pass` : '';
+      this.record('Comms', `Communication diagnostics completed (${overallHealth}${detail ? ` · ${detail}` : ''}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.COMM_LOG_CLEARED, () => {
+      this.record('Comms', 'Cleared local agent communication logs.', 'warn');
+    });
   }
 
   /**

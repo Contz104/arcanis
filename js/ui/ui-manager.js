@@ -25,6 +25,7 @@ import { VisualTrackingView } from './tracking-view.js';
 import { VisualSelectionView } from './selection-view.js';
 import { ARInterfaceView } from './ar-view.js';
 import { VisionDashboardView } from './vision-dashboard-view.js';
+import { CommunicationView } from './communication-view.js';
 
 export class UIManager {
   /**
@@ -61,6 +62,7 @@ export class UIManager {
     visionSessionManager,
     visualFeedbackEngine,
     visualDiagnosticsEngine,
+    communicationProtocol,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -182,6 +184,11 @@ export class UIManager {
       diagnosticsEngine: visualDiagnosticsEngine,
       stateManager: this.appState,
     });
+    this.communicationView = new CommunicationView({
+      protocol: communicationProtocol,
+      stateManager: this.appState,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -232,6 +239,7 @@ export class UIManager {
     this.selectionView.init();
     this.arView.init();
     this.visionDashboardView.init();
+    this.communicationView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -267,6 +275,7 @@ export class UIManager {
     this.selectionView.render(state);
     this.arView.render(state);
     this.visionDashboardView.render(state);
+    this.communicationView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -286,6 +295,7 @@ export class UIManager {
     this.selectionView.destroy();
     this.arView.destroy();
     this.visionDashboardView.destroy();
+    this.communicationView.destroy();
   }
 
   /**

@@ -191,6 +191,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.VISION_SESSION_RESET, source: 'VisionSession', category: 'Vision' },
   { event: SYSTEM_EVENTS.VISION_DIAGNOSTICS_COMPLETED, source: 'VisionDiagnostics', category: 'Vision' },
   { event: SYSTEM_EVENTS.VISION_PERFORMANCE_ADAPTED, source: 'VisionSession', category: 'Performance' },
+  { event: SYSTEM_EVENTS.COMM_AGENT_REGISTERED, source: 'AgentComm', category: 'System' },
+  { event: SYSTEM_EVENTS.COMM_AGENT_STATUS_CHANGED, source: 'AgentComm', category: 'System' },
+  { event: SYSTEM_EVENTS.COMM_MESSAGE_DELIVERED, source: 'AgentComm', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.COMM_MESSAGE_FAILED, source: 'AgentComm', category: 'Warning' },
+  { event: SYSTEM_EVENTS.COMM_DIAGNOSTICS_COMPLETED, source: 'AgentComm', category: 'System' },
 ]);
 
 export class RealTimeDataEngine {
@@ -624,6 +629,14 @@ export class RealTimeDataEngine {
         status: state.vision?.session?.status || 'STANDBY',
         lastEvent: this._moduleActivity.get('VisionSession')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('VisionSession')?.updatedAt || '—',
+      },
+      {
+        module: 'Agent Communication',
+        status: state.communication?.active
+          ? `${state.communication.stats?.onlineAgents || 0}/${state.communication.stats?.totalAgents || 0} ONLINE`
+          : 'SHUT DOWN',
+        lastEvent: this._moduleActivity.get('AgentComm')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('AgentComm')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

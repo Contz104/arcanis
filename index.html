@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.17.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.18.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -2472,6 +2472,312 @@
             </section>
           </div>
 
+          <!-- VIEW 2B: COMMUNICATION — AGENT COMMUNICATION HUB (PHASE 04 MILESTONE 01) -->
+          <div class="view-section" data-view="communication" hidden>
+            <!-- Agent Dashboard Overview -->
+            <section class="hud-panel" aria-labelledby="comm-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 04 · Milestone 01 · Local Backbone</p>
+                  <h2 id="comm-dashboard-heading" class="hud-section-title">Agent Communication Dashboard</h2>
+                </div>
+                <span id="comm-system-badge" class="hud-status hud-status--ready">LOCAL BUS ACTIVE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Internal ARCANIS modules operate as logical software agents exchanging structured, validated messages 100% locally — zero internet connection required. Only actually implemented modules are registered.
+                </p>
+
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Registered Agents</span>
+                    <span id="comm-stat-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Online Agents</span>
+                    <span id="comm-stat-online" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Offline Agents</span>
+                    <span id="comm-stat-offline" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Busy Agents</span>
+                    <span id="comm-stat-busy" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active / Pending Msgs</span>
+                    <span id="comm-stat-active-msgs" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Delivered Msgs</span>
+                    <span id="comm-stat-delivered-msgs" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Failed / Rejected Msgs</span>
+                    <span id="comm-stat-failed-msgs" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Agent Registry & Agent Details -->
+            <section class="hud-panel" aria-labelledby="comm-registry-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Logical Software Modules</p>
+                  <h2 id="comm-registry-heading" class="hud-section-title">Agent Registry &amp; Status Panel</h2>
+                </div>
+                <span class="hud-status hud-status--purple">LIVE SYNC</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="comm-agent-search" type="search" class="hud-input" placeholder="Search registered agents or capabilities…" aria-label="Search agents">
+                  <select id="comm-agent-status-filter" class="hud-select" aria-label="Filter agents by status">
+                    <option value="all">All Statuses</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Busy">Busy</option>
+                    <option value="Paused">Paused</option>
+                    <option value="Initializing">Initializing</option>
+                    <option value="Error">Error</option>
+                  </select>
+                </div>
+
+                <ul id="comm-agent-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="comm-agent-empty" class="hud-empty-state" style="margin-top:10px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◇</span>
+                  <h3 class="hud-empty-state__title">No Matching Agents</h3>
+                  <p class="hud-empty-state__desc">Adjust your filter or search query to inspect registered ARCANIS agents.</p>
+                </div>
+
+                <!-- Selected Agent Details Inspector -->
+                <div class="widget-customizer-panel" style="margin-top:14px;">
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div>
+                      <p class="hud-section-eyebrow">Selected Agent Details</p>
+                      <h3 id="comm-detail-name" class="hud-section-title" style="font-size:0.98rem;">Agent Inspector</h3>
+                    </div>
+                    <span id="comm-detail-status" class="hud-status hud-status--muted">NONE</span>
+                  </div>
+
+                  <div id="comm-agent-details-empty" class="hud-empty-state" style="margin-top:10px;">
+                    <p class="hud-empty-state__desc">Select <strong>Inspect</strong> on any agent above to view its capabilities, timestamps, and send a status request.</p>
+                  </div>
+
+                  <div id="comm-agent-details" hidden>
+                    <p id="comm-detail-desc" class="camera-privacy-note" style="margin-top:8px;">—</p>
+                    <div class="overview-grid" style="margin-top:10px;">
+                      <div class="overview-metric">
+                        <span class="overview-metric__label">Agent ID</span>
+                        <span id="comm-detail-id" class="overview-metric__value overview-metric__value--cyan">—</span>
+                      </div>
+                      <div class="overview-metric">
+                        <span class="overview-metric__label">Agent Type</span>
+                        <span id="comm-detail-type" class="overview-metric__value overview-metric__value--warn">—</span>
+                      </div>
+                      <div class="overview-metric">
+                        <span class="overview-metric__label">Registered At</span>
+                        <span id="comm-detail-registered" class="overview-metric__value overview-metric__value--muted">—</span>
+                      </div>
+                      <div class="overview-metric">
+                        <span class="overview-metric__label">Last Active</span>
+                        <span id="comm-detail-last-active" class="overview-metric__value overview-metric__value--ready">—</span>
+                      </div>
+                    </div>
+                    <p class="camera-privacy-note" style="margin-top:8px;">
+                      <strong>Capabilities:</strong> <span id="comm-detail-capabilities">—</span>
+                    </p>
+                    <div class="intel-actions-row">
+                      <button id="btn-comm-detail-ping" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                        Send DATA_REQUEST Ping
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Direct & Broadcast Message Dispatcher -->
+            <section class="hud-panel" aria-labelledby="comm-composer-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Internal Message Engine</p>
+                  <h2 id="comm-composer-heading" class="hud-section-title">Direct &amp; Broadcast Messaging</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">VALIDATED ENVELOPE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Sender Agent</span></span>
+                    <select id="comm-msg-sender" class="hud-select" aria-label="Sender Agent"></select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Receiver Agent</span></span>
+                    <select id="comm-msg-receiver" class="hud-select" aria-label="Receiver Agent"></select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Message Type</span></span>
+                    <select id="comm-msg-type" class="hud-select" aria-label="Message Type">
+                      <option value="INFORMATION">INFORMATION</option>
+                      <option value="STATUS_UPDATE">STATUS_UPDATE</option>
+                      <option value="SYSTEM_EVENT">SYSTEM_EVENT</option>
+                      <option value="DATA_REQUEST">DATA_REQUEST</option>
+                      <option value="DATA_RESPONSE">DATA_RESPONSE</option>
+                      <option value="COMMAND">COMMAND</option>
+                      <option value="NOTIFICATION">NOTIFICATION</option>
+                      <option value="ERROR_REPORT">ERROR_REPORT</option>
+                      <option value="DIAGNOSTIC_REPORT">DIAGNOSTIC_REPORT</option>
+                    </select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Priority</span></span>
+                    <select id="comm-msg-priority" class="hud-select" aria-label="Message Priority">
+                      <option value="NORMAL" selected>NORMAL</option>
+                      <option value="HIGH">HIGH</option>
+                      <option value="CRITICAL">CRITICAL</option>
+                      <option value="LOW">LOW</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px;">
+                  <label for="comm-msg-payload" class="sr-only">Message Payload (JSON or text)</label>
+                  <input id="comm-msg-payload" type="text" class="hud-input" placeholder='Optional JSON object or plain note (e.g. {"check":"vision-sync"})…'>
+                </div>
+
+                <div class="hud-toggles-strip" style="margin-top:10px;">
+                  <label class="hud-toggle-pill"><input id="comm-msg-expect-ack" type="checkbox" checked><span>Require Acknowledgement</span></label>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-comm-send-msg" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Send Message
+                  </button>
+                  <button id="btn-comm-broadcast-msg" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Broadcast to Online Agents
+                  </button>
+                </div>
+                <p id="comm-composer-feedback" class="camera-privacy-note" style="margin-top:8px;">
+                  Messages are validated strictly as plain JSON data (max 16 KB) and never execute code.
+                </p>
+              </div>
+            </section>
+
+            <!-- Message Activity & Communication Errors -->
+            <section class="hud-panel" aria-labelledby="comm-activity-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Live Protocol Feed</p>
+                  <h2 id="comm-activity-heading" class="hud-section-title">Message Activity &amp; Error Inspector</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <h3 class="viz-title">Recent Communication Activity</h3>
+                <ul id="comm-activity-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="comm-activity-empty" class="hud-empty-state" style="margin-top:8px;">
+                  <p class="hud-empty-state__desc">No internal agent messages dispatched yet in this session.</p>
+                </div>
+
+                <h3 class="viz-title" style="margin-top:16px;">Communication Errors &amp; Rejections</h3>
+                <ul id="comm-errors-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="comm-errors-empty" class="hud-empty-state" style="margin-top:8px;">
+                  <p class="hud-empty-state__desc">No failed, timed-out, or rejected messages recorded.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Local Communication Log (IndexedDB) -->
+            <section class="hud-panel" aria-labelledby="comm-log-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · communication_logs</p>
+                  <h2 id="comm-log-heading" class="hud-section-title">Local Communication Log</h2>
+                </div>
+                <button id="btn-comm-clear-logs" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear Logs
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Stores metadata only (Message ID, Sender, Receiver, Type, Priority, Timestamp, Delivery Status, Error). Raw payloads are never persisted.
+                </p>
+
+                <div class="da-history-filters">
+                  <input id="comm-log-search" type="search" class="hud-input" placeholder="Search logs by ID, sender, receiver, or error…" aria-label="Search communication logs">
+                  <select id="comm-log-type-filter" class="hud-select" aria-label="Filter logs by message type">
+                    <option value="all">All Types</option>
+                    <option value="INFORMATION">INFORMATION</option>
+                    <option value="STATUS_UPDATE">STATUS_UPDATE</option>
+                    <option value="SYSTEM_EVENT">SYSTEM_EVENT</option>
+                    <option value="DATA_REQUEST">DATA_REQUEST</option>
+                    <option value="DATA_RESPONSE">DATA_RESPONSE</option>
+                    <option value="COMMAND">COMMAND</option>
+                    <option value="NOTIFICATION">NOTIFICATION</option>
+                    <option value="ERROR_REPORT">ERROR_REPORT</option>
+                    <option value="DIAGNOSTIC_REPORT">DIAGNOSTIC_REPORT</option>
+                  </select>
+                  <select id="comm-log-status-filter" class="hud-select" aria-label="Filter logs by status">
+                    <option value="all">All Statuses</option>
+                    <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+                    <option value="DELIVERED">DELIVERED</option>
+                    <option value="FAILED">FAILED</option>
+                    <option value="REJECTED">REJECTED</option>
+                    <option value="TIMED_OUT">TIMED_OUT</option>
+                    <option value="EXPIRED">EXPIRED</option>
+                  </select>
+                  <select id="comm-log-retention" class="hud-select" aria-label="Log retention limit">
+                    <option value="50">Retain 50</option>
+                    <option value="100" selected>Retain 100</option>
+                    <option value="250">Retain 250</option>
+                    <option value="500">Retain 500</option>
+                  </select>
+                </div>
+
+                <ul id="comm-log-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="comm-log-empty" class="hud-empty-state" style="margin-top:10px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Communication Logs Stored</h3>
+                  <p class="hud-empty-state__desc">Dispatched local agent messages will be recorded here and persisted locally across restarts.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Communication Diagnostics -->
+            <section class="hud-panel" aria-labelledby="comm-diag-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Protocol Verification</p>
+                  <h2 id="comm-diag-heading" class="hud-section-title">Communication Diagnostics</h2>
+                </div>
+                <div class="da-history-item__actions">
+                  <span id="comm-diag-badge" class="hud-status hud-status--muted">NOT RUN</span>
+                  <button id="btn-comm-run-diagnostics" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Run Diagnostics
+                  </button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;">
+                  <strong>Summary:</strong> <span id="comm-diag-summary">Not run yet</span> ·
+                  <strong>Last Check:</strong> <span id="comm-diag-timestamp">Not run yet</span>
+                </p>
+
+                <ul id="comm-diag-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="comm-diag-empty" class="hud-empty-state" style="margin-top:10px;">
+                  <p class="hud-empty-state__desc">Press <strong>Run Diagnostics</strong> to verify Agent Registry, Message Security Guard, Event Bus, IndexedDB Logs, Offline Local Routing, and Live Ping/Ack Round-Trip.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
           <div class="view-section" data-view="placeholder" hidden>
             <section class="hud-panel" aria-labelledby="placeholder-title">
@@ -2877,6 +3183,7 @@
                       <option value="intelligence_reports">Intelligence Reports (intelligence_reports)</option>
                       <option value="tracking_history">Tracking History (tracking_history)</option>
                       <option value="selection_history">Selection History (selection_history)</option>
+                      <option value="communication_logs">Communication Logs (communication_logs)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -2917,7 +3224,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.17.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.18.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

@@ -100,6 +100,16 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.COMMUNICATION_LOGS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_sender', keyPath: 'senderId', unique: false },
+      { name: 'by_type', keyPath: 'messageType', unique: false },
+      { name: 'by_status', keyPath: 'deliveryStatus', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [
