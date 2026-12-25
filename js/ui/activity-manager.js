@@ -63,6 +63,32 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.SYSTEM_ERROR, ({ context, message }) => {
       this.record('Error', `${context}: ${message}`, 'error');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_REQUEST, ({ facingMode, resolutionProfile }) => {
+      this.record('Camera', `Requesting ${facingMode} camera (${resolutionProfile} profile).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_STARTED, ({ facingMode, width, height }) => {
+      this.record('Camera', `Camera stream live (${facingMode}, ${width}×${height}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_STOPPED, ({ reason }) => {
+      const note = reason === 'backgrounded' ? 'released while backgrounded' : 'stopped cleanly';
+      this.record('Camera', `Camera stream ${note}.`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_SWITCHED, ({ facingMode, active }) => {
+      this.record('Camera', `Camera lens switched to ${facingMode}${active ? ' (live)' : ' (standby)'}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_RESOLUTION_CHANGED, ({ profileId, target, actual }) => {
+      const detail = actual && actual.width ? `actual ${actual.width}×${actual.height}` : `target ${target}`;
+      this.record('Camera', `Resolution profile set to ${profileId} (${detail}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.CAMERA_ERROR, ({ code, message }) => {
+      this.record('Camera', `Camera error (${code}): ${message}`, 'error');
+    });
   }
 
   /**

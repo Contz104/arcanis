@@ -11,6 +11,7 @@ import { NavigationManager } from './navigation-manager.js';
 import { DashboardView } from './dashboard-view.js';
 import { ModalManager } from './modal-manager.js';
 import { SettingsManager } from './settings.js';
+import { CameraControls } from '../camera/camera-controls.js';
 
 export class UIManager {
   /**
@@ -22,15 +23,20 @@ export class UIManager {
    *   activityManager: import('./activity-manager.js').ActivityManager,
    * }} deps
    */
-  constructor({ appState, eventManager, systemManager, storageService, activityManager }) {
+  constructor({ appState, eventManager, systemManager, storageService, activityManager, cameraManager }) {
     this.appState = appState;
     this.eventManager = eventManager;
     this.systemManager = systemManager;
     this.storageService = storageService;
     this.activityManager = activityManager;
+    this.cameraManager = cameraManager;
 
     this.rootEl = null;
     this.modalManager = new ModalManager();
+    this.cameraControls = new CameraControls({
+      cameraManager: this.cameraManager,
+      stateManager: this.appState,
+    });
     this.navigationManager = new NavigationManager({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -62,6 +68,7 @@ export class UIManager {
     this.modalManager.init();
     this.navigationManager.init();
     this.dashboardView.init();
+    this.cameraControls.init();
     this.settingsManager.init();
     this.activityManager.mount();
 
@@ -83,6 +90,7 @@ export class UIManager {
 
     this.navigationManager.render(state);
     this.dashboardView.render(state);
+    this.cameraControls.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
   }

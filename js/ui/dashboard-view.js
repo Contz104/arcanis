@@ -76,8 +76,17 @@ export class DashboardView {
         ? 'error'
         : 'warn';
 
+    const camStatus = state.camera.displayStatus;
+    const camClass = camStatus === SERVICE_STATUS.LIVE
+      ? 'ready'
+      : camStatus === SERVICE_STATUS.INITIALIZING
+        ? 'warn'
+        : camStatus === SERVICE_STATUS.DENIED || camStatus === SERVICE_STATUS.ERROR
+          ? 'error'
+          : 'muted';
+
     this._setMetric(this.elements.overviewSystem, sysLabel, sysClass);
-    this._setMetric(this.elements.overviewCamera, state.camera.displayStatus, 'muted');
+    this._setMetric(this.elements.overviewCamera, camStatus, camClass);
     this._setMetric(this.elements.overviewVision, state.system.visionEngineStatus, 'muted');
     this._setMetric(this.elements.overviewAi, state.system.aiProvider, 'muted');
     this._setMetric(this.elements.overviewActiveModule, activeMeta.label, 'cyan');
@@ -92,9 +101,16 @@ export class DashboardView {
     }
 
     if (this.elements.heroMessage) {
-      this.elements.heroMessage.textContent = !state.system.online
-        ? 'Core HUD is running offline. Camera optics, MediaPipe vision, and cloud-free intelligence modules are staged for upcoming milestones.'
-        : 'Core architecture and Arcane HUD are online. Camera activation and real-time Vision AI remain unloaded until their scheduled milestones.';
+      if (!state.system.online) {
+        this.elements.heroMessage.textContent =
+          'Core HUD is running offline. The local Camera System remains usable on-device without network access.';
+      } else if (state.camera.displayStatus === SERVICE_STATUS.LIVE) {
+        this.elements.heroMessage.textContent =
+          `Local camera stream is active (${state.camera.resolution.width}×${state.camera.resolution.height}). MediaPipe Vision AI tracking arrives in the next milestone.`;
+      } else {
+        this.elements.heroMessage.textContent =
+          'Core architecture, Arcane HUD, and local Camera System are online. Open Vision to activate your camera on demand.';
+      }
     }
 
     if (!activeMeta.available) {
@@ -120,7 +136,13 @@ export class DashboardView {
       icon.textContent = card.icon;
 
       const status = document.createElement('span');
-      status.className = `hud-status ${card.status === SERVICE_STATUS.COMING_SOON ? 'hud-status--warn' : 'hud-status--muted'}`;
+      const statusVariant =
+        card.status === SERVICE_STATUS.READY
+          ? 'hud-status--ready'
+          : card.status === SERVICE_STATUS.COMING_SOON
+            ? 'hud-status--warn'
+            : 'hud-status--muted';
+      status.className = `hud-status ${statusVariant}`;
       const dot = document.createElement('span');
       dot.className = 'hud-status__dot';
       dot.setAttribute('aria-hidden', 'true');
@@ -192,10 +214,6 @@ export class DashboardView {
 
     if (this.elements.heroSecondaryBtn) {
       this.elements.heroSecondaryBtn.addEventListener('click', () => {
-        this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
-          message: 'Vision Engine is scheduled for Milestone 03. Opening module roadmap preview.',
-          variant: 'cyan',
-        });
         this.onNavigate(APP_MODES.VISION);
       });
     }

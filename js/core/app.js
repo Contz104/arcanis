@@ -23,6 +23,8 @@ import { SystemManager } from './system-manager.js';
 import { StorageService } from '../services/storage-service.js';
 import { PermissionService } from '../services/permission-service.js';
 import { AIProviderService } from '../services/ai-provider-service.js';
+import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
+import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
 import { UIManager } from '../ui/ui-manager.js';
 import { StatusManager } from '../ui/status-manager.js';
@@ -31,8 +33,6 @@ import { ActivityManager } from '../ui/activity-manager.js';
 // Staged architectural modules (verified for valid imports; NOT activated early)
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
 import { MODULE_META as statisticsUiMeta } from '../ui/statistics-ui.js';
-import { MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
-import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 import { MODULE_META as faceLandmarkerMeta } from '../ai/face-landmarker.js';
 import { MODULE_META as faceProcessorMeta } from '../ai/face-processor.js';
 import { MODULE_META as irisTrackerMeta } from '../ai/iris-tracker.js';
@@ -88,6 +88,10 @@ export class ArcanisApp {
     this.storageService = new StorageService();
     this.permissionService = new PermissionService();
     this.aiProviderService = new AIProviderService({ eventManager: this.eventManager });
+    this.cameraManager = new CameraManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -223,6 +227,7 @@ export class ArcanisApp {
       systemManager: this.systemManager,
       storageService: this.storageService,
       activityManager: this.activityManager,
+      cameraManager: this.cameraManager,
     });
 
     this.stateManager.subscribe((nextState) => {

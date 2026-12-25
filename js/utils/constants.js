@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.2.0-dev',
+  VERSION: '0.3.0-dev',
   PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 02 — Interface & HUD Development',
+  MILESTONE: 'Milestone 03 — Camera System Implementation',
 });
 
 export const PATHS = Object.freeze({
@@ -36,6 +36,12 @@ export const SYSTEM_EVENTS = Object.freeze({
   ACTIVITY_RECORDED: 'activity:recorded',
   NETWORK_CHANGED: 'network:changed',
   TOAST_SHOW: 'ui:toast',
+  CAMERA_REQUEST: 'camera:request',
+  CAMERA_STARTED: 'camera:started',
+  CAMERA_STOPPED: 'camera:stopped',
+  CAMERA_SWITCHED: 'camera:switched',
+  CAMERA_RESOLUTION_CHANGED: 'camera:resolution-changed',
+  CAMERA_ERROR: 'camera:error',
 });
 
 export const AI_POLICY = Object.freeze({
@@ -55,7 +61,10 @@ export const INIT_STATES = Object.freeze({
 
 export const SERVICE_STATUS = Object.freeze({
   READY: 'READY',
+  LIVE: 'LIVE',
   INITIALIZING: 'INITIALIZING',
+  STOPPED: 'STOPPED',
+  DENIED: 'DENIED',
   OFFLINE: 'OFFLINE',
   NOT_CONNECTED: 'NOT CONNECTED',
   UNAVAILABLE: 'UNAVAILABLE',
@@ -63,6 +72,35 @@ export const SERVICE_STATUS = Object.freeze({
   NOT_AVAILABLE: 'NOT AVAILABLE',
   DEGRADED: 'DEGRADED',
   ERROR: 'ERROR',
+});
+
+export const CAMERA_FACING_MODES = Object.freeze({
+  USER: 'user',
+  ENVIRONMENT: 'environment',
+});
+
+export const CAMERA_RESOLUTION_PROFILES = Object.freeze({
+  STANDARD: Object.freeze({
+    id: 'standard',
+    label: 'Standard',
+    width: 640,
+    height: 480,
+    targetText: '640 × 480',
+  }),
+  HIGH: Object.freeze({
+    id: 'high',
+    label: 'High',
+    width: 1280,
+    height: 720,
+    targetText: '1280 × 720',
+  }),
+  MAXIMUM: Object.freeze({
+    id: 'maximum',
+    label: 'Maximum',
+    width: 1920,
+    height: 1080,
+    targetText: '1920 × 1080',
+  }),
 });
 
 export const CAMERA_STATES = Object.freeze({
@@ -136,16 +174,16 @@ export const NAV_ITEMS = Object.freeze([
     label: 'Vision',
     shortLabel: 'Vision',
     icon: '◎',
-    status: SERVICE_STATUS.COMING_SOON,
-    available: false,
+    status: SERVICE_STATUS.READY,
+    available: true,
     mobilePrimary: true,
-    stage: 'Phase 01 M03 & Stage 03 — Vision & Perception',
-    description: 'Explicit-consent WebRTC camera, Face & Iris tracking, Blink & Gaze estimation, Face Scan Mode, Eye Challenge, Vision Statistics, and AR Filters.',
+    stage: 'Phase 01 — Milestone 03 (Camera System)',
+    description: 'Explicit-consent live WebRTC camera system, Front/Back switching, resolution profiles, and Arcane Camera HUD. MediaPipe AI tracking arrives in subsequent milestones.',
     plannedFeatures: [
-      'Explicit Camera Engine & Front/Back Lens Switching',
-      'Shared MediaPipe Face & Iris Landmarker Pipeline',
-      'Face Scan Mode & Eye Tracking Challenge (Novice / Adept / Master)',
-      'Vision Statistics Dashboard & 6 AR Filter Presets',
+      'Explicit Camera Engine & Front/Back Lens Switching (Implemented)',
+      'Resolution Profiles & Real Track Telemetry (Implemented)',
+      'Shared MediaPipe Face & Iris Landmarker Pipeline (Upcoming)',
+      'Face Scan Mode, Eye Challenge, Vision Statistics & AR Filters (Stage 03)',
     ],
   }),
   Object.freeze({
@@ -227,9 +265,9 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     title: 'Vision',
     icon: '◎',
     accent: 'gold',
-    status: SERVICE_STATUS.COMING_SOON,
-    description: 'Face & iris tracking, Face Scan Mode, Eye Challenge, Vision Statistics, and AR Filters.',
-    actionLabel: 'Open Vision',
+    status: SERVICE_STATUS.READY,
+    description: 'Live local Camera System & HUD active. Face/Iris AI, Face Scan, Eye Challenge, and AR Filters staged next.',
+    actionLabel: 'Open Camera HUD',
   }),
   Object.freeze({
     id: APP_MODES.COMMUNICATION,

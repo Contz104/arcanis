@@ -106,7 +106,7 @@
                         System Diagnostics
                       </button>
                       <button id="btn-hero-secondary" type="button" class="hud-btn hud-btn--secondary">
-                        Inspect Vision Roadmap
+                        Open Camera System
                       </button>
                     </div>
                   </div>
@@ -148,7 +148,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.2.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.3.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -191,7 +191,174 @@
             </section>
           </div>
 
-          <!-- VIEW 2: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
+          <!-- VIEW 2: VISION — LIVE CAMERA SYSTEM & HUD (MILESTONE 03) -->
+          <div class="view-section" data-view="vision" hidden>
+            <section class="hud-panel" aria-labelledby="camera-hud-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 01 · Milestone 03</p>
+                  <h2 id="camera-hud-heading" class="hud-section-title">ARCANIS Camera System</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">LOCAL STREAM ONLY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- Live Camera Preview Frame -->
+                <div id="camera-hud-frame" class="camera-hud-frame">
+                  <video
+                    id="camera-video"
+                    class="camera-video"
+                    autoplay
+                    muted
+                    playsinline
+                  ></video>
+                  <canvas
+                    id="vision-canvas"
+                    class="vision-canvas"
+                    aria-hidden="true"
+                  ></canvas>
+
+                  <!-- Four Subtle Arcane Gold Corner Brackets -->
+                  <span class="camera-bracket camera-bracket--tl" aria-hidden="true"></span>
+                  <span class="camera-bracket camera-bracket--tr" aria-hidden="true"></span>
+                  <span class="camera-bracket camera-bracket--bl" aria-hidden="true"></span>
+                  <span class="camera-bracket camera-bracket--br" aria-hidden="true"></span>
+
+                  <!-- Subtle Scanning Decoration (Visible Only When Live) -->
+                  <span id="camera-scan-accent" class="camera-scan-accent" aria-hidden="true" hidden></span>
+
+                  <!-- Top Preview Telemetry Bar -->
+                  <div class="camera-frame-topbar">
+                    <span
+                      id="camera-live-badge"
+                      class="camera-live-badge"
+                      title="Stream active locally; not recording"
+                      hidden
+                    >
+                      <span class="camera-live-badge__dot" aria-hidden="true"></span>
+                      <span>LIVE</span>
+                      <span class="camera-live-badge__note">· NOT RECORDING</span>
+                    </span>
+                    <span id="camera-mode-overlay" class="camera-mode-pill">FRONT · STANDBY</span>
+                  </div>
+
+                  <!-- Empty / Pre-Permission Explanation State -->
+                  <div id="camera-empty-state" class="camera-state-overlay">
+                    <span class="camera-state-icon" aria-hidden="true">◎</span>
+                    <h3 class="camera-state-title">Camera Standby</h3>
+                    <p class="camera-state-text">
+                      Camera permission is requested only when you tap <strong>Start Camera</strong>. All video stays strictly local on your device — ARCANIS never records footage or uploads frames.
+                    </p>
+                    <button id="btn-camera-empty-start" type="button" class="hud-btn hud-btn--primary">
+                      Start Camera
+                    </button>
+                  </div>
+
+                  <!-- Camera Loading Indicator -->
+                  <div id="camera-loading-overlay" class="camera-state-overlay" hidden>
+                    <div class="hud-loader" role="status" aria-live="polite">
+                      <span class="hud-loader__ring" aria-hidden="true"></span>
+                      <span>Requesting permission &amp; initializing camera…</span>
+                    </div>
+                  </div>
+
+                  <!-- Camera Error & Retry State -->
+                  <div id="camera-error-state" class="camera-state-overlay" hidden>
+                    <div id="camera-error-message" class="camera-error-box" role="alert">
+                      Unable to access camera.
+                    </div>
+                    <button id="btn-camera-retry" type="button" class="hud-btn hud-btn--primary">
+                      Retry Camera
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Touch-Friendly Camera Controls -->
+                <div class="camera-controls-bar" role="group" aria-label="Camera Controls">
+                  <button id="btn-camera-start" type="button" class="hud-btn hud-btn--primary">
+                    Start Camera
+                  </button>
+                  <button id="btn-camera-stop" type="button" class="hud-btn camera-btn--danger" disabled>
+                    Stop Camera
+                  </button>
+                  <button id="btn-camera-switch" type="button" class="hud-btn hud-btn--secondary">
+                    Switch (Back)
+                  </button>
+                </div>
+
+                <!-- Resolution Profile Selector -->
+                <div class="resolution-section">
+                  <span class="hud-section-eyebrow">Preferred Resolution Profile</span>
+                  <div class="resolution-selector" role="group" aria-label="Camera Resolution Profiles">
+                    <button type="button" class="resolution-option" data-resolution-id="standard" aria-pressed="false">
+                      <span>Standard</span>
+                      <span class="resolution-option__sub">640 × 480</span>
+                    </button>
+                    <button type="button" class="resolution-option is-selected" data-resolution-id="high" aria-pressed="true">
+                      <span>High</span>
+                      <span class="resolution-option__sub">1280 × 720</span>
+                    </button>
+                    <button type="button" class="resolution-option" data-resolution-id="maximum" aria-pressed="false">
+                      <span>Maximum</span>
+                      <span class="resolution-option__sub">1920 × 1080</span>
+                    </button>
+                  </div>
+                  <p id="camera-resolution-hint" class="camera-privacy-note">
+                    Preferred target: High (1280 × 720). Actual resolution is reported after the camera starts.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Real Camera Information Telemetry Panel -->
+            <section class="hud-panel" aria-labelledby="camera-info-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Live Hardware Readout</p>
+                  <h2 id="camera-info-heading" class="hud-section-title">Camera Information</h2>
+                </div>
+                <span class="hud-status hud-status--muted">NO RECORDING</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Camera Status</span>
+                    <span id="cam-info-status" class="overview-metric__value overview-metric__value--muted">NOT CONNECTED</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Facing Mode</span>
+                    <span id="cam-info-facing" class="overview-metric__value overview-metric__value--muted">Front Camera (user)</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Video Width</span>
+                    <span id="cam-info-width" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Video Height</span>
+                    <span id="cam-info-height" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Aspect Ratio</span>
+                    <span id="cam-info-aspect" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Track Status</span>
+                    <span id="cam-info-track" class="overview-metric__value overview-metric__value--muted">inactive</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Detected Cameras</span>
+                    <span id="cam-info-devices" class="overview-metric__value overview-metric__value--muted">Detected after permission</span>
+                  </div>
+                </div>
+                <p class="camera-privacy-note">
+                  Note: The LIVE indicator indicates an active local preview stream only. MediaPipe Face &amp; Iris AI detection is scheduled for the next milestone.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
           <div class="view-section" data-view="placeholder" hidden>
             <section class="hud-panel" aria-labelledby="placeholder-title">
               <header class="hud-panel__header">
