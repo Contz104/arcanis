@@ -2,13 +2,32 @@
   "id": "./",
   "name": "ARCANIS — The Arcane Vision Engine",
   "short_name": "ARCANIS",
-  "description": "See Beyond the Visible. AI-powered real-time face & iris tracking, interactive vision playground, and arcane AR experience PWA by Starless Studio.",
+  "description": "Personal Intelligence & Computer Vision Platform.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "theme_color": "#0B0B16",
   "background_color": "#0B0B16",
-  "categories": ["utilities", "photo", "entertainment"],
-  "icons": []
+  "categories": ["utilities", "productivity", "photo"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

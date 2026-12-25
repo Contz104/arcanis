@@ -33,6 +33,7 @@ export class UIManager {
     cameraManager,
     providerManager,
     processingPipeline,
+    pwaService,
     onRefreshDiagnostics,
   }) {
     this.appState = appState;
@@ -41,6 +42,7 @@ export class UIManager {
     this.storageService = storageService;
     this.activityManager = activityManager;
     this.cameraManager = cameraManager;
+    this.pwaService = pwaService;
 
     this.rootEl = null;
     this.modalManager = new ModalManager();
@@ -65,6 +67,11 @@ export class UIManager {
       eventManager: this.eventManager,
       onNavigate: (mode) => this.navigationManager.navigate(mode),
       onOpenDiagnostics: () => this.openDiagnosticsModal(),
+      onInstallPwa: () => {
+        if (this.pwaService) void this.pwaService.promptInstall();
+      },
+      onUpdatePwa: () => this.handlePwaUpdateRequest(),
+      onShowInstallGuide: () => this.openInstallGuideModal(),
     });
     this.settingsManager = new SettingsManager({
       stateManager: this.appState,
@@ -168,6 +175,57 @@ export class UIManager {
       actions: [
         { label: 'Close', variant: 'primary' },
       ],
+    });
+  }
+
+  /**
+   * Safely apply a waiting Service Worker update. Warns if camera is active.
+   */
+  handlePwaUpdateRequest() {
+    if (!this.pwaService) return;
+
+    if (this.cameraManager && this.cameraManager.isActive()) {
+      this.openConfirmationModal({
+        title: 'Active Camera Stream Detected',
+        message:
+          'Updating ARCANIS will stop your active camera stream and reload the application. Your saved settings and IndexedDB data will be preserved.',
+        confirmLabel: 'Stop Camera & Update',
+        onConfirm: () => {
+          this.cameraManager.stop('update');
+          this.pwaService.applyUpdate();
+        },
+      });
+      return;
+    }
+
+    this.pwaService.applyUpdate();
+  }
+
+  /**
+   * Display browser-specific manual PWA installation instructions.
+   */
+  openInstallGuideModal() {
+    const steps = this.pwaService ? this.pwaService.getManualInstallGuide() : [];
+    const container = document.createElement('div');
+
+    const intro = document.createElement('p');
+    intro.textContent =
+      'If your browser does not display an automatic install prompt, you can install ARCANIS manually using your browser menu:';
+    container.appendChild(intro);
+
+    const list = document.createElement('ul');
+    list.className = 'placeholder-list';
+    for (const step of steps) {
+      const li = document.createElement('li');
+      li.textContent = step;
+      list.appendChild(li);
+    }
+    container.appendChild(list);
+
+    this.modalManager.open({
+      title: 'Install ARCANIS (PWA)',
+      content: container,
+      actions: [{ label: 'Got It', variant: 'primary' }],
     });
   }
 

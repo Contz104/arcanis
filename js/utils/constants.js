@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.5.0-dev',
+  VERSION: '0.6.0-dev',
   PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 05 — Core Settings & Storage',
+  MILESTONE: 'Milestone 06 — PWA Foundation & Offline Support',
 });
 
 export const PATHS = Object.freeze({
@@ -43,6 +43,13 @@ export const SYSTEM_EVENTS = Object.freeze({
   STORAGE_DATA_CLEARED: 'storage:data-cleared',
   ACTIVITY_RECORDED: 'activity:recorded',
   NETWORK_CHANGED: 'network:changed',
+  NETWORK_ONLINE: 'network:online',
+  NETWORK_OFFLINE: 'network:offline',
+  NETWORK_STATUS_CHANGED: 'network:status-changed',
+  PWA_INSTALL_AVAILABLE: 'pwa:install-available',
+  PWA_INSTALLED: 'pwa:installed',
+  PWA_UPDATE_AVAILABLE: 'pwa:update-available',
+  PWA_CACHE_UPDATED: 'pwa:cache-updated',
   TOAST_SHOW: 'ui:toast',
   CAMERA_REQUEST: 'camera:request',
   CAMERA_STARTED: 'camera:started',
@@ -93,6 +100,25 @@ export const CAPABILITY_STATES = Object.freeze({
   UNSUPPORTED: 'UNSUPPORTED',
   LIMITED: 'LIMITED',
   UNKNOWN: 'UNKNOWN',
+});
+
+export const PWA_STATUSES = Object.freeze({
+  APP_INSTALLED: 'INSTALLED',
+  APP_BROWSER: 'RUNNING IN BROWSER',
+  APP_INSTALL_AVAILABLE: 'INSTALL AVAILABLE',
+  APP_UPDATE_AVAILABLE: 'UPDATE AVAILABLE',
+
+  NET_ONLINE: 'ONLINE',
+  NET_OFFLINE: 'OFFLINE',
+  NET_UNKNOWN: 'CONNECTION UNKNOWN',
+
+  CACHE_READY: 'CACHE READY',
+  CACHE_INITIALIZING: 'CACHE INITIALIZING',
+  CACHE_ERROR: 'CACHE ERROR',
+
+  SW_PWA_READY: 'PWA READY',
+  SW_ACTIVE: 'SERVICE WORKER ACTIVE',
+  SW_UNAVAILABLE: 'SERVICE WORKER UNAVAILABLE',
 });
 
 export const INIT_STATES = Object.freeze({

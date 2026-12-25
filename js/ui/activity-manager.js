@@ -139,6 +139,18 @@ export class ActivityManager {
       const label = scope === 'full' ? 'full ARCANIS reset' : stores.join(', ');
       this.record('Storage', `Cleared local data (${label}).`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.PWA_INSTALL_AVAILABLE, () => {
+      this.record('PWA', 'Native PWA installation is available on this device.', 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.PWA_INSTALLED, () => {
+      this.record('PWA', 'ARCANIS installed as a Progressive Web App.', 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.PWA_UPDATE_AVAILABLE, () => {
+      this.record('PWA', 'New ARCANIS Service Worker update ready to apply.', 'warn');
+    });
   }
 
   /**

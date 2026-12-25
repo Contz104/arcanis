@@ -10,12 +10,10 @@ import {
   APP_CONFIG,
   APP_MODES,
   INIT_STATES,
-  PATHS,
   SERVICE_STATUS,
   STORAGE_STORES,
   SYSTEM_EVENTS,
 } from '../utils/constants.js';
-import { isSecureOrigin } from '../utils/helpers.js';
 import { getCappedDevicePixelRatio } from '../utils/performance.js';
 
 import { EventManager } from './event-manager.js';
@@ -28,6 +26,8 @@ import { MODULE_META as indexedDbMeta } from '../services/indexeddb-adapter.js';
 import { PermissionService } from '../services/permission-service.js';
 import { AIProviderManager, MODULE_META as aiProviderMeta } from '../services/ai-provider-service.js';
 import { CapabilityService, MODULE_META as capabilityServiceMeta } from '../services/capability-service.js';
+import { NetworkStatusManager, MODULE_META as networkServiceMeta } from '../services/network-service.js';
+import { PWAService, MODULE_META as pwaServiceMeta } from '../services/pwa-service.js';
 import { LocalProcessingEngine, MODULE_META as localEngineMeta } from '../intelligence/local-processing-engine.js';
 import { ProcessingPipeline, MODULE_META as pipelineMeta } from '../intelligence/processing-pipeline.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
@@ -99,6 +99,14 @@ export class ArcanisApp {
     });
     this.permissionService = new PermissionService();
     this.capabilityService = new CapabilityService();
+    this.networkService = new NetworkStatusManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
+    this.pwaService = new PWAService({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
     this.localProcessingEngine = new LocalProcessingEngine();
     this.aiProviderService = new AIProviderManager({ eventManager: this.eventManager });
     this.processingPipeline = new ProcessingPipeline({
@@ -151,8 +159,12 @@ export class ArcanisApp {
       // 5. Inspect permissions passively (never prompts)
       await this._inspectPermissions();
 
-      // 6. Safely register foundation Service Worker where supported
-      await this._registerServiceWorker();
+      // 6. Initialize Network Status Manager & PWA Service (single deduplicated registration)
+      this.networkService.init();
+      this.eventManager.on(SYSTEM_EVENTS.NETWORK_STATUS_CHANGED, () => {
+        void this.refreshIntelligenceDiagnostics({ silent: true });
+      });
+      await this.pwaService.init();
 
       // 7. Mark core readiness accurately (unimplemented modules stay NOT CONNECTED / UNAVAILABLE)
       const readiness = capabilities.canvas2d ? 'ready' : 'degraded';
@@ -195,6 +207,8 @@ export class ArcanisApp {
       indexedDbMeta,
       { name: 'PermissionService', implemented: true },
       capabilityServiceMeta,
+      networkServiceMeta,
+      pwaServiceMeta,
       aiProviderMeta,
       localEngineMeta,
       pipelineMeta,
@@ -336,6 +350,7 @@ export class ArcanisApp {
       cameraManager: this.cameraManager,
       providerManager: this.aiProviderService,
       processingPipeline: this.processingPipeline,
+      pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });
 
@@ -373,29 +388,6 @@ export class ArcanisApp {
     }
   }
 
-  async _registerServiceWorker() {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-      this.stateManager.updateSlice('serviceWorker', { supported: false, status: 'Unsupported' });
-      return;
-    }
-
-    if (!isSecureOrigin()) {
-      this.stateManager.updateSlice('serviceWorker', { supported: true, status: 'Requires HTTPS' });
-      return;
-    }
-
-    try {
-      const registration = await navigator.serviceWorker.register(PATHS.SERVICE_WORKER, {
-        scope: './',
-      });
-      const statusLabel = registration.active ? 'Active' : 'Registered';
-      this.stateManager.updateSlice('serviceWorker', { supported: true, status: statusLabel });
-    } catch (error) {
-      this.systemManager.reportError('ServiceWorker.register', error);
-      this.stateManager.updateSlice('serviceWorker', { supported: true, status: 'Reg. Failed' });
-    }
-  }
-
   _bindGlobalHandlers() {
     if (typeof window === 'undefined') return;
 
@@ -405,26 +397,6 @@ export class ArcanisApp {
 
     window.addEventListener('unhandledrejection', (event) => {
       this.systemManager.reportError('Window.unhandledrejection', event.reason);
-    });
-
-    window.addEventListener('online', () => {
-      this.stateManager.updateSlice('system', { online: true });
-      void this.refreshIntelligenceDiagnostics({ silent: true });
-      this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: true });
-      this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
-        message: 'Network connection restored.',
-        variant: 'cyan',
-      });
-    });
-
-    window.addEventListener('offline', () => {
-      this.stateManager.updateSlice('system', { online: false });
-      void this.refreshIntelligenceDiagnostics({ silent: true });
-      this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: false });
-      this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
-        message: 'You are currently offline. Local HUD remains operational.',
-        variant: 'warn',
-      });
     });
   }
 }

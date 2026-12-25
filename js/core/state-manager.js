@@ -16,6 +16,7 @@ import {
   DEFAULT_SETTINGS,
   INIT_STATES,
   PERFORMANCE_PROFILES,
+  PWA_STATUSES,
   SERVICE_STATUS,
   STORAGE_KEYS,
   SYSTEM_EVENTS,
@@ -140,6 +141,21 @@ export function createInitialState() {
     serviceWorker: {
       supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
       status: 'pending',
+    },
+    pwa: {
+      appStatus: PWA_STATUSES.APP_BROWSER,
+      networkStatus:
+        typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
+          ? navigator.onLine
+            ? PWA_STATUSES.NET_ONLINE
+            : PWA_STATUSES.NET_OFFLINE
+          : PWA_STATUSES.NET_UNKNOWN,
+      cacheStatus: PWA_STATUSES.CACHE_INITIALIZING,
+      pwaStatus: PWA_STATUSES.SW_UNAVAILABLE,
+      isInstalled: false,
+      installAvailable: false,
+      updateAvailable: false,
+      cachedAssetCount: 0,
     },
   };
 }

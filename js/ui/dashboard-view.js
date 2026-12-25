@@ -7,8 +7,8 @@ import {
   APP_MODES,
   DASHBOARD_DOMAIN_CARDS,
   MODE_METADATA,
+  PWA_STATUSES,
   SERVICE_STATUS,
-  SYSTEM_EVENTS,
 } from '../utils/constants.js';
 import { getPerformanceProfile } from '../utils/performance.js';
 
@@ -16,11 +16,22 @@ export class DashboardView {
   /**
    * @param {{ stateManager: import('../core/state-manager.js').StateManager, eventManager: import('../core/event-manager.js').EventManager, onNavigate: (mode: string) => void, onOpenDiagnostics: () => void }} deps
    */
-  constructor({ stateManager, eventManager, onNavigate, onOpenDiagnostics }) {
+  constructor({
+    stateManager,
+    eventManager,
+    onNavigate,
+    onOpenDiagnostics,
+    onInstallPwa = null,
+    onUpdatePwa = null,
+    onShowInstallGuide = null,
+  }) {
     this.stateManager = stateManager;
     this.eventManager = eventManager;
     this.onNavigate = onNavigate;
     this.onOpenDiagnostics = onOpenDiagnostics;
+    this.onInstallPwa = onInstallPwa;
+    this.onUpdatePwa = onUpdatePwa;
+    this.onShowInstallGuide = onShowInstallGuide;
 
     this.elements = {};
   }
@@ -35,6 +46,16 @@ export class DashboardView {
       overviewAi: document.getElementById('overview-ai-status'),
       overviewActiveModule: document.getElementById('overview-active-module'),
       overviewVersion: document.getElementById('overview-app-version'),
+
+      offlineBanner: document.getElementById('offline-banner'),
+      pwaAppStatus: document.getElementById('pwa-app-status'),
+      pwaNetworkStatus: document.getElementById('pwa-network-status'),
+      pwaCacheStatus: document.getElementById('pwa-cache-status'),
+      pwaSwStatus: document.getElementById('pwa-sw-status'),
+      pwaCachedCount: document.getElementById('pwa-cached-count'),
+      pwaInstallBtn: document.getElementById('btn-pwa-install'),
+      pwaUpdateBtn: document.getElementById('btn-pwa-update'),
+      pwaGuideBtn: document.getElementById('btn-pwa-install-guide'),
 
       heroModePill: document.getElementById('hero-mode-pill'),
       heroProfilePill: document.getElementById('hero-profile-pill'),
@@ -115,6 +136,57 @@ export class DashboardView {
 
     if (!activeMeta.available) {
       this._renderPlaceholder(activeMeta);
+    }
+
+    // Offline Mode Banner & Dashboard PWA Readiness Indicators
+    if (this.elements.offlineBanner) {
+      this.elements.offlineBanner.hidden = Boolean(state.system.online);
+    }
+
+    const pwa = state.pwa;
+    if (pwa) {
+      const appCls =
+        pwa.appStatus === PWA_STATUSES.APP_INSTALLED
+          ? 'ready'
+          : pwa.appStatus === PWA_STATUSES.APP_UPDATE_AVAILABLE || pwa.appStatus === PWA_STATUSES.APP_INSTALL_AVAILABLE
+            ? 'warn'
+            : 'cyan';
+      const netCls =
+        pwa.networkStatus === PWA_STATUSES.NET_ONLINE
+          ? 'ready'
+          : pwa.networkStatus === PWA_STATUSES.NET_OFFLINE
+            ? 'error'
+            : 'muted';
+      const cacheCls =
+        pwa.cacheStatus === PWA_STATUSES.CACHE_READY
+          ? 'ready'
+          : pwa.cacheStatus === PWA_STATUSES.CACHE_ERROR
+            ? 'error'
+            : 'warn';
+      const swCls =
+        pwa.pwaStatus === PWA_STATUSES.SW_PWA_READY || pwa.pwaStatus === PWA_STATUSES.SW_ACTIVE
+          ? 'ready'
+          : 'muted';
+
+      this._setMetric(this.elements.pwaAppStatus, pwa.appStatus, appCls);
+      this._setMetric(this.elements.pwaNetworkStatus, pwa.networkStatus, netCls);
+      this._setMetric(this.elements.pwaCacheStatus, pwa.cacheStatus, cacheCls);
+      this._setMetric(this.elements.pwaSwStatus, pwa.pwaStatus, swCls);
+
+      if (this.elements.pwaCachedCount) {
+        this.elements.pwaCachedCount.textContent = `${pwa.cachedAssetCount || 0} CACHED`;
+        this.elements.pwaCachedCount.className = `hud-status ${pwa.cachedAssetCount > 0 ? 'hud-status--cyan' : 'hud-status--muted'}`;
+      }
+
+      if (this.elements.pwaInstallBtn) {
+        this.elements.pwaInstallBtn.hidden = !(pwa.installAvailable && !pwa.isInstalled);
+      }
+      if (this.elements.pwaUpdateBtn) {
+        this.elements.pwaUpdateBtn.hidden = !pwa.updateAvailable;
+      }
+      if (this.elements.pwaGuideBtn) {
+        this.elements.pwaGuideBtn.hidden = Boolean(pwa.isInstalled || pwa.installAvailable);
+      }
     }
   }
 
@@ -228,6 +300,16 @@ export class DashboardView {
       this.elements.placeholderDiagBtn.addEventListener('click', () => {
         this.onOpenDiagnostics();
       });
+    }
+
+    if (this.elements.pwaInstallBtn && typeof this.onInstallPwa === 'function') {
+      this.elements.pwaInstallBtn.addEventListener('click', () => this.onInstallPwa());
+    }
+    if (this.elements.pwaUpdateBtn && typeof this.onUpdatePwa === 'function') {
+      this.elements.pwaUpdateBtn.addEventListener('click', () => this.onUpdatePwa());
+    }
+    if (this.elements.pwaGuideBtn && typeof this.onShowInstallGuide === 'function') {
+      this.elements.pwaGuideBtn.addEventListener('click', () => this.onShowInstallGuide());
     }
   }
 

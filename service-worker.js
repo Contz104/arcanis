@@ -1,24 +1,204 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Service Worker Foundation (Phase 01 — Milestone 01)
+ * Service Worker (Phase 01 — Milestone 06: PWA Foundation & Offline Support)
  *
- * Establishes safe PWA Service Worker registration and lifecycle hooks.
- * Aggressive offline caching of the application shell, MediaPipe WASM runtime,
- * and AI models is intentionally deferred to Phase 03 — PWA & Optimization.
+ * Caching Strategy:
+ * - Static Application Shell (arcanis-static-v1): Precached on install using
+ *   relative scope URLs so both root and GitHub Pages subdirectory hosting
+ *   (e.g. /arcanis/) work identically.
+ * - Navigation Requests: Network-First with cache fallback (./index.html -> ./offline.html).
+ * - Same-Origin Static Assets: Cache-First with safe network fill (HTTP 200 basic responses only).
+ * - External Requests, Non-GET, Camera Streams & AI APIs: Strictly bypassed (never cached).
+ * - Updates: Waits cleanly until the user approves "Update Application" via SKIP_WAITING,
+ *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const SW_VERSION = 'arcanis-sw-0.1.0-dev';
+const CACHE_VERSION = 'v1';
+const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
+const CACHE_PREFIX = 'arcanis-';
+
+const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './offline.html',
+  './manifest.json',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-maskable-512.png',
+  './css/theme.css',
+  './css/main.css',
+  './css/camera.css',
+  './css/hud.css',
+  './css/components.css',
+  './css/modes.css',
+  './css/responsive.css',
+  './js/main.js',
+  './js/app.js',
+  './js/state.js',
+  './js/core/app.js',
+  './js/core/event-manager.js',
+  './js/core/state-manager.js',
+  './js/core/system-manager.js',
+  './js/services/storage-service.js',
+  './js/services/local-storage-adapter.js',
+  './js/services/indexeddb-adapter.js',
+  './js/services/permission-service.js',
+  './js/services/ai-provider-service.js',
+  './js/services/capability-service.js',
+  './js/services/network-service.js',
+  './js/services/pwa-service.js',
+  './js/camera/camera-manager.js',
+  './js/camera/camera-controls.js',
+  './js/intelligence/local-processing-engine.js',
+  './js/intelligence/processing-pipeline.js',
+  './js/ai/face-landmarker.js',
+  './js/ai/face-processor.js',
+  './js/ai/iris-tracker.js',
+  './js/ai/blink-detector.js',
+  './js/ai/gaze-estimator.js',
+  './js/rendering/canvas-renderer.js',
+  './js/rendering/face-overlay.js',
+  './js/rendering/iris-overlay.js',
+  './js/rendering/hud-renderer.js',
+  './js/rendering/scan-renderer.js',
+  './js/rendering/filter-renderer.js',
+  './js/features/face-scan.js',
+  './js/features/eye-challenge.js',
+  './js/features/vision-statistics.js',
+  './js/features/ar-filter-manager.js',
+  './js/ui/ui-manager.js',
+  './js/ui/status-manager.js',
+  './js/ui/navigation-manager.js',
+  './js/ui/dashboard-view.js',
+  './js/ui/intelligence-view.js',
+  './js/ui/activity-manager.js',
+  './js/ui/modal-manager.js',
+  './js/ui/settings.js',
+  './js/ui/statistics-ui.js',
+  './js/utils/constants.js',
+  './js/utils/helpers.js',
+  './js/utils/performance.js',
+];
+
+const CACHEABLE_EXTENSIONS = /\.(html|css|js|json|png|svg|webp|woff2?)$/i;
+
+function resolveScopedUrl(relPath) {
+  return new URL(relPath, self.registration.scope).href;
+}
 
 self.addEventListener('install', (event) => {
-  // Activate immediately during development foundation milestones
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(STATIC_CACHE);
+      const scopedUrls = STATIC_ASSETS.map((asset) => resolveScopedUrl(asset));
+      const batchSize = 6;
+
+      // Precache in bounded batches to avoid saturating mobile or local sockets
+      for (let i = 0; i < scopedUrls.length; i += batchSize) {
+        const batch = scopedUrls.slice(i, i + batchSize);
+        await Promise.all(
+          batch.map(async (url) => {
+            try {
+              const response = await fetch(new Request(url, { cache: 'reload' }));
+              if (response && response.ok && response.type === 'basic') {
+                await cache.put(url, response);
+              }
+            } catch {
+              // Do not abort entire install on a single transient fetch error
+            }
+          })
+        );
+      }
+    })()
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  // Take control of open clients without modifying caches yet
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const cacheNames = await caches.keys();
+      await Promise.all(
+        cacheNames
+          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== STATIC_CACHE && name !== RUNTIME_CACHE)
+          .map((oldName) => caches.delete(oldName))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 
-self.addEventListener('fetch', () => {
-  // Pass-through network behavior in Phase 01; offline caching added in Phase 03
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+
+  if (data.type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
 });
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+
+  // Never cache non-GET requests or non-http(s) protocols (e.g. blob:, data:, chrome-extension:)
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Privacy & Security Rule: Strictly bypass all external origins (never cache external AI/APIs)
+  if (url.origin !== self.location.origin) return;
+
+  // Navigation requests: Network-First with cached app shell -> offline.html fallback
+  if (request.mode === 'navigate') {
+    event.respondWith(handleNavigationRequest(request));
+    return;
+  }
+
+  // Only cache recognized static same-origin asset types
+  if (!CACHEABLE_EXTENSIONS.test(url.pathname)) return;
+
+  event.respondWith(handleStaticAssetRequest(request));
+});
+
+async function handleNavigationRequest(request) {
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+      const cache = await caches.open(RUNTIME_CACHE);
+      void cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch {
+    const indexUrl = resolveScopedUrl('./index.html');
+    const cachedIndex = await caches.match(indexUrl);
+    if (cachedIndex) return cachedIndex;
+
+    const offlineUrl = resolveScopedUrl('./offline.html');
+    const cachedOffline = await caches.match(offlineUrl);
+    if (cachedOffline) return cachedOffline;
+
+    return new Response('ARCANIS Offline — Cached shell unavailable.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
+
+async function handleStaticAssetRequest(request) {
+  const cached = await caches.match(request);
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+      const cache = await caches.open(RUNTIME_CACHE);
+      void cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch {
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}

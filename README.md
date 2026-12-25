@@ -82,7 +82,17 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.5.0-dev`
-- **Current Stage:** `Phase 01 — Core System`
-- **Completed Milestones:** `Milestone 01 — Project Foundation & Architecture`, `Milestone 02 — Interface & HUD Development`, `Milestone 03 — Camera System Implementation`, `Milestone 04 — Core Intelligence Infrastructure`, `Milestone 05 — Core Settings & Storage` (LocalStorage & IndexedDB v2 6-Store Adapters, 5-Category Persistent Settings with Schema Validation, JSON Backup Export/Import, Selective & Full Data Reset, 7-Section Settings UI)
-- **Next Milestone:** `Milestone 06` (awaiting approval)
+- **Current Version:** `0.6.0-dev`
+- **Current Stage:** `Phase 01 — Core System (COMPLETE)`
+- **Completed Milestones:**
+  - `Milestone 01` — Project Foundation & Architecture
+  - `Milestone 02` — Interface & HUD Development
+  - `Milestone 03` — Camera System Implementation
+  - `Milestone 04` — Core Intelligence Infrastructure
+  - `Milestone 05` — Core Settings & Storage
+  - `Milestone 06` — PWA Foundation & Offline Support (Original PNG Icons, Versioned `service-worker.js`, Offline Fallback, `NetworkStatusManager`, `PWAService` Install/Update Lifecycle)
+- **Next Stage:** `Phase 02` (awaiting approval)
+
+### GitHub Pages Deployment Notes
+- Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).
+- All manifest URLs, Service Worker scope (`./`), icon paths, CSS imports, and ES Module paths are strictly relative so subdirectory hosting (`/arcanis/`) works identically to root `localhost`.

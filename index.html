@@ -14,6 +14,8 @@
   <title>ARCANIS — The Arcane Vision Engine</title>
 
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
 
   <!-- Modular ARCANIS Stylesheets -->
   <link rel="stylesheet" href="./css/theme.css">
@@ -70,6 +72,25 @@
       <!-- Main Workspace -->
       <main id="app-main" class="app-main" role="main">
         <div class="app-content-container">
+          <!-- Dedicated Offline Mode Banner (Visible Automatically When Offline) -->
+          <section id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+            <div class="offline-banner__head">
+              <span class="hud-status hud-status--offline">
+                <span class="hud-status__dot" aria-hidden="true"></span>
+                <span>OFFLINE MODE</span>
+              </span>
+              <span class="offline-banner__conn">Connection: Offline</span>
+            </div>
+            <div class="offline-banner__grid">
+              <p class="offline-banner__item">
+                <strong>Available Locally:</strong> Cached Dashboard, Navigation, Settings, IndexedDB records, Local Processing Engine, and local Camera hardware (if permitted).
+              </p>
+              <p class="offline-banner__item">
+                <strong>Unavailable Online:</strong> External Free AI adapters, remote communication/sync, and uncached network assets.
+              </p>
+            </div>
+          </section>
+
           <!-- VIEW 1: PRIMARY DASHBOARD -->
           <div class="view-section" data-view="dashboard">
             <!-- C. Main Intelligence Panel -->
@@ -148,8 +169,52 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.5.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.6.0-dev</span>
                   </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- B2. PWA & Offline Status Panel (Milestone 06) -->
+            <section class="hud-panel" aria-labelledby="pwa-status-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 01 · Milestone 06</p>
+                  <h2 id="pwa-status-heading" class="hud-section-title">PWA &amp; Offline Readiness</h2>
+                </div>
+                <span id="pwa-cached-count" class="hud-status hud-status--muted">0 CACHED</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Application Status</span>
+                    <span id="pwa-app-status" class="overview-metric__value overview-metric__value--cyan">RUNNING IN BROWSER</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Network Status</span>
+                    <span id="pwa-network-status" class="overview-metric__value overview-metric__value--ready">ONLINE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Cache Status</span>
+                    <span id="pwa-cache-status" class="overview-metric__value overview-metric__value--warn">CACHE INITIALIZING</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">PWA Status</span>
+                    <span id="pwa-sw-status" class="overview-metric__value overview-metric__value--muted">SERVICE WORKER UNAVAILABLE</span>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-pwa-install" type="button" class="hud-btn hud-btn--primary hud-btn--sm" hidden>
+                    Install ARCANIS
+                  </button>
+                  <button id="btn-pwa-update" type="button" class="hud-btn hud-btn--primary hud-btn--sm" hidden>
+                    Update Application
+                  </button>
+                  <button id="btn-pwa-install-guide" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Install Guide
+                  </button>
                 </div>
               </div>
             </section>
@@ -953,7 +1018,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.5.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.6.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>
