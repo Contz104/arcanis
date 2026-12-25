@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.3.0-dev',
+  VERSION: '0.4.0-dev',
   PHASE: 'Phase 01 — Core System',
-  MILESTONE: 'Milestone 03 — Camera System Implementation',
+  MILESTONE: 'Milestone 04 — Core Intelligence Infrastructure',
 });
 
 export const PATHS = Object.freeze({
@@ -42,6 +42,15 @@ export const SYSTEM_EVENTS = Object.freeze({
   CAMERA_SWITCHED: 'camera:switched',
   CAMERA_RESOLUTION_CHANGED: 'camera:resolution-changed',
   CAMERA_ERROR: 'camera:error',
+  INTELLIGENCE_INITIALIZED: 'intelligence:initialized',
+  INTELLIGENCE_PROVIDER_REGISTERED: 'intelligence:provider-registered',
+  INTELLIGENCE_PROVIDER_AVAILABLE: 'intelligence:provider-available',
+  INTELLIGENCE_PROVIDER_UNAVAILABLE: 'intelligence:provider-unavailable',
+  INTELLIGENCE_PROCESSING_STARTED: 'intelligence:processing-started',
+  INTELLIGENCE_PROCESSING_COMPLETED: 'intelligence:processing-completed',
+  INTELLIGENCE_PROCESSING_FAILED: 'intelligence:processing-failed',
+  INTELLIGENCE_FALLBACK_ACTIVATED: 'intelligence:fallback-activated',
+  INTELLIGENCE_DIAGNOSTICS_UPDATED: 'intelligence:diagnostics-updated',
 });
 
 export const AI_POLICY = Object.freeze({
@@ -50,6 +59,32 @@ export const AI_POLICY = Object.freeze({
   AUTO_BILLING_ALLOWED: false,
   FRONTEND_SECRETS_ALLOWED: false,
   LOCAL_FALLBACK_REQUIRED: true,
+});
+
+export const PROVIDER_STATUSES = Object.freeze({
+  AVAILABLE: 'AVAILABLE',
+  CONNECTED: 'CONNECTED',
+  INITIALIZING: 'INITIALIZING',
+  UNAVAILABLE: 'UNAVAILABLE',
+  ERROR: 'ERROR',
+  DISABLED: 'DISABLED',
+  NOT_CONFIGURED: 'NOT_CONFIGURED',
+});
+
+export const PIPELINE_STATUSES = Object.freeze({
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  UNSUPPORTED: 'UNSUPPORTED',
+});
+
+export const CAPABILITY_STATES = Object.freeze({
+  SUPPORTED: 'SUPPORTED',
+  UNSUPPORTED: 'UNSUPPORTED',
+  LIMITED: 'LIMITED',
+  UNKNOWN: 'UNKNOWN',
 });
 
 export const INIT_STATES = Object.freeze({
@@ -157,16 +192,16 @@ export const NAV_ITEMS = Object.freeze([
     label: 'Intelligence',
     shortLabel: 'Intel',
     icon: '✦',
-    status: SERVICE_STATUS.COMING_SOON,
-    available: false,
+    status: SERVICE_STATUS.READY,
+    available: true,
     mobilePrimary: true,
-    stage: 'Stage 02 — Intelligence & Information',
-    description: 'Local data analysis, visual recognition, real-time optical heuristics, environmental scanning, and tactical summaries.',
+    stage: 'Phase 01 — Milestone 04 (Core Intelligence Infrastructure)',
+    description: 'Provider-independent Free AI manager, Local Processing Engine, Processing Pipeline with controlled fallback, and live Browser Capability Diagnostics.',
     plannedFeatures: [
-      'Local Data Analysis & Information Processing',
-      'Visual Recognition (MediaPipe Open-Source Models)',
-      'Real-Time Optical Analysis & Environmental Scanning',
-      'Rule-Based Anomaly Simulation & Tactical Analysis',
+      'AI Provider Manager & Strict Free AI Policy (Implemented)',
+      'Local Processing Engine & Pipeline with Controlled Fallback (Implemented)',
+      'Real-Time Browser Capability Detection & Diagnostics (Implemented)',
+      'Stage 02 Visual Recognition & Tactical Analysis (Upcoming)',
     ],
   }),
   Object.freeze({
@@ -256,8 +291,8 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     title: 'Intelligence',
     icon: '✦',
     accent: 'cyan',
-    status: SERVICE_STATUS.COMING_SOON,
-    description: 'Local data analysis, optical environmental scanning, and rule-based tactical synthesis.',
+    status: SERVICE_STATUS.READY,
+    description: 'Free AI Provider Manager, Local Processing Engine, Processing Pipeline, and Capability Diagnostics active.',
     actionLabel: 'Open Intelligence',
   }),
   Object.freeze({

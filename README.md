@@ -82,7 +82,7 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.3.0-dev`
+- **Current Version:** `0.4.0-dev`
 - **Current Stage:** `Phase 01 — Core System`
-- **Completed Milestones:** `Milestone 01 — Project Foundation & Architecture`, `Milestone 02 — Interface & HUD Development`, `Milestone 03 — Camera System Implementation` (Explicit WebRTC Camera Engine, Front/Back Switching, 3 Resolution Profiles with Fallback, Arcane Camera HUD, Real Track Telemetry, Strict Resource Cleanup)
-- **Next Milestone:** `Milestone 04` (awaiting approval)
+- **Completed Milestones:** `Milestone 01 — Project Foundation & Architecture`, `Milestone 02 — Interface & HUD Development`, `Milestone 03 — Camera System Implementation`, `Milestone 04 — Core Intelligence Infrastructure` (Free AI Provider Manager, Local Processing Engine, 8-Step Processing Pipeline with Controlled Fallback, Non-Invasive Capability Detection, Intelligence Diagnostics UI)
+- **Next Milestone:** `Milestone 05` (awaiting approval)

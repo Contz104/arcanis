@@ -320,3 +320,109 @@
   font-weight: 600;
   color: var(--color-accent-cyan);
 }
+
+/* Intelligence Infrastructure & Diagnostics Panel (Milestone 04) */
+.intel-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.intel-provider-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.65);
+  border: 1px solid var(--border-hairline);
+}
+
+.intel-provider-row__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.intel-provider-row__name {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--color-text-main);
+}
+
+.intel-provider-row__meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--color-accent-gold);
+  margin-top: 2px;
+}
+
+.intel-provider-row__desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.intel-provider-row__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.intel-provider-row__caps {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-accent-cyan);
+}
+
+.intel-mod-name {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--color-text-main);
+}
+
+.intel-mod-desc {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.intel-cap-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--color-text-dim);
+  line-height: 1.35;
+}
+
+.intel-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.intel-task-output {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.82);
+  border: 1px solid var(--border-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-accent-cyan);
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

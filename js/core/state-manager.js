@@ -92,6 +92,25 @@ export function createInitialState() {
     activity: {
       entries: [],
     },
+    intelligence: {
+      initialized: false,
+      localEngineStatus: SERVICE_STATUS.INITIALIZING,
+      pipelineStatus: 'IDLE',
+      activeProviderId: null,
+      providers: [],
+      providerCounts: {
+        registered: 0,
+        available: 0,
+        connected: 0,
+        disabled: 0,
+      },
+      localModules: [],
+      capabilities: {},
+      capabilitySummary: 'Checking capabilities…',
+      lastDiagnosticUpdate: null,
+      lastTask: null,
+      fallbackCount: 0,
+    },
     serviceWorker: {
       supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
       status: 'pending',

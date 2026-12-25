@@ -148,13 +148,46 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.3.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.4.0-dev</span>
                   </div>
                 </div>
               </div>
             </section>
 
-            <!-- D. Intelligence Overview Cards -->
+            <!-- D. Intelligence Infrastructure Summary (Milestone 04) -->
+            <section class="hud-panel" aria-labelledby="dash-intel-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Free AI Only · Local First</p>
+                  <h2 id="dash-intel-heading" class="hud-section-title">Intelligence Infrastructure</h2>
+                </div>
+                <button id="btn-dash-open-intel" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                  Diagnostics
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Provider Availability</span>
+                    <span id="dash-intel-providers" class="overview-metric__value overview-metric__value--muted">Checking…</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Local Engine</span>
+                    <span id="dash-intel-local" class="overview-metric__value overview-metric__value--warn">INITIALIZING</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Processing Pipeline</span>
+                    <span id="dash-intel-pipeline" class="overview-metric__value overview-metric__value--cyan">IDLE</span>
+                  </div>
+                </div>
+                <p id="dash-intel-capabilities" class="camera-privacy-note">
+                  Detecting browser capabilities…
+                </p>
+              </div>
+            </section>
+
+            <!-- E. Intelligence Overview Cards -->
             <section aria-labelledby="domains-heading">
               <div class="hud-section-header">
                 <div>
@@ -187,6 +220,129 @@
                     Genuine system events such as navigation, module status notices, and settings changes will appear here automatically.
                   </p>
                 </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 1B: INTELLIGENCE INFRASTRUCTURE & DIAGNOSTICS (MILESTONE 04) -->
+          <div class="view-section" data-view="intelligence" hidden>
+            <!-- AI Infrastructure & Provider Manager -->
+            <section class="hud-panel" aria-labelledby="intel-providers-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 01 · Milestone 04</p>
+                  <h2 id="intel-providers-heading" class="hud-section-title">AI Infrastructure &amp; Providers</h2>
+                </div>
+                <span class="hud-status hud-status--warn">FREE AI POLICY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Registered Providers</span>
+                    <span id="intel-count-registered" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Available Providers</span>
+                    <span id="intel-count-available" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Connected Providers</span>
+                    <span id="intel-count-connected" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Disabled Providers</span>
+                    <span id="intel-count-disabled" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+
+                <div id="intel-provider-list" class="intel-provider-list"></div>
+              </div>
+            </section>
+
+            <!-- Local Processing Engine & Pipeline -->
+            <section class="hud-panel" aria-labelledby="intel-local-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">On-Device Computation</p>
+                  <h2 id="intel-local-heading" class="hud-section-title">Local Processing &amp; Pipeline</h2>
+                </div>
+                <span class="hud-status hud-status--purple">FALLBACK READY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Local Engine Status</span>
+                    <span id="intel-local-status" class="overview-metric__value overview-metric__value--warn">INITIALIZING</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Pipeline Status</span>
+                    <span id="intel-pipeline-status" class="overview-metric__value overview-metric__value--cyan">IDLE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Fallback Activations</span>
+                    <span id="intel-fallback-count" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                </div>
+
+                <div id="intel-local-modules" class="diag-list"></div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-intel-run-check" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Run Local Pipeline Check
+                  </button>
+                  <button id="btn-intel-test-fallback" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Test Unsupported Vision Task
+                  </button>
+                </div>
+
+                <div id="intel-last-task"></div>
+              </div>
+            </section>
+
+            <!-- Browser Capabilities -->
+            <section class="hud-panel" aria-labelledby="intel-caps-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Non-Invasive Detection</p>
+                  <h2 id="intel-caps-heading" class="hud-section-title">Browser Capabilities</h2>
+                </div>
+                <button id="btn-intel-refresh" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Refresh
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="intel-capabilities-grid" class="overview-grid"></div>
+              </div>
+            </section>
+
+            <!-- System Information -->
+            <section class="hud-panel" aria-labelledby="intel-sys-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Diagnostics Snapshot</p>
+                  <h2 id="intel-sys-heading" class="hud-section-title">System Information</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Connectivity</span>
+                    <span id="intel-sys-online" class="overview-metric__value overview-metric__value--ready">ONLINE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Diagnostic Update</span>
+                    <span id="intel-sys-updated" class="overview-metric__value overview-metric__value--cyan">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Processing Status</span>
+                    <span id="intel-sys-processing" class="overview-metric__value overview-metric__value--cyan">IDLE</span>
+                  </div>
+                </div>
+                <p id="intel-sys-summary" class="camera-privacy-note"></p>
               </div>
             </section>
           </div>

@@ -22,13 +22,17 @@ import { SystemManager } from './system-manager.js';
 
 import { StorageService } from '../services/storage-service.js';
 import { PermissionService } from '../services/permission-service.js';
-import { AIProviderService } from '../services/ai-provider-service.js';
+import { AIProviderManager, MODULE_META as aiProviderMeta } from '../services/ai-provider-service.js';
+import { CapabilityService, MODULE_META as capabilityServiceMeta } from '../services/capability-service.js';
+import { LocalProcessingEngine, MODULE_META as localEngineMeta } from '../intelligence/local-processing-engine.js';
+import { ProcessingPipeline, MODULE_META as pipelineMeta } from '../intelligence/processing-pipeline.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
 import { UIManager } from '../ui/ui-manager.js';
 import { StatusManager } from '../ui/status-manager.js';
 import { ActivityManager } from '../ui/activity-manager.js';
+import { MODULE_META as intelligenceViewMeta } from '../ui/intelligence-view.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -87,7 +91,14 @@ export class ArcanisApp {
 
     this.storageService = new StorageService();
     this.permissionService = new PermissionService();
-    this.aiProviderService = new AIProviderService({ eventManager: this.eventManager });
+    this.capabilityService = new CapabilityService();
+    this.localProcessingEngine = new LocalProcessingEngine();
+    this.aiProviderService = new AIProviderManager({ eventManager: this.eventManager });
+    this.processingPipeline = new ProcessingPipeline({
+      providerManager: this.aiProviderService,
+      eventManager: this.eventManager,
+      stateManager: this.stateManager,
+    });
     this.cameraManager = new CameraManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -173,7 +184,11 @@ export class ArcanisApp {
       { name: 'SystemManager', implemented: true },
       { name: 'StorageService', implemented: true },
       { name: 'PermissionService', implemented: true },
-      { name: 'AIProviderService', implemented: true },
+      capabilityServiceMeta,
+      aiProviderMeta,
+      localEngineMeta,
+      pipelineMeta,
+      intelligenceViewMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
       { name: 'DashboardView', implemented: true },
@@ -207,13 +222,56 @@ export class ArcanisApp {
     }
 
     try {
-      this.aiProviderService.init();
-      // Keep honest NOT CONNECTED state until a real free AI provider is implemented
-      this.stateManager.updateSlice('system', {
-        aiProvider: SERVICE_STATUS.NOT_CONNECTED,
+      this.localProcessingEngine.init();
+      this.aiProviderService.init({ localEngine: this.localProcessingEngine });
+      await this.refreshIntelligenceDiagnostics({ silent: true });
+
+      this.stateManager.updateSlice('intelligence', { initialized: true });
+      this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, {
+        counts: this.aiProviderService.getCounts(),
       });
     } catch (error) {
-      this.systemManager.reportError('AIProviderService.init', error);
+      this.systemManager.reportError('Intelligence.init', error);
+    }
+  }
+
+  /**
+   * Re-run real browser capability detection and provider availability checks.
+   * @param {{ silent?: boolean }} [options]
+   */
+  async refreshIntelligenceDiagnostics({ silent = false } = {}) {
+    await this.aiProviderService.checkAllAvailability();
+    const capReport = this.capabilityService.detectAll();
+    const localStatus = this.localProcessingEngine.getStatus();
+    const providerSummary = this.aiProviderService.getSummary();
+
+    const aiStatusLabel =
+      providerSummary.counts.connected > 0
+        ? SERVICE_STATUS.READY
+        : providerSummary.counts.available > 0
+          ? 'LOCAL AVAILABLE'
+          : SERVICE_STATUS.NOT_CONNECTED;
+
+    this.stateManager.updateSlice('system', {
+      aiProvider: aiStatusLabel,
+    });
+
+    this.stateManager.updateSlice('intelligence', {
+      localEngineStatus: localStatus.status,
+      activeProviderId: providerSummary.activeProviderId,
+      providers: providerSummary.providers,
+      providerCounts: providerSummary.counts,
+      localModules: localStatus.modules,
+      capabilities: capReport.capabilities,
+      capabilitySummary: capReport.summary,
+      lastDiagnosticUpdate: capReport.detectedAt,
+    });
+
+    if (!silent) {
+      this.eventManager.emit(SYSTEM_EVENTS.INTELLIGENCE_DIAGNOSTICS_UPDATED, {
+        updatedAt: capReport.detectedAt,
+        counts: providerSummary.counts,
+      });
     }
   }
 
@@ -228,6 +286,9 @@ export class ArcanisApp {
       storageService: this.storageService,
       activityManager: this.activityManager,
       cameraManager: this.cameraManager,
+      providerManager: this.aiProviderService,
+      processingPipeline: this.processingPipeline,
+      onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });
 
     this.stateManager.subscribe((nextState) => {
@@ -289,6 +350,7 @@ export class ArcanisApp {
 
     window.addEventListener('online', () => {
       this.stateManager.updateSlice('system', { online: true });
+      void this.refreshIntelligenceDiagnostics({ silent: true });
       this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: true });
       this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
         message: 'Network connection restored.',
@@ -298,6 +360,7 @@ export class ArcanisApp {
 
     window.addEventListener('offline', () => {
       this.stateManager.updateSlice('system', { online: false });
+      void this.refreshIntelligenceDiagnostics({ silent: true });
       this.eventManager.emit(SYSTEM_EVENTS.NETWORK_CHANGED, { online: false });
       this.eventManager.emit(SYSTEM_EVENTS.TOAST_SHOW, {
         message: 'You are currently offline. Local HUD remains operational.',

@@ -89,6 +89,34 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.CAMERA_ERROR, ({ code, message }) => {
       this.record('Camera', `Camera error (${code}): ${message}`, 'error');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_INITIALIZED, ({ counts }) => {
+      this.record(
+        'Intel',
+        `Intelligence infrastructure ready (${counts.available}/${counts.registered} providers available).`,
+        'info'
+      );
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_FALLBACK_ACTIVATED, ({ preferredProviderId, selectedProcessor }) => {
+      this.record(
+        'Fallback',
+        `Fallback activated: ${preferredProviderId} unavailable → routed to ${selectedProcessor}.`,
+        'warn'
+      );
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_PROCESSING_COMPLETED, ({ taskType, selectedProcessor, durationMs }) => {
+      this.record('Pipeline', `Completed ${taskType} via ${selectedProcessor} (${durationMs}ms).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_PROCESSING_FAILED, ({ taskType, status }) => {
+      this.record('Pipeline', `Task ${taskType} ended with status ${status}.`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_DIAGNOSTICS_UPDATED, () => {
+      this.record('Intel', 'Intelligence diagnostics refreshed.', 'purple');
+    });
   }
 
   /**
