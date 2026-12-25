@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.10.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.11.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -311,8 +311,204 @@
             </section>
           </div>
 
-          <!-- VIEW 1B: INTELLIGENCE — REAL-TIME DASHBOARD (M03), DATA ANALYSIS (M01) & INFRASTRUCTURE (M04) -->
+          <!-- VIEW 1B: INTELLIGENCE — TACTICAL INTEGRATION (M05), REAL-TIME (M03), ENVIRONMENT (M04), DATA ANALYSIS (M01) & INFRASTRUCTURE (M04-P1) -->
           <div class="view-section" data-view="intelligence" hidden>
+            <!-- PHASE 02 MILESTONE 05: TACTICAL ANALYSIS & INTELLIGENCE INTEGRATION DASHBOARD -->
+            <section class="hud-panel" aria-labelledby="tac-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 02 · Milestone 05 (Final)</p>
+                  <h2 id="tac-dashboard-heading" class="hud-section-title">Tactical Analysis &amp; Intelligence Integration</h2>
+                </div>
+                <span id="tac-status-badge" class="hud-status hud-status--cyan">READY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- 1 & 2. Intelligence Overview & Overall Priority -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Overall Priority</span>
+                    <span id="tac-overall-priority" class="overview-metric__value overview-metric__value--muted">Informational</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Sources</span>
+                    <span id="tac-active-sources" class="overview-metric__value overview-metric__value--cyan">Awaiting Fusion</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Correlations</span>
+                    <span id="tac-corr-count" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Decision Recs</span>
+                    <span id="tac-rec-count" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                </div>
+
+                <p id="tac-summary-headline" class="da-result-summary" style="margin-top:12px;">
+                  Tap "Run Tactical Fusion" to correlate genuine outputs across Data Analysis, Visual Recognition, Environmental Awareness, and System Status.
+                </p>
+                <p id="tac-history-comparison" class="camera-privacy-note" style="margin-top:0;">
+                  Historical comparison becomes available after two fusion runs.
+                </p>
+
+                <div class="intel-actions-row">
+                  <button id="btn-tac-run-fusion" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Run Tactical Fusion
+                  </button>
+                  <button id="btn-tac-create-report" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Generate Report
+                  </button>
+                  <button id="btn-tac-config-toggle" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" aria-expanded="false">
+                    Configure Fusion
+                  </button>
+                </div>
+
+                <!-- 10. Intelligence Configuration Panel -->
+                <div id="tac-config-panel" class="widget-customizer-panel" hidden>
+                  <p class="camera-privacy-note" style="margin-top:0;margin-bottom:8px;">
+                    Select enabled intelligence sources, priority importance boost, and report preferences (persisted locally):
+                  </p>
+                  <div class="hud-toggles-strip" style="margin-top:0;">
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="systemStatus" checked><span>System</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="dataAnalysis" checked><span>Data Analysis</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="visualRecognition" checked><span>Vision</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="realtimeEngine" checked><span>Real-Time</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="environmentalAwareness" checked><span>Environment</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="anomalySystem" checked><span>Anomalies</span></label>
+                    <label class="hud-check-pill"><input type="checkbox" data-tac-source="notificationCenter" checked><span>Notifications</span></label>
+                  </div>
+                  <div class="rt-controls-grid">
+                    <div class="rt-control-group">
+                      <label for="select-tac-boost" class="overview-metric__label">User-Defined Priority Boost</label>
+                      <select id="select-tac-boost" class="hud-select">
+                        <option value="none">None (Balanced Rules)</option>
+                        <option value="vision">Prioritize Visual Recognition</option>
+                        <option value="analysis">Prioritize Data Analysis</option>
+                        <option value="environment">Prioritize Environmental Awareness</option>
+                      </select>
+                    </div>
+                    <div class="rt-control-group" style="justify-content:flex-end;">
+                      <label class="hud-check-pill">
+                        <input id="check-tac-include-sim" type="checkbox" checked>
+                        <span>Include clearly tagged Simulations in Reports</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3-7. Cross-Module Status Snapshot -->
+                <div class="overview-grid" style="margin-top:14px;">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Core System</span>
+                    <span id="tac-mod-system" class="overview-metric__value overview-metric__value--ready">READY</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Data Analysis</span>
+                    <span id="tac-mod-analysis" class="overview-metric__value overview-metric__value--cyan">0 done · 0 failed</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Visual Recognition</span>
+                    <span id="tac-mod-vision" class="overview-metric__value overview-metric__value--muted">IDLE · 0 obj</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Environment</span>
+                    <span id="tac-mod-env" class="overview-metric__value overview-metric__value--muted">Scanner Offline</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Anomalies</span>
+                    <span id="tac-mod-anomaly" class="overview-metric__value overview-metric__value--warn">0 active</span>
+                  </div>
+                </div>
+                <p id="tac-mod-missing" class="camera-privacy-note">
+                  Source coverage will be verified when Tactical Fusion runs.
+                </p>
+              </div>
+            </section>
+
+            <!-- 8 & 9. Data Correlation & Priority Assessment -->
+            <section class="hud-panel" aria-labelledby="tac-corr-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Rule-Based Cross-Module Synthesis</p>
+                  <h2 id="tac-corr-heading" class="hud-section-title">Correlations, Priorities &amp; Decision Support</h2>
+                </div>
+                <span class="hud-status hud-status--purple">TRANSPARENT RULES</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <h3 class="viz-title">Data Correlation Results</h3>
+                <ul id="tac-correlations-list" class="da-history-list" style="margin:8px 0 14px;" hidden></ul>
+                <p id="tac-correlations-empty" class="camera-privacy-note" style="margin:4px 0 14px;">
+                  No cross-module metadata correlations detected yet. Run Tactical Fusion after generating module activity.
+                </p>
+
+                <h3 class="viz-title">Information Priority Overview</h3>
+                <ul id="tac-priorities-list" class="recog-objects-list" style="margin:8px 0 14px;" hidden></ul>
+                <p id="tac-priorities-empty" class="camera-privacy-note" style="margin:4px 0 14px;">
+                  Priority assessments with rule explanations appear after Tactical Fusion runs.
+                </p>
+
+                <h3 class="viz-title">Informational Decision Support</h3>
+                <ul id="tac-recommendations-list" class="recog-objects-list" style="margin:8px 0 0;" hidden></ul>
+                <p id="tac-recommendations-empty" class="camera-privacy-note" style="margin:4px 0 0;">
+                  Explainable information-management recommendations appear after Tactical Fusion runs.
+                </p>
+              </div>
+            </section>
+
+            <!-- 11. Recent Intelligence Reports (IndexedDB) -->
+            <section class="hud-panel" aria-labelledby="tac-reports-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · intelligence_reports</p>
+                  <h2 id="tac-reports-heading" class="hud-section-title">Intelligence Reports</h2>
+                </div>
+                <button id="btn-tac-clear-reports" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                  Clear Reports
+                </button>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="tac-reports-list" class="da-history-list" hidden></ul>
+                <div id="tac-reports-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">▤</span>
+                  <h3 class="hud-empty-state__title">No Intelligence Reports Generated</h3>
+                  <p class="hud-empty-state__desc">
+                    Generate a structured local report to preview, export as JSON or CSV, or print — without exporting private camera imagery.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 12. Integrated Priority-Filtered Timeline (Reuses InformationTimeline) -->
+            <section class="hud-panel" aria-labelledby="tac-timeline-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Unified Phase 02 Chronology</p>
+                  <h2 id="tac-timeline-heading" class="hud-section-title">Integrated Intelligence Timeline</h2>
+                </div>
+                <select id="select-tac-timeline-priority" class="hud-select" style="width:auto;min-height:36px;" aria-label="Filter integrated timeline by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="Critical System Information">Critical System</option>
+                  <option value="High Priority">High Priority</option>
+                  <option value="Normal Priority">Normal Priority</option>
+                  <option value="Low Priority">Low Priority</option>
+                  <option value="Informational">Informational</option>
+                </select>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="tac-timeline-list" class="da-history-list" hidden></ul>
+                <div id="tac-timeline-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◇</span>
+                  <h3 class="hud-empty-state__title">No Timeline Events Matching Filter</h3>
+                  <p class="hud-empty-state__desc">
+                    Reuses the existing Information Timeline with priority classification and cross-module link counts (zero duplicate storage).
+                  </p>
+                </div>
+              </div>
+            </section>
+
             <!-- Phase 02 Milestone 03: Real-Time Intelligence Control & Dynamic HUD Configuration -->
             <section class="hud-panel" aria-labelledby="rt-dashboard-heading">
               <header class="hud-panel__header">
@@ -1695,7 +1891,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v5</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v6</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -1739,6 +1935,7 @@
                       <option value="recognition_history">Recognition History (recognition_history)</option>
                       <option value="information_timeline">Information Timeline (information_timeline)</option>
                       <option value="environment_observations">Environment Observations (environment_observations)</option>
+                      <option value="intelligence_reports">Intelligence Reports (intelligence_reports)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -1779,7 +1976,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.10.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.11.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

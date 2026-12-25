@@ -154,6 +154,12 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.ENVIRONMENT_ANOMALY_DETECTED, source: 'Environment', category: 'Warning' },
   { event: SYSTEM_EVENTS.ENVIRONMENT_ALERT_DISMISSED, source: 'Environment', category: 'Intelligence' },
   { event: SYSTEM_EVENTS.ENVIRONMENT_HISTORY_CLEARED, source: 'Environment', category: 'Storage' },
+  { event: SYSTEM_EVENTS.FUSION_COMPLETED, source: 'TacticalFusion', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.FUSION_FAILED, source: 'TacticalFusion', category: 'Error' },
+  { event: SYSTEM_EVENTS.INTELLIGENCE_CORRELATED, source: 'TacticalFusion', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.INTELLIGENCE_PRIORITY_ASSIGNED, source: 'TacticalFusion', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.INTELLIGENCE_REPORT_CREATED, source: 'ReportGenerator', category: 'Storage' },
+  { event: SYSTEM_EVENTS.INTELLIGENCE_REPORT_EXPORTED, source: 'ReportGenerator', category: 'Storage' },
 ]);
 
 export class RealTimeDataEngine {
@@ -545,6 +551,12 @@ export class RealTimeDataEngine {
         status: state.environment?.status || 'Scanner Offline',
         lastEvent: this._moduleActivity.get('Environment')?.lastEvent || 'standby',
         updatedAt: this._moduleActivity.get('Environment')?.updatedAt || '—',
+      },
+      {
+        module: 'Tactical Integration',
+        status: state.tactical?.status || 'READY',
+        lastEvent: this._moduleActivity.get('TacticalFusion')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('TacticalFusion')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

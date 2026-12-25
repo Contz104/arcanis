@@ -47,6 +47,12 @@ import { MODULE_META as sceneAnalysisMeta } from '../intelligence/scene-analysis
 import { MODULE_META as objectAwarenessMeta } from '../intelligence/object-awareness.js';
 import { MODULE_META as changeDetectionMeta } from '../intelligence/change-detection-engine.js';
 import { MODULE_META as anomalyDetectionMeta } from '../intelligence/anomaly-detection-engine.js';
+import { TacticalAnalysisEngine, MODULE_META as tacticalAnalysisMeta } from '../intelligence/tactical-analysis-engine.js';
+import { MODULE_META as intelligenceFusionMeta } from '../intelligence/intelligence-fusion-engine.js';
+import { MODULE_META as dataCorrelationMeta } from '../intelligence/data-correlation-engine.js';
+import { MODULE_META as priorityEngineMeta } from '../intelligence/priority-engine.js';
+import { MODULE_META as decisionSupportMeta } from '../intelligence/decision-support.js';
+import { MODULE_META as reportGeneratorMeta } from '../intelligence/report-generator.js';
 import { MODULE_META as detectionOverlayMeta } from '../rendering/detection-overlay.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
@@ -62,6 +68,7 @@ import { MODULE_META as dynamicHudMeta } from '../ui/dynamic-hud.js';
 import { MODULE_META as intelDashboardViewMeta } from '../ui/intelligence-dashboard-view.js';
 import { MODULE_META as environmentMapMeta } from '../ui/environment-map.js';
 import { MODULE_META as environmentViewMeta } from '../ui/environment-view.js';
+import { MODULE_META as tacticalViewMeta } from '../ui/tactical-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -191,6 +198,13 @@ export class ArcanisApp {
       eventManager: this.eventManager,
       notificationCenter: this.notificationCenter,
     });
+    this.tacticalAnalysisEngine = new TacticalAnalysisEngine({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      systemManager: this.systemManager,
+      storageService: this.storageService,
+      informationTimeline: this.informationTimeline,
+    });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -301,6 +315,12 @@ export class ArcanisApp {
       objectAwarenessMeta,
       changeDetectionMeta,
       anomalyDetectionMeta,
+      tacticalAnalysisMeta,
+      intelligenceFusionMeta,
+      dataCorrelationMeta,
+      priorityEngineMeta,
+      decisionSupportMeta,
+      reportGeneratorMeta,
       detectionOverlayMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
@@ -310,6 +330,7 @@ export class ArcanisApp {
       intelDashboardViewMeta,
       environmentMapMeta,
       environmentViewMeta,
+      tacticalViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -361,6 +382,7 @@ export class ArcanisApp {
       this.notificationCenter.init();
       await this.informationTimeline.init();
       await this.environmentalScanner.init();
+      await this.tacticalAnalysisEngine.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
@@ -466,6 +488,7 @@ export class ArcanisApp {
       notificationCenter: this.notificationCenter,
       informationTimeline: this.informationTimeline,
       environmentalScanner: this.environmentalScanner,
+      tacticalAnalysisEngine: this.tacticalAnalysisEngine,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.10.0-dev',
+  VERSION: '0.11.0-dev',
   PHASE: 'Phase 02 — Intelligence & Information',
-  MILESTONE: 'Milestone 04 — Environmental Awareness & Threat Detection',
+  MILESTONE: 'Milestone 05 — Tactical Analysis & Intelligence Integration',
 });
 
 export const PATHS = Object.freeze({
@@ -97,6 +97,53 @@ export const SYSTEM_EVENTS = Object.freeze({
   ENVIRONMENT_ANOMALY_DETECTED: 'environment:anomaly-detected',
   ENVIRONMENT_ALERT_DISMISSED: 'environment:alert-dismissed',
   ENVIRONMENT_HISTORY_CLEARED: 'environment:history-cleared',
+  FUSION_STARTED: 'fusion:started',
+  FUSION_COMPLETED: 'fusion:completed',
+  FUSION_FAILED: 'fusion:failed',
+  INTELLIGENCE_CORRELATED: 'intelligence:correlated',
+  INTELLIGENCE_PRIORITY_ASSIGNED: 'intelligence:priority-assigned',
+  INTELLIGENCE_SUMMARY_GENERATED: 'intelligence:summary-generated',
+  INTELLIGENCE_REPORT_CREATED: 'intelligence:report-created',
+  INTELLIGENCE_REPORT_EXPORTED: 'intelligence:report-exported',
+});
+
+export const PRIORITY_LEVELS = Object.freeze({
+  CRITICAL: 'Critical System Information',
+  HIGH: 'High Priority',
+  NORMAL: 'Normal Priority',
+  LOW: 'Low Priority',
+  INFORMATIONAL: 'Informational',
+});
+
+export const DEFAULT_TACTICAL_CONFIG = Object.freeze({
+  enabledSources: Object.freeze({
+    dataAnalysis: true,
+    visualRecognition: true,
+    realtimeEngine: true,
+    environmentalAwareness: true,
+    anomalySystem: true,
+    notificationCenter: true,
+    systemStatus: true,
+  }),
+  correlationWindowMs: 15_000,
+  priorityRules: Object.freeze({
+    elevateErrors: true,
+    elevateRepeatedAnomalies: true,
+    penalizeStaleMinutes: 15,
+    flagMissingSources: true,
+    userImportanceBoost: 'none', // 'none' | 'vision' | 'analysis' | 'environment'
+  }),
+  decisionRules: Object.freeze({
+    warnOnLowConfidence: true,
+    warnOnMissingSources: true,
+    warnOnConflicts: true,
+    suggestReviewOnFailures: true,
+  }),
+  reportPreferences: Object.freeze({
+    includeSimulated: true,
+    includeTimelineSample: true,
+    maxStoredReports: 25,
+  }),
 });
 
 export const ENVIRONMENT_STATUSES = Object.freeze({
@@ -713,8 +760,9 @@ export const STORAGE_KEYS = Object.freeze({
   NOTIFICATION_PREFS: 'notification_prefs_v1',
   TIMELINE_PREFS: 'timeline_prefs_v1',
   ANOMALY_RULES: 'environment_anomaly_rules_v1',
+  TACTICAL_CONFIG: 'tactical_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 5,
+  INDEXED_DB_VERSION: 6,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -727,6 +775,7 @@ export const STORAGE_STORES = Object.freeze({
   RECOGNITION_HISTORY: 'recognition_history',
   INFORMATION_TIMELINE: 'information_timeline',
   ENVIRONMENT_OBSERVATIONS: 'environment_observations',
+  INTELLIGENCE_REPORTS: 'intelligence_reports',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

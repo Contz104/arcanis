@@ -207,6 +207,18 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.ENVIRONMENT_HISTORY_CLEARED, () => {
       this.record('Environment', 'Cleared local environmental observation history.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.FUSION_COMPLETED, ({ recordCount, activeSourcesCount }) => {
+      this.record('Tactical', `Fused ${recordCount} record(s) across ${activeSourcesCount} active source(s).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_REPORT_CREATED, ({ reportId, overallPriority }) => {
+      this.record('Report', `Created report ${reportId} (${overallPriority}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_REPORT_EXPORTED, ({ reportId, format }) => {
+      this.record('Report', `Exported ${reportId} as ${String(format).toUpperCase()}.`, 'purple');
+    });
   }
 
   /**

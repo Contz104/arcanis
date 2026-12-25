@@ -74,6 +74,14 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.INTELLIGENCE_REPORTS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'createdAt', unique: false },
+      { name: 'by_priority', keyPath: 'overallPriority', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [
