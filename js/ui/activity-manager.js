@@ -268,6 +268,18 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.SELECTION_HISTORY_CLEARED, () => {
       this.record('Selection', 'Cleared local selection history.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.AR_SESSION_STARTED, ({ modeId }) => {
+      this.record('AR', `AR Interface session started (${modeId || 'standard'} mode).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.AR_SESSION_STOPPED, ({ reason }) => {
+      this.record('AR', `AR Interface session stopped (${reason || 'user'}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.AR_MODE_CHANGED, ({ label, modeId }) => {
+      this.record('AR', `AR mode switched to ${label || modeId}.`, 'info');
+    });
   }
 
   /**

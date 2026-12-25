@@ -179,6 +179,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.SELECTION_CLEARED, source: 'VisualSelection', category: 'Vision' },
   { event: SYSTEM_EVENTS.SELECTION_EXPIRED, source: 'VisualSelection', category: 'Vision' },
   { event: SYSTEM_EVENTS.SELECTION_FILTER_CHANGED, source: 'VisualSelection', category: 'Vision' },
+  { event: SYSTEM_EVENTS.AR_SESSION_STARTED, source: 'ARInterface', category: 'Vision' },
+  { event: SYSTEM_EVENTS.AR_SESSION_PAUSED, source: 'ARInterface', category: 'Vision' },
+  { event: SYSTEM_EVENTS.AR_SESSION_RESUMED, source: 'ARInterface', category: 'Vision' },
+  { event: SYSTEM_EVENTS.AR_SESSION_STOPPED, source: 'ARInterface', category: 'Vision' },
+  { event: SYSTEM_EVENTS.AR_MODE_CHANGED, source: 'ARInterface', category: 'Vision' },
 ]);
 
 export class RealTimeDataEngine {
@@ -600,6 +605,12 @@ export class RealTimeDataEngine {
         status: state.selection?.visualState || 'Unselected',
         lastEvent: this._moduleActivity.get('VisualSelection')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('VisualSelection')?.updatedAt || '—',
+      },
+      {
+        module: 'AR Interface',
+        status: state.ar?.status || 'STANDBY',
+        lastEvent: this._moduleActivity.get('ARInterface')?.lastEvent || 'standby',
+        updatedAt: this._moduleActivity.get('ARInterface')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

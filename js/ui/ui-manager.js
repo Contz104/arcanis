@@ -23,6 +23,7 @@ import { VisualPerceptionView } from './perception-view.js';
 import { DigitalOverlayView } from './overlay-view.js';
 import { VisualTrackingView } from './tracking-view.js';
 import { VisualSelectionView } from './selection-view.js';
+import { ARInterfaceView } from './ar-view.js';
 
 export class UIManager {
   /**
@@ -55,6 +56,7 @@ export class UIManager {
     overlayManager,
     trackingEngine,
     selectionEngine,
+    arEngine,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -166,6 +168,10 @@ export class UIManager {
       eventManager: this.eventManager,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.arView = new ARInterfaceView({
+      arEngine,
+      stateManager: this.appState,
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -214,6 +220,7 @@ export class UIManager {
     this.overlayView.init();
     this.trackingView.init();
     this.selectionView.init();
+    this.arView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -247,6 +254,7 @@ export class UIManager {
     this.overlayView.render(state);
     this.trackingView.render(state);
     this.selectionView.render(state);
+    this.arView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -264,6 +272,7 @@ export class UIManager {
     this.overlayView.destroy();
     this.trackingView.destroy();
     this.selectionView.destroy();
+    this.arView.destroy();
   }
 
   /**

@@ -30,6 +30,7 @@
 
 .camera-video,
 .perception-canvas,
+.ar-canvas,
 .vision-canvas {
   position: absolute;
   inset: 0;
@@ -37,6 +38,14 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+}
+
+.camera-hud-frame:fullscreen {
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
 }
 
 .camera-video {
@@ -61,8 +70,17 @@
   display: none;
 }
 
-.vision-canvas {
+.ar-canvas {
   z-index: 3;
+  pointer-events: none;
+}
+
+.ar-canvas[hidden] {
+  display: none;
+}
+
+.vision-canvas {
+  z-index: 4;
   pointer-events: auto;
   touch-action: manipulation;
 }

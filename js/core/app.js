@@ -57,6 +57,7 @@ import { VisualPerceptionManager, MODULE_META as visualPerceptionMeta } from '..
 import { DigitalOverlayManager, MODULE_META as digitalOverlayManagerMeta } from '../vision/digital-overlay-manager.js';
 import { ObjectTrackingEngine, MODULE_META as objectTrackingMeta } from '../vision/object-tracking-engine.js';
 import { ObjectSelectionEngine, MODULE_META as objectSelectionMeta } from '../vision/object-selection-engine.js';
+import { ARInterfaceEngine, MODULE_META as arInterfaceEngineMeta } from '../vision/ar-interface-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -71,6 +72,7 @@ import { MODULE_META as overlayCoordsMeta } from '../rendering/overlay-coordinat
 import { MODULE_META as infoLabelRendererMeta } from '../rendering/info-label-renderer.js';
 import { MODULE_META as overlayEngineMeta } from '../rendering/overlay-engine.js';
 import { MODULE_META as movementVisualizerMeta } from '../rendering/movement-visualizer.js';
+import { MODULE_META as arElementsRendererMeta } from '../rendering/ar-elements-renderer.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
@@ -93,6 +95,7 @@ import { MODULE_META as floatingPanelsMeta } from '../ui/floating-panels.js';
 import { MODULE_META as overlayViewMeta } from '../ui/overlay-view.js';
 import { MODULE_META as trackingViewMeta } from '../ui/tracking-view.js';
 import { MODULE_META as selectionViewMeta } from '../ui/selection-view.js';
+import { MODULE_META as arViewMeta } from '../ui/ar-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -250,6 +253,11 @@ export class ArcanisApp {
       eventManager: this.eventManager,
       storageService: this.storageService,
     });
+    this.arInterfaceEngine = new ARInterfaceEngine({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -370,6 +378,7 @@ export class ArcanisApp {
       digitalOverlayManagerMeta,
       objectTrackingMeta,
       objectSelectionMeta,
+      arInterfaceEngineMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -384,6 +393,7 @@ export class ArcanisApp {
       infoLabelRendererMeta,
       overlayEngineMeta,
       movementVisualizerMeta,
+      arElementsRendererMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
       recognitionViewMeta,
@@ -400,6 +410,7 @@ export class ArcanisApp {
       overlayViewMeta,
       trackingViewMeta,
       selectionViewMeta,
+      arViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -456,6 +467,7 @@ export class ArcanisApp {
       this.digitalOverlayManager.init();
       await this.objectTrackingEngine.init();
       await this.objectSelectionEngine.init();
+      this.arInterfaceEngine.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
@@ -566,6 +578,7 @@ export class ArcanisApp {
       overlayManager: this.digitalOverlayManager,
       trackingEngine: this.objectTrackingEngine,
       selectionEngine: this.objectSelectionEngine,
+      arEngine: this.arInterfaceEngine,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

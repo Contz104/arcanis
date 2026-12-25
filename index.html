@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.15.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.16.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1246,6 +1246,12 @@
                     hidden
                   ></canvas>
                   <canvas
+                    id="ar-canvas"
+                    class="ar-canvas"
+                    aria-hidden="true"
+                    hidden
+                  ></canvas>
+                  <canvas
                     id="vision-canvas"
                     class="vision-canvas"
                     aria-hidden="true"
@@ -1395,6 +1401,156 @@
                 </div>
                 <p class="camera-privacy-note">
                   Note: The LIVE indicator indicates an active local preview stream only. Visual Recognition below processes frames strictly on-device with zero uploads.
+                </p>
+              </div>
+            </section>
+
+            <!-- PHASE 03 MILESTONE 05: AUGMENTED REALITY INTERFACE -->
+            <section class="hud-panel" aria-labelledby="ar-interface-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 05</p>
+                  <h2 id="ar-interface-heading" class="hud-section-title">Augmented Reality Interface</h2>
+                </div>
+                <div class="da-history-item__actions">
+                  <span id="ar-mode-badge" class="hud-status hud-status--purple">Standard AR</span>
+                  <span id="ar-status-badge" class="hud-status hud-status--muted">STANDBY</span>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="ar-status-message" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  2D camera-space AR HUD overlay synchronized with live camera preview, Visual Recognition, Tracking, and Target Selection. Never fabricates 3D depth or physical distance.
+                </p>
+
+                <!-- AR Session Telemetry -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Session Duration</span>
+                    <span id="ar-session-duration" class="overview-metric__value overview-metric__value--cyan">00:00</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Camera Status</span>
+                    <span id="ar-camera-status" class="overview-metric__value overview-metric__value--muted">IDLE</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">AR Objects Rendered</span>
+                    <span id="ar-rendered-objects" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Frame Render Time</span>
+                    <span id="ar-render-ms" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                </div>
+                <p class="camera-privacy-note" style="margin-top:8px;">
+                  <strong>Active AR Elements:</strong> <span id="ar-active-elements">Inactive</span>
+                </p>
+
+                <!-- AR Session Controls -->
+                <div class="intel-actions-row">
+                  <button id="btn-ar-start" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Start AR Interface
+                  </button>
+                  <button id="btn-ar-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                    Pause
+                  </button>
+                  <button id="btn-ar-stop" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                    Stop AR
+                  </button>
+                  <button id="btn-ar-fullscreen" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Fullscreen Preview
+                  </button>
+                </div>
+
+                <!-- AR Mode Selector & Persistence -->
+                <div class="da-input-toolbar" style="margin-top:12px;">
+                  <select id="ar-mode-select" class="hud-select" aria-label="AR Interface Mode">
+                    <option value="standard">Standard AR — Markers, Labels &amp; Panels</option>
+                    <option value="intelligence">Intelligence AR — Cyan Telemetry &amp; Dots Grid</option>
+                    <option value="arcane">Arcane AR — Mystic Purple Sigils, Gold Panels &amp; Particles</option>
+                    <option value="cyber">Cyber AR — Electric Cyan Scan, Square Grid &amp; Glow</option>
+                    <option value="minimal">Minimal AR — Clean Low-Clutter Markers</option>
+                    <option value="custom">Custom AR — User Configured Layout</option>
+                  </select>
+                  <div class="intel-actions-row" style="margin-top:0;">
+                    <button id="btn-ar-save-custom" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Save Custom</button>
+                    <button id="btn-ar-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reset Defaults</button>
+                  </div>
+                </div>
+
+                <!-- AR Element & Effect Visibility Toggles -->
+                <h3 class="viz-title" style="margin-top:14px;">AR Visual Elements &amp; Effects</h3>
+                <div class="hud-toggles-strip" style="margin-top:8px;">
+                  <label class="hud-toggle-pill"><input id="ar-toggle-markers" type="checkbox" checked><span>AR Markers</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-labels" type="checkbox" checked><span>Digital Labels</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-floating-panels" type="checkbox" checked><span>Floating Panels</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-grid" type="checkbox"><span>AR Grid</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-connections" type="checkbox" checked><span>Connection Lines</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-effects" type="checkbox" checked><span>Visual Effects</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-particles" type="checkbox"><span>Particles</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-scan" type="checkbox"><span>Scan Animation</span></label>
+                  <label class="hud-toggle-pill"><input id="ar-toggle-reduced-motion" type="checkbox"><span>Reduced Motion</span></label>
+                </div>
+
+                <!-- AR Grid, Effects & Style Customization -->
+                <div class="overview-grid" style="margin-top:12px;">
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Grid Style</span></span>
+                    <select id="ar-grid-style" class="hud-select" aria-label="AR Grid Style">
+                      <option value="square">Square Tactical Grid</option>
+                      <option value="perspective">2D Perspective Grid</option>
+                      <option value="dots">Node Matrix (Dots)</option>
+                    </select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Accent Palette</span></span>
+                    <select id="ar-accent-color" class="hud-select" aria-label="AR Accent Color">
+                      <option value="#D4AF37">Arcane Gold (#D4AF37)</option>
+                      <option value="#8B5CF6">Mystic Purple (#8B5CF6)</option>
+                      <option value="#00E5FF">Electric Cyan (#00E5FF)</option>
+                      <option value="#E6E6F0">Holographic White (#E6E6F0)</option>
+                    </select>
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Grid Opacity</span><strong id="ar-grid-opacity-val">24%</strong></span>
+                    <input id="ar-grid-opacity" type="range" min="0.05" max="0.80" step="0.05" value="0.24" aria-label="AR Grid Opacity">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Grid Size</span><strong id="ar-grid-size-val">44px</strong></span>
+                    <input id="ar-grid-size" type="range" min="24" max="96" step="4" value="44" aria-label="AR Grid Size">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Effect Intensity</span><strong id="ar-effect-intensity-val">70%</strong></span>
+                    <input id="ar-effect-intensity" type="range" min="0.10" max="1.00" step="0.05" value="0.70" aria-label="AR Effect Intensity">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Animation Speed</span><strong id="ar-animation-speed-val">1.00×</strong></span>
+                    <input id="ar-animation-speed" type="range" min="0.25" max="2.00" step="0.05" value="1.00" aria-label="AR Animation Speed">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Glow Intensity</span><strong id="ar-glow-intensity-val">60%</strong></span>
+                    <input id="ar-glow-intensity" type="range" min="0.00" max="1.00" step="0.05" value="0.60" aria-label="AR Glow Intensity">
+                  </div>
+                  <div class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>HUD Opacity</span><strong id="ar-hud-opacity-val">90%</strong></span>
+                    <input id="ar-hud-opacity" type="range" min="0.20" max="1.00" step="0.05" value="0.90" aria-label="AR HUD Opacity">
+                  </div>
+                </div>
+
+                <!-- User-Defined Annotation -->
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="ar-custom-annotation" type="text" class="hud-input" maxlength="48" placeholder="Optional AR digital label annotation (e.g. Lab Bench)…">
+                  <button id="btn-ar-restore-panels" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                    Restore Hidden Panels
+                  </button>
+                </div>
+
+                <!-- Individual Floating Panel Controls -->
+                <h3 class="viz-title" style="margin-top:14px;">Per-Object Floating Panel Visibility</h3>
+                <div id="ar-panel-visibility-list" class="hud-toggles-strip" style="margin-top:8px;"></div>
+
+                <p class="camera-privacy-note" style="margin-top:10px;">
+                  <strong>Browser Limitation Notice:</strong> ARCANIS renders overlays using <strong>2D camera-space coordinate mapping</strong> (HTML5 Canvas 2D) synchronized with live detection/tracking bounding boxes. It does not claim 3D spatial anchors, physical depth estimation, or real-world distance measurement.
                 </p>
               </div>
             </section>
@@ -2585,7 +2741,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.15.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.16.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

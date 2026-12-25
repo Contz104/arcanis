@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.15.0-dev',
+  VERSION: '0.16.0-dev',
   PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 04 — Target Identification & Visual Selection',
+  MILESTONE: 'Milestone 05 — Augmented Reality Interface',
 });
 
 export const PATHS = Object.freeze({
@@ -137,6 +137,143 @@ export const SYSTEM_EVENTS = Object.freeze({
   SELECTION_FILTER_CHANGED: 'selection:filter-changed',
   SELECTION_HISTORY_SAVED: 'selection:history-saved',
   SELECTION_HISTORY_CLEARED: 'selection:history-cleared',
+  AR_SESSION_STARTED: 'ar:session-started',
+  AR_SESSION_PAUSED: 'ar:session-paused',
+  AR_SESSION_RESUMED: 'ar:session-resumed',
+  AR_SESSION_STOPPED: 'ar:session-stopped',
+  AR_MODE_CHANGED: 'ar:mode-changed',
+  AR_SETTINGS_UPDATED: 'ar:settings-updated',
+});
+
+export const DEFAULT_AR_SETTINGS = Object.freeze({
+  modeId: 'standard',
+  showMarkers: true,
+  showLabels: true,
+  showFloatingPanels: true,
+  showGrid: false,
+  gridStyle: 'square',     // 'square' | 'perspective' | 'dots'
+  gridOpacity: 0.24,       // 0.05 .. 0.80
+  gridSize: 44,            // 24 .. 96 px
+  showConnectionLines: true,
+  showEffects: true,
+  showParticles: false,
+  showScanAnimation: false,
+  effectIntensity: 0.7,    // 0.1 .. 1.0
+  animationSpeed: 1.0,     // 0.25 .. 2.0
+  glowIntensity: 0.6,      // 0 .. 1.0
+  hudOpacity: 0.9,         // 0.2 .. 1.0
+  accentColor: '#D4AF37',
+  secondaryColor: '#00E5FF',
+  reducedMotion: false,
+  customAnnotation: '',
+});
+
+export const AR_INTERFACE_MODES = Object.freeze({
+  standard: Object.freeze({
+    id: 'standard',
+    label: 'Standard AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'standard',
+      showMarkers: true,
+      showLabels: true,
+      showFloatingPanels: true,
+      showGrid: false,
+      showConnectionLines: true,
+      showParticles: false,
+      showScanAnimation: false,
+      accentColor: '#D4AF37',
+      secondaryColor: '#00E5FF',
+    }),
+  }),
+  intelligence: Object.freeze({
+    id: 'intelligence',
+    label: 'Intelligence AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'intelligence',
+      showMarkers: true,
+      showLabels: true,
+      showFloatingPanels: true,
+      showGrid: true,
+      gridStyle: 'dots',
+      gridOpacity: 0.22,
+      showConnectionLines: true,
+      showParticles: false,
+      showScanAnimation: true,
+      accentColor: '#00E5FF',
+      secondaryColor: '#D4AF37',
+    }),
+  }),
+  arcane: Object.freeze({
+    id: 'arcane',
+    label: 'Arcane AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'arcane',
+      showMarkers: true,
+      showLabels: true,
+      showFloatingPanels: true,
+      showGrid: true,
+      gridStyle: 'perspective',
+      gridOpacity: 0.2,
+      showConnectionLines: true,
+      showParticles: true,
+      showScanAnimation: true,
+      glowIntensity: 0.85,
+      accentColor: '#8B5CF6',
+      secondaryColor: '#D4AF37',
+    }),
+  }),
+  cyber: Object.freeze({
+    id: 'cyber',
+    label: 'Cyber AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'cyber',
+      showMarkers: true,
+      showLabels: true,
+      showFloatingPanels: true,
+      showGrid: true,
+      gridStyle: 'square',
+      gridOpacity: 0.28,
+      gridSize: 38,
+      showConnectionLines: true,
+      showParticles: true,
+      showScanAnimation: true,
+      glowIntensity: 0.75,
+      accentColor: '#00E5FF',
+      secondaryColor: '#8B5CF6',
+    }),
+  }),
+  minimal: Object.freeze({
+    id: 'minimal',
+    label: 'Minimal AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'minimal',
+      showMarkers: true,
+      showLabels: true,
+      showFloatingPanels: false,
+      showGrid: false,
+      showConnectionLines: false,
+      showEffects: false,
+      showParticles: false,
+      showScanAnimation: false,
+      glowIntensity: 0,
+      hudOpacity: 0.75,
+      accentColor: '#D4AF37',
+      secondaryColor: '#E6E6F0',
+    }),
+  }),
+  custom: Object.freeze({
+    id: 'custom',
+    label: 'Custom AR',
+    settings: Object.freeze({
+      ...DEFAULT_AR_SETTINGS,
+      modeId: 'custom',
+    }),
+  }),
 });
 
 export const SELECTION_STATES = Object.freeze({
@@ -1148,6 +1285,8 @@ export const STORAGE_KEYS = Object.freeze({
   OVERLAY_SETTINGS: 'digital_overlay_settings_v1',
   OVERLAY_CUSTOM_PRESET: 'digital_overlay_custom_preset_v1',
   TRACKING_CONFIG: 'visual_tracking_config_v1',
+  AR_SETTINGS: 'ar_interface_settings_v1',
+  AR_CUSTOM_MODE: 'ar_custom_mode_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
   INDEXED_DB_VERSION: 8,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
