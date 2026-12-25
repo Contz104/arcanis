@@ -20,6 +20,7 @@ import { IntelligenceDashboardView } from './intelligence-dashboard-view.js';
 import { EnvironmentalDashboardView } from './environment-view.js';
 import { TacticalIntelligenceView } from './tactical-view.js';
 import { VisualPerceptionView } from './perception-view.js';
+import { DigitalOverlayView } from './overlay-view.js';
 
 export class UIManager {
   /**
@@ -49,6 +50,7 @@ export class UIManager {
     environmentalScanner,
     tacticalAnalysisEngine,
     perceptionManager,
+    overlayManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -142,6 +144,11 @@ export class UIManager {
       stateManager: this.appState,
       eventManager: this.eventManager,
     });
+    this.overlayView = new DigitalOverlayView({
+      overlayManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -187,6 +194,7 @@ export class UIManager {
     this.dataAnalysisView.init();
     this.cameraControls.init();
     this.perceptionView.init();
+    this.overlayView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -217,6 +225,7 @@ export class UIManager {
     this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
     this.perceptionView.render(state);
+    this.overlayView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -231,6 +240,7 @@ export class UIManager {
     this.tacticalView.destroy();
     this.environmentView.destroy();
     this.perceptionView.destroy();
+    this.overlayView.destroy();
   }
 
   /**

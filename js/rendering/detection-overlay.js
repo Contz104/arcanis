@@ -8,6 +8,8 @@
  * - Uploaded static image previews (drawing image + overlays at fitted scale).
  */
 
+import { projectOverlayBox } from './overlay-coordinates.js';
+
 export const MODULE_META = Object.freeze({
   name: 'DetectionOverlay',
   milestone: 'Phase 02 — Milestone 02',
@@ -27,23 +29,8 @@ const COLORS = Object.freeze({
  * Exported for deterministic geometry testing.
  */
 export function projectBoundingBox(box, srcW, srcH, dstW, dstH, { fit = 'cover', mirrored = false } = {}) {
-  const scale =
-    fit === 'cover'
-      ? Math.max(dstW / srcW, dstH / srcH)
-      : Math.min(dstW / srcW, dstH / srcH);
-
-  const renderW = srcW * scale;
-  const renderH = srcH * scale;
-  const offsetX = (dstW - renderW) / 2;
-  const offsetY = (dstH - renderH) / 2;
-
-  const width = box.width * scale;
-  const height = box.height * scale;
-  const rawX = offsetX + box.x * scale;
-  const x = mirrored ? dstW - (rawX + width) : rawX;
-  const y = offsetY + box.y * scale;
-
-  return { x, y, width, height };
+  const projected = projectOverlayBox(box, srcW, srcH, dstW, dstH, { fit, mirrored });
+  return projected || { x: 0, y: 0, width: 0, height: 0 };
 }
 
 export class DetectionOverlay {

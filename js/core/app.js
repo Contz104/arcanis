@@ -54,12 +54,16 @@ import { MODULE_META as priorityEngineMeta } from '../intelligence/priority-engi
 import { MODULE_META as decisionSupportMeta } from '../intelligence/decision-support.js';
 import { MODULE_META as reportGeneratorMeta } from '../intelligence/report-generator.js';
 import { VisualPerceptionManager, MODULE_META as visualPerceptionMeta } from '../vision/visual-perception-manager.js';
+import { DigitalOverlayManager, MODULE_META as digitalOverlayManagerMeta } from '../vision/digital-overlay-manager.js';
 import { MODULE_META as visualProcessingMeta } from '../vision/visual-processing-engine.js';
 import { MODULE_META as imageEnhancerMeta } from '../vision/image-enhancer.js';
 import { MODULE_META as colorFilterMeta } from '../vision/color-filter-engine.js';
 import { MODULE_META as edgeDetectorMeta } from '../vision/edge-detector.js';
 import { MODULE_META as visualClarityMeta } from '../vision/visual-clarity.js';
 import { MODULE_META as detectionOverlayMeta } from '../rendering/detection-overlay.js';
+import { MODULE_META as overlayCoordsMeta } from '../rendering/overlay-coordinates.js';
+import { MODULE_META as infoLabelRendererMeta } from '../rendering/info-label-renderer.js';
+import { MODULE_META as overlayEngineMeta } from '../rendering/overlay-engine.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
 
@@ -77,6 +81,9 @@ import { MODULE_META as environmentViewMeta } from '../ui/environment-view.js';
 import { MODULE_META as tacticalViewMeta } from '../ui/tactical-view.js';
 import { MODULE_META as imageComparisonMeta } from '../ui/image-comparison.js';
 import { MODULE_META as perceptionViewMeta } from '../ui/perception-view.js';
+import { MODULE_META as visualIndicatorsMeta } from '../ui/visual-indicators.js';
+import { MODULE_META as floatingPanelsMeta } from '../ui/floating-panels.js';
+import { MODULE_META as overlayViewMeta } from '../ui/overlay-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -219,6 +226,11 @@ export class ArcanisApp {
       stateManager: this.stateManager,
       eventManager: this.eventManager,
     });
+    this.digitalOverlayManager = new DigitalOverlayManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -336,12 +348,16 @@ export class ArcanisApp {
       decisionSupportMeta,
       reportGeneratorMeta,
       visualPerceptionMeta,
+      digitalOverlayManagerMeta,
       visualProcessingMeta,
       imageEnhancerMeta,
       colorFilterMeta,
       edgeDetectorMeta,
       visualClarityMeta,
       detectionOverlayMeta,
+      overlayCoordsMeta,
+      infoLabelRendererMeta,
+      overlayEngineMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
       recognitionViewMeta,
@@ -353,6 +369,9 @@ export class ArcanisApp {
       tacticalViewMeta,
       imageComparisonMeta,
       perceptionViewMeta,
+      visualIndicatorsMeta,
+      floatingPanelsMeta,
+      overlayViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -406,6 +425,7 @@ export class ArcanisApp {
       await this.environmentalScanner.init();
       await this.tacticalAnalysisEngine.init();
       this.visualPerceptionManager.init();
+      this.digitalOverlayManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
@@ -513,6 +533,7 @@ export class ArcanisApp {
       environmentalScanner: this.environmentalScanner,
       tacticalAnalysisEngine: this.tacticalAnalysisEngine,
       perceptionManager: this.visualPerceptionManager,
+      overlayManager: this.digitalOverlayManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

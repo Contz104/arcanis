@@ -235,6 +235,14 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.PERCEPTION_PROCESSING_FAILED, ({ mode, error }) => {
       this.record('Perception', `Perception error (${mode}): ${error}`, 'error');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERLAY_PRESET_CHANGED, ({ presetId }) => {
+      this.record('Overlay', `Digital overlay preset switched to ${presetId}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERLAY_RENDERING_FAILED, ({ error }) => {
+      this.record('Overlay', `Overlay rendering error: ${error}`, 'error');
+    });
   }
 
   /**

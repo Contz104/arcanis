@@ -166,6 +166,10 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.PERCEPTION_PROFILE_CHANGED, source: 'VisualPerception', category: 'Vision' },
   { event: SYSTEM_EVENTS.PERCEPTION_IMAGE_LOADED, source: 'VisualPerception', category: 'Vision' },
   { event: SYSTEM_EVENTS.PERCEPTION_PROCESSING_FAILED, source: 'VisualPerception', category: 'Error' },
+  { event: SYSTEM_EVENTS.OVERLAY_STARTED, source: 'DigitalOverlay', category: 'Vision' },
+  { event: SYSTEM_EVENTS.OVERLAY_STOPPED, source: 'DigitalOverlay', category: 'Vision' },
+  { event: SYSTEM_EVENTS.OVERLAY_PRESET_CHANGED, source: 'DigitalOverlay', category: 'Vision' },
+  { event: SYSTEM_EVENTS.OVERLAY_RENDERING_FAILED, source: 'DigitalOverlay', category: 'Error' },
 ]);
 
 export class RealTimeDataEngine {
@@ -569,6 +573,12 @@ export class RealTimeDataEngine {
         status: state.perception?.status || 'IDLE',
         lastEvent: this._moduleActivity.get('VisualPerception')?.lastEvent || 'idle',
         updatedAt: this._moduleActivity.get('VisualPerception')?.updatedAt || '—',
+      },
+      {
+        module: 'Digital Overlay',
+        status: state.overlay?.status || 'READY',
+        lastEvent: this._moduleActivity.get('DigitalOverlay')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('DigitalOverlay')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

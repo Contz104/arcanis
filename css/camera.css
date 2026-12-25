@@ -359,3 +359,110 @@
     min-height: 180px;
   }
 }
+
+/* Digital Overlay Floating Panels & Visual Indicators (Phase 03 — Milestone 02) */
+.overlay-indicators-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-3);
+}
+
+.overlay-indicators-strip[hidden] {
+  display: none;
+}
+
+.camera-floating-panels {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(260px, 66%);
+  pointer-events: auto;
+}
+
+.camera-floating-panels[hidden] {
+  display: none;
+}
+
+.camera-floating-panels[data-position="top-left"] {
+  top: 48px;
+  left: 12px;
+}
+
+.camera-floating-panels[data-position="bottom-left"] {
+  bottom: 36px;
+  left: 12px;
+}
+
+.camera-floating-panels[data-position="bottom-right"] {
+  bottom: 36px;
+  right: 12px;
+}
+
+.floating-hud-panel {
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.82);
+  border: 1px solid var(--border-gold);
+  backdrop-filter: blur(6px);
+  color: var(--color-text-main);
+}
+
+.floating-hud-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.floating-hud-panel__title {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold);
+}
+
+.floating-hud-panel__actions {
+  display: flex;
+  gap: 3px;
+}
+
+.floating-hud-panel__btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(26, 26, 46, 0.8);
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.floating-hud-panel__body {
+  margin-top: 4px;
+}
+
+.floating-hud-panel__headline {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.floating-hud-panel__detail {
+  margin: 2px 0 0;
+  font-size: 0.66rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.floating-hud-panel__meta {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--color-text-dim);
+}

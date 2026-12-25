@@ -294,10 +294,13 @@ export class VisualRecognitionManager {
 
       const cam = this.stateManager.getSlice('camera');
       const maxDpr = getCappedDevicePixelRatio(profileId);
-      this.overlay.renderLiveOverlay(this._liveCanvas, result.objects, result.imageDimensions, {
-        mirrored: Boolean(cam.isMirrored),
-        maxDpr,
-      });
+      // Avoid double-drawing on #vision-canvas when DigitalOverlayManager owns the live overlay
+      if (!this.stateManager.getSlice('overlay')?.running) {
+        this.overlay.renderLiveOverlay(this._liveCanvas, result.objects, result.imageDimensions, {
+          mirrored: Boolean(cam.isMirrored),
+          maxDpr,
+        });
+      }
 
       if (this._liveSessionSummary) {
         this._liveSessionSummary.framesProcessed += 1;

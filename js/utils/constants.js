@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.12.0-dev',
+  VERSION: '0.13.0-dev',
   PHASE: 'Phase 03 — Vision & Perception',
-  MILESTONE: 'Milestone 01 — Enhanced Visual Perception',
+  MILESTONE: 'Milestone 02 — Digital Overlay System',
 });
 
 export const PATHS = Object.freeze({
@@ -113,6 +113,165 @@ export const SYSTEM_EVENTS = Object.freeze({
   PERCEPTION_IMAGE_LOADED: 'perception:image-loaded',
   PERCEPTION_PROCESSING_FAILED: 'perception:processing-failed',
   PERCEPTION_SETTINGS_RESET: 'perception:settings-reset',
+  OVERLAY_INITIALIZED: 'overlay:initialized',
+  OVERLAY_STARTED: 'overlay:started',
+  OVERLAY_STOPPED: 'overlay:stopped',
+  OVERLAY_UPDATED: 'overlay:updated',
+  OVERLAY_VISIBILITY_CHANGED: 'overlay:visibility-changed',
+  OVERLAY_PRESET_CHANGED: 'overlay:preset-changed',
+  OVERLAY_SETTINGS_UPDATED: 'overlay:settings-updated',
+  OVERLAY_RENDERING_FAILED: 'overlay:rendering-failed',
+});
+
+export const FLOATING_PANEL_TYPES = Object.freeze([
+  Object.freeze({ id: 'object-info', label: 'Object Information', source: 'VisualRecognitionManager' }),
+  Object.freeze({ id: 'recognition-info', label: 'Recognition Information', source: 'ObjectDetectionEngine' }),
+  Object.freeze({ id: 'environmental-summary', label: 'Environmental Summary', source: 'EnvironmentalScanner' }),
+  Object.freeze({ id: 'system-status', label: 'System Status', source: 'SystemManager' }),
+  Object.freeze({ id: 'processing-info', label: 'Processing Information', source: 'VisualPerceptionManager' }),
+  Object.freeze({ id: 'intelligence-summary', label: 'Intelligence Summary', source: 'TacticalAnalysisEngine' }),
+]);
+
+export const DEFAULT_OVERLAY_SETTINGS = Object.freeze({
+  presetId: 'standard',
+  visible: true,
+  showBoxes: true,
+  showLabels: true,
+  showObjectId: true,
+  showConfidence: true,
+  showStatus: false,
+  showTimestamp: false,
+  showPanels: true,
+  showHudOverlay: true,
+  showBottomBar: true,
+  showCornerIndicators: true,
+  showScanIndicator: false,
+  showIndicators: true,
+  opacity: 0.92,       // 0.2 .. 1.0
+  borderThickness: 2,  // 1 .. 5
+  textSize: 12,        // 10 .. 18
+  color: '#D4AF37',    // Arcane Gold default
+  secondaryColor: '#00E5FF',
+  labelBgOpacity: 0.86,
+  style: 'brackets',   // 'brackets' | 'solid' | 'cyber' | 'minimal'
+  density: 'standard', // 'compact' | 'standard' | 'detailed'
+  panelPosition: 'bottom-left', // 'top-left' | 'bottom-left' | 'bottom-right'
+  panelExpanded: false,
+  enabledPanels: Object.freeze(['object-info', 'system-status']),
+});
+
+export const OVERLAY_PRESETS = Object.freeze({
+  standard: Object.freeze({
+    id: 'standard',
+    label: 'Standard View',
+    settings: Object.freeze({ ...DEFAULT_OVERLAY_SETTINGS, presetId: 'standard' }),
+  }),
+  minimal: Object.freeze({
+    id: 'minimal',
+    label: 'Minimal View',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'minimal',
+      showObjectId: false,
+      showConfidence: false,
+      showPanels: false,
+      showBottomBar: false,
+      showCornerIndicators: false,
+      showScanIndicator: false,
+      style: 'minimal',
+      borderThickness: 1,
+      opacity: 0.75,
+      density: 'compact',
+      enabledPanels: Object.freeze([]),
+    }),
+  }),
+  intelligence: Object.freeze({
+    id: 'intelligence',
+    label: 'Intelligence View',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'intelligence',
+      showStatus: true,
+      showTimestamp: true,
+      showPanels: true,
+      panelExpanded: true,
+      density: 'detailed',
+      color: '#00E5FF',
+      secondaryColor: '#D4AF37',
+      enabledPanels: Object.freeze(['intelligence-summary', 'system-status', 'recognition-info']),
+    }),
+  }),
+  'object-recognition': Object.freeze({
+    id: 'object-recognition',
+    label: 'Object Recognition View',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'object-recognition',
+      showBoxes: true,
+      showLabels: true,
+      showObjectId: true,
+      showConfidence: true,
+      showStatus: true,
+      borderThickness: 3,
+      style: 'solid',
+      color: '#00E5FF',
+      enabledPanels: Object.freeze(['object-info', 'recognition-info']),
+    }),
+  }),
+  environmental: Object.freeze({
+    id: 'environmental',
+    label: 'Environmental View',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'environmental',
+      showScanIndicator: true,
+      showPanels: true,
+      panelExpanded: true,
+      color: '#8B5CF6',
+      secondaryColor: '#00E5FF',
+      style: 'brackets',
+      density: 'detailed',
+      enabledPanels: Object.freeze(['environmental-summary', 'object-info']),
+    }),
+  }),
+  'arcane-hud': Object.freeze({
+    id: 'arcane-hud',
+    label: 'Arcane HUD',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'arcane-hud',
+      color: '#D4AF37',
+      secondaryColor: '#8B5CF6',
+      style: 'brackets',
+      showCornerIndicators: true,
+      showScanIndicator: true,
+      showBottomBar: true,
+      borderThickness: 2,
+      enabledPanels: Object.freeze(['object-info', 'processing-info', 'system-status']),
+    }),
+  }),
+  'cyber-hud': Object.freeze({
+    id: 'cyber-hud',
+    label: 'Cyber HUD',
+    settings: Object.freeze({
+      ...DEFAULT_OVERLAY_SETTINGS,
+      presetId: 'cyber-hud',
+      color: '#00E5FF',
+      secondaryColor: '#8B5CF6',
+      style: 'cyber',
+      showCornerIndicators: true,
+      showScanIndicator: true,
+      showBottomBar: true,
+      showTimestamp: true,
+      borderThickness: 2,
+      enabledPanels: Object.freeze(['recognition-info', 'processing-info']),
+    }),
+  }),
+  custom: Object.freeze({
+    id: 'custom',
+    label: 'Custom View',
+    settings: Object.freeze({ ...DEFAULT_OVERLAY_SETTINGS, presetId: 'custom' }),
+  }),
 });
 
 export const PERCEPTION_FILTERS = Object.freeze([
@@ -911,6 +1070,8 @@ export const STORAGE_KEYS = Object.freeze({
   TACTICAL_CONFIG: 'tactical_config_v1',
   PERCEPTION_SETTINGS: 'perception_settings_v1',
   PERCEPTION_CUSTOM_PRESET: 'perception_custom_preset_v1',
+  OVERLAY_SETTINGS: 'digital_overlay_settings_v1',
+  OVERLAY_CUSTOM_PRESET: 'digital_overlay_custom_preset_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
   INDEXED_DB_VERSION: 6,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',

@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.12.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.13.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1278,6 +1278,9 @@
                   <!-- Non-Obstructive Live Recognition HUD Chip (Milestone 03) -->
                   <span id="camera-recog-hud-chip" class="camera-recog-hud-chip" hidden>AI: IDLE</span>
 
+                  <!-- Floating Contextual Information Panels (Phase 03 Milestone 02) -->
+                  <div id="camera-floating-panels" class="camera-floating-panels" data-position="bottom-left" hidden></div>
+
                   <!-- Empty / Pre-Permission Explanation State -->
                   <div id="camera-empty-state" class="camera-state-overlay">
                     <span class="camera-state-icon" aria-hidden="true">◎</span>
@@ -1308,6 +1311,9 @@
                     </button>
                   </div>
                 </div>
+
+                <!-- Reusable Visual Indicators Strip (Phase 03 Milestone 02) -->
+                <div id="overlay-visual-indicators" class="overlay-indicators-strip" role="status" aria-live="polite"></div>
 
                 <!-- Touch-Friendly Camera Controls -->
                 <div class="camera-controls-bar" role="group" aria-label="Camera Controls">
@@ -1389,6 +1395,155 @@
                 </div>
                 <p class="camera-privacy-note">
                   Note: The LIVE indicator indicates an active local preview stream only. Visual Recognition below processes frames strictly on-device with zero uploads.
+                </p>
+              </div>
+            </section>
+
+            <!-- PHASE 03 MILESTONE 02: DIGITAL OVERLAY SYSTEM DASHBOARD -->
+            <section class="hud-panel" aria-labelledby="ovl-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 02</p>
+                  <h2 id="ovl-dashboard-heading" class="hud-section-title">Digital Overlay System</h2>
+                </div>
+                <span id="ovl-status-badge" class="hud-status hud-status--ready">ACTIVE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- Overlay Rendering Readouts -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Preset</span>
+                    <span id="ovl-preset-val" class="overview-metric__value overview-metric__value--warn">Standard View</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Rendered Boxes</span>
+                    <span id="ovl-obj-count" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Canvas Size</span>
+                    <span id="ovl-canvas-size" class="overview-metric__value overview-metric__value--cyan">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Render Time</span>
+                    <span id="ovl-render-ms" class="overview-metric__value overview-metric__value--muted">0 ms</span>
+                  </div>
+                </div>
+
+                <!-- Preset & Master Controls -->
+                <div class="rt-controls-grid">
+                  <div class="rt-control-group">
+                    <label for="select-ovl-preset" class="overview-metric__label">Official Overlay Preset</label>
+                    <select id="select-ovl-preset" class="hud-select"></select>
+                  </div>
+                  <div class="rt-control-group">
+                    <label for="select-ovl-density" class="overview-metric__label">Overlay Density</label>
+                    <select id="select-ovl-density" class="hud-select">
+                      <option value="compact">Compact</option>
+                      <option value="standard" selected>Standard</option>
+                      <option value="detailed">Detailed</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-ovl-toggle-visible" type="button" class="hud-btn hud-btn--primary hud-btn--sm" aria-pressed="true">
+                    Overlay: Visible
+                  </button>
+                  <button id="btn-ovl-toggle-engine" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Stop Renderer
+                  </button>
+                  <button id="btn-ovl-save-custom" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Save Custom
+                  </button>
+                  <button id="btn-ovl-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Reset Defaults
+                  </button>
+                </div>
+
+                <!-- Bounding Box & Appearance Settings -->
+                <h3 class="viz-title" style="margin-top:16px;">Bounding Box &amp; Style Settings</h3>
+                <div class="rt-controls-grid" style="margin-top:8px;">
+                  <div class="rt-control-group">
+                    <label for="select-ovl-style" class="overview-metric__label">Box Style</label>
+                    <select id="select-ovl-style" class="hud-select">
+                      <option value="brackets">Arcane Brackets</option>
+                      <option value="solid">Solid Frame</option>
+                      <option value="cyber">Cyber Crosshair</option>
+                      <option value="minimal">Minimal Hairline</option>
+                    </select>
+                  </div>
+                  <div class="rt-control-group">
+                    <label for="select-ovl-color" class="overview-metric__label">Primary Overlay Color</label>
+                    <select id="select-ovl-color" class="hud-select">
+                      <option value="#D4AF37">Arcane Gold (#D4AF37)</option>
+                      <option value="#00E5FF">Electric Cyan (#00E5FF)</option>
+                      <option value="#8B5CF6">Mystic Purple (#8B5CF6)</option>
+                      <option value="#E6E6F0">Crystal White (#E6E6F0)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="perc-sliders-grid">
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Overlay Opacity</span><strong id="val-ovl-opacity">92%</strong></span>
+                    <input id="range-ovl-opacity" type="range" min="20" max="100" step="2" value="92">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Border Thickness</span><strong id="val-ovl-thickness">2 px</strong></span>
+                    <input id="range-ovl-thickness" type="range" min="1" max="5" step="1" value="2">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Label Text Size</span><strong id="val-ovl-text-size">12 px</strong></span>
+                    <input id="range-ovl-text-size" type="range" min="10" max="18" step="1" value="12">
+                  </label>
+                </div>
+
+                <!-- Information Label & HUD Element Toggles -->
+                <h3 class="viz-title" style="margin-top:16px;">Labels, HUD &amp; Visual Indicators</h3>
+                <div class="hud-toggles-strip">
+                  <label class="hud-check-pill"><input id="check-ovl-boxes" type="checkbox" checked><span>Bounding Boxes</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-labels" type="checkbox" checked><span>Labels</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-obj-id" type="checkbox" checked><span>Object ID</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-confidence" type="checkbox" checked><span>Confidence %</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-status" type="checkbox"><span>Status</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-timestamp" type="checkbox"><span>Timestamp</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-hud" type="checkbox" checked><span>Canvas HUD</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-bottom-bar" type="checkbox" checked><span>Bottom Bar</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-scan" type="checkbox"><span>Scan Indicator</span></label>
+                  <label class="hud-check-pill"><input id="check-ovl-indicators" type="checkbox" checked><span>Visual Indicators</span></label>
+                </div>
+
+                <!-- Floating Information Panels Settings -->
+                <h3 class="viz-title" style="margin-top:16px;">Floating Information Panels</h3>
+                <div class="rt-controls-grid" style="margin-top:8px;">
+                  <div class="rt-control-group">
+                    <label for="select-ovl-panel-pos" class="overview-metric__label">Floating Panel Position</label>
+                    <select id="select-ovl-panel-pos" class="hud-select">
+                      <option value="bottom-left">Bottom-Left</option>
+                      <option value="bottom-right">Bottom-Right</option>
+                      <option value="top-left">Top-Left</option>
+                    </select>
+                  </div>
+                  <div class="intel-actions-row" style="align-items:flex-end;margin-top:0;">
+                    <label class="hud-check-pill"><input id="check-ovl-panels" type="checkbox" checked><span>Show Panels</span></label>
+                    <label class="hud-check-pill"><input id="check-ovl-panel-expanded" type="checkbox"><span>Expanded Mode</span></label>
+                    <button id="btn-ovl-reopen-panels" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                      Reopen Closed
+                    </button>
+                  </div>
+                </div>
+
+                <div class="hud-toggles-strip" role="group" aria-label="Floating Panel Types">
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="object-info" checked><span>Object Info</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="recognition-info"><span>Recognition</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="environmental-summary"><span>Environment</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="system-status" checked><span>System Status</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="processing-info"><span>Processing</span></label>
+                  <label class="hud-check-pill"><input type="checkbox" data-ovl-panel="intelligence-summary"><span>Intelligence</span></label>
+                </div>
+                <p class="camera-privacy-note">
+                  Digital overlays render cleanly on an independent Canvas layer above both raw and visually filtered camera previews without altering the underlying camera stream.
                 </p>
               </div>
             </section>
@@ -2178,7 +2333,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.12.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.13.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>
