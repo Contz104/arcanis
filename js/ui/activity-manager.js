@@ -219,6 +219,22 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.INTELLIGENCE_REPORT_EXPORTED, ({ reportId, format }) => {
       this.record('Report', `Exported ${reportId} as ${String(format).toUpperCase()}.`, 'purple');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.PERCEPTION_STARTED, ({ performanceMode, presetId }) => {
+      this.record('Perception', `Enhanced visual perception live (${presetId}, ${performanceMode}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.PERCEPTION_STOPPED, ({ reason }) => {
+      this.record('Perception', `Enhanced visual perception stopped (${reason}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.PERCEPTION_FILTER_CHANGED, ({ filterId }) => {
+      this.record('Perception', `Visual filter changed to ${filterId}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.PERCEPTION_PROCESSING_FAILED, ({ mode, error }) => {
+      this.record('Perception', `Perception error (${mode}): ${error}`, 'error');
+    });
   }
 
   /**

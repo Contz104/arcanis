@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.11.0-dev',
-  PHASE: 'Phase 02 — Intelligence & Information',
-  MILESTONE: 'Milestone 05 — Tactical Analysis & Intelligence Integration',
+  VERSION: '0.12.0-dev',
+  PHASE: 'Phase 03 — Vision & Perception',
+  MILESTONE: 'Milestone 01 — Enhanced Visual Perception',
 });
 
 export const PATHS = Object.freeze({
@@ -105,6 +105,154 @@ export const SYSTEM_EVENTS = Object.freeze({
   INTELLIGENCE_SUMMARY_GENERATED: 'intelligence:summary-generated',
   INTELLIGENCE_REPORT_CREATED: 'intelligence:report-created',
   INTELLIGENCE_REPORT_EXPORTED: 'intelligence:report-exported',
+  PERCEPTION_STARTED: 'perception:started',
+  PERCEPTION_STOPPED: 'perception:stopped',
+  PERCEPTION_PROCESSING_UPDATED: 'perception:processing-updated',
+  PERCEPTION_FILTER_CHANGED: 'perception:filter-changed',
+  PERCEPTION_PROFILE_CHANGED: 'perception:profile-changed',
+  PERCEPTION_IMAGE_LOADED: 'perception:image-loaded',
+  PERCEPTION_PROCESSING_FAILED: 'perception:processing-failed',
+  PERCEPTION_SETTINGS_RESET: 'perception:settings-reset',
+});
+
+export const PERCEPTION_FILTERS = Object.freeze([
+  Object.freeze({ id: 'none', label: 'Original (No Filter)', group: 'Standard' }),
+  Object.freeze({ id: 'grayscale', label: 'Grayscale', group: 'Standard' }),
+  Object.freeze({ id: 'inverted', label: 'Inverted Colors', group: 'Standard' }),
+  Object.freeze({ id: 'high-contrast', label: 'High Contrast', group: 'Standard' }),
+  Object.freeze({ id: 'warm-tone', label: 'Warm Tone', group: 'Standard' }),
+  Object.freeze({ id: 'cool-tone', label: 'Cool Tone', group: 'Standard' }),
+  Object.freeze({ id: 'monochrome', label: 'Monochrome', group: 'Standard' }),
+  Object.freeze({ id: 'custom', label: 'Custom Color Adjustment', group: 'Standard' }),
+  Object.freeze({ id: 'arcane-vision', label: 'Arcane Vision (Visual Effect)', group: 'ARCANIS' }),
+  Object.freeze({ id: 'mystic-purple', label: 'Mystic Purple (Visual Effect)', group: 'ARCANIS' }),
+  Object.freeze({ id: 'cyber-cyan', label: 'Cyber Cyan (Visual Effect)', group: 'ARCANIS' }),
+  Object.freeze({ id: 'golden-spectrum', label: 'Golden Spectrum (Visual Effect)', group: 'ARCANIS' }),
+  Object.freeze({ id: 'spectral-contrast', label: 'Spectral Contrast (Visual Effect)', group: 'ARCANIS' }),
+]);
+
+export const DEFAULT_PERCEPTION_SETTINGS = Object.freeze({
+  presetId: 'natural',
+  brightness: 0,      // -100 .. 100
+  contrast: 0,        // -100 .. 100
+  saturation: 0,      // -100 .. 100
+  gamma: 1.0,         // 0.5 .. 2.2
+  exposure: 0,        // -1.5 .. 1.5
+  temperature: 0,     // -100 .. 100
+  sharpness: 0,       // 0 .. 100
+  noiseReduction: false,
+  filterId: 'none',
+  filterIntensity: 100, // 0 .. 100
+  customTint: Object.freeze({ r: 0, g: 0, b: 0 }), // -100 .. 100
+  edgeDetectionEnabled: false,
+  edgeIntensity: 60,  // 0 .. 100
+});
+
+export const PERCEPTION_PRESETS = Object.freeze({
+  natural: Object.freeze({
+    id: 'natural',
+    label: 'Natural View',
+    settings: Object.freeze({ ...DEFAULT_PERCEPTION_SETTINGS, presetId: 'natural' }),
+  }),
+  enhanced: Object.freeze({
+    id: 'enhanced',
+    label: 'Enhanced View',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'enhanced',
+      brightness: 6,
+      contrast: 18,
+      saturation: 16,
+      sharpness: 30,
+    }),
+  }),
+  'high-contrast': Object.freeze({
+    id: 'high-contrast',
+    label: 'High Contrast',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'high-contrast',
+      contrast: 45,
+      filterId: 'high-contrast',
+      filterIntensity: 85,
+      sharpness: 25,
+    }),
+  }),
+  edge: Object.freeze({
+    id: 'edge',
+    label: 'Edge View',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'edge',
+      edgeDetectionEnabled: true,
+      edgeIntensity: 75,
+      contrast: 15,
+    }),
+  }),
+  grayscale: Object.freeze({
+    id: 'grayscale',
+    label: 'Grayscale View',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'grayscale',
+      filterId: 'grayscale',
+      filterIntensity: 100,
+      contrast: 12,
+    }),
+  }),
+  cyber: Object.freeze({
+    id: 'cyber',
+    label: 'Cyber View',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'cyber',
+      filterId: 'cyber-cyan',
+      filterIntensity: 85,
+      contrast: 22,
+      sharpness: 30,
+      edgeDetectionEnabled: true,
+      edgeIntensity: 35,
+    }),
+  }),
+  arcane: Object.freeze({
+    id: 'arcane',
+    label: 'Arcane View',
+    settings: Object.freeze({
+      ...DEFAULT_PERCEPTION_SETTINGS,
+      presetId: 'arcane',
+      filterId: 'arcane-vision',
+      filterIntensity: 90,
+      contrast: 20,
+      gamma: 1.05,
+      sharpness: 20,
+    }),
+  }),
+  custom: Object.freeze({
+    id: 'custom',
+    label: 'Custom Profile',
+    settings: Object.freeze({ ...DEFAULT_PERCEPTION_SETTINGS, presetId: 'custom' }),
+  }),
+});
+
+export const PERCEPTION_PERFORMANCE_PROFILES = Object.freeze({
+  performance: Object.freeze({
+    id: 'performance',
+    label: 'Performance Mode',
+    maxDimension: 360,
+    intervalMs: 110,
+  }),
+  balanced: Object.freeze({
+    id: 'balanced',
+    label: 'Balanced Mode',
+    maxDimension: 540,
+    intervalMs: 66,
+  }),
+  quality: Object.freeze({
+    id: 'quality',
+    label: 'Quality Mode',
+    maxDimension: 720,
+    intervalMs: 40,
+  }),
 });
 
 export const PRIORITY_LEVELS = Object.freeze({
@@ -761,6 +909,8 @@ export const STORAGE_KEYS = Object.freeze({
   TIMELINE_PREFS: 'timeline_prefs_v1',
   ANOMALY_RULES: 'environment_anomaly_rules_v1',
   TACTICAL_CONFIG: 'tactical_config_v1',
+  PERCEPTION_SETTINGS: 'perception_settings_v1',
+  PERCEPTION_CUSTOM_PRESET: 'perception_custom_preset_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
   INDEXED_DB_VERSION: 6,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',

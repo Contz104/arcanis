@@ -160,6 +160,12 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.INTELLIGENCE_PRIORITY_ASSIGNED, source: 'TacticalFusion', category: 'Intelligence' },
   { event: SYSTEM_EVENTS.INTELLIGENCE_REPORT_CREATED, source: 'ReportGenerator', category: 'Storage' },
   { event: SYSTEM_EVENTS.INTELLIGENCE_REPORT_EXPORTED, source: 'ReportGenerator', category: 'Storage' },
+  { event: SYSTEM_EVENTS.PERCEPTION_STARTED, source: 'VisualPerception', category: 'Vision' },
+  { event: SYSTEM_EVENTS.PERCEPTION_STOPPED, source: 'VisualPerception', category: 'Vision' },
+  { event: SYSTEM_EVENTS.PERCEPTION_FILTER_CHANGED, source: 'VisualPerception', category: 'Vision' },
+  { event: SYSTEM_EVENTS.PERCEPTION_PROFILE_CHANGED, source: 'VisualPerception', category: 'Vision' },
+  { event: SYSTEM_EVENTS.PERCEPTION_IMAGE_LOADED, source: 'VisualPerception', category: 'Vision' },
+  { event: SYSTEM_EVENTS.PERCEPTION_PROCESSING_FAILED, source: 'VisualPerception', category: 'Error' },
 ]);
 
 export class RealTimeDataEngine {
@@ -557,6 +563,12 @@ export class RealTimeDataEngine {
         status: state.tactical?.status || 'READY',
         lastEvent: this._moduleActivity.get('TacticalFusion')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('TacticalFusion')?.updatedAt || '—',
+      },
+      {
+        module: 'Visual Perception',
+        status: state.perception?.status || 'IDLE',
+        lastEvent: this._moduleActivity.get('VisualPerception')?.lastEvent || 'idle',
+        updatedAt: this._moduleActivity.get('VisualPerception')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

@@ -19,6 +19,7 @@ import { DynamicHUD } from './dynamic-hud.js';
 import { IntelligenceDashboardView } from './intelligence-dashboard-view.js';
 import { EnvironmentalDashboardView } from './environment-view.js';
 import { TacticalIntelligenceView } from './tactical-view.js';
+import { VisualPerceptionView } from './perception-view.js';
 
 export class UIManager {
   /**
@@ -47,6 +48,7 @@ export class UIManager {
     informationTimeline,
     environmentalScanner,
     tacticalAnalysisEngine,
+    perceptionManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -135,6 +137,11 @@ export class UIManager {
       modalManager: this.modalManager,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.perceptionView = new VisualPerceptionView({
+      perceptionManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -179,6 +186,7 @@ export class UIManager {
     this.intelligenceView.init();
     this.dataAnalysisView.init();
     this.cameraControls.init();
+    this.perceptionView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -208,6 +216,7 @@ export class UIManager {
     this.intelligenceView.render(state);
     this.dataAnalysisView.render(state);
     this.cameraControls.render(state);
+    this.perceptionView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -221,6 +230,7 @@ export class UIManager {
     this.intelligenceDashboardView.destroy();
     this.tacticalView.destroy();
     this.environmentView.destroy();
+    this.perceptionView.destroy();
   }
 
   /**

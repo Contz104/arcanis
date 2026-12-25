@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.11.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.12.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -1240,6 +1240,12 @@
                     playsinline
                   ></video>
                   <canvas
+                    id="perception-canvas"
+                    class="perception-canvas"
+                    aria-hidden="true"
+                    hidden
+                  ></canvas>
+                  <canvas
                     id="vision-canvas"
                     class="vision-canvas"
                     aria-hidden="true"
@@ -1384,6 +1390,202 @@
                 <p class="camera-privacy-note">
                   Note: The LIVE indicator indicates an active local preview stream only. Visual Recognition below processes frames strictly on-device with zero uploads.
                 </p>
+              </div>
+            </section>
+
+            <!-- PHASE 03 MILESTONE 01: ENHANCED VISUAL PERCEPTION DASHBOARD -->
+            <section class="hud-panel" aria-labelledby="perc-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 03 · Milestone 01</p>
+                  <h2 id="perc-dashboard-heading" class="hud-section-title">Enhanced Visual Perception</h2>
+                </div>
+                <span id="perc-status-badge" class="hud-status hud-status--muted">IDLE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <!-- Processing Telemetry -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Profile</span>
+                    <span id="perc-preset-val" class="overview-metric__value overview-metric__value--warn">Natural View</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Processing Res</span>
+                    <span id="perc-res-val" class="overview-metric__value overview-metric__value--cyan">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Frame Latency</span>
+                    <span id="perc-ms-val" class="overview-metric__value overview-metric__value--cyan">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Effective Rate</span>
+                    <span id="perc-fps-val" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                </div>
+
+                <div id="perc-error-banner" class="camera-error-box" role="alert" style="margin-top:12px;" hidden></div>
+
+                <!-- Live Camera Processing Controls & Profiles -->
+                <div class="rt-controls-grid">
+                  <div class="rt-control-group">
+                    <label for="select-perc-perf-mode" class="overview-metric__label">Processing Performance Mode</label>
+                    <select id="select-perc-perf-mode" class="hud-select">
+                      <option value="performance">Performance Mode (360px cap)</option>
+                      <option value="balanced" selected>Balanced Mode (540px cap)</option>
+                      <option value="quality">Quality Mode (720px cap)</option>
+                    </select>
+                  </div>
+                  <div class="rt-control-group">
+                    <label for="select-perc-preset" class="overview-metric__label">Visual Processing Profile</label>
+                    <select id="select-perc-preset" class="hud-select"></select>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row">
+                  <button id="btn-perc-start" type="button" class="hud-btn hud-btn--primary hud-btn--sm" disabled>
+                    Enable Live Processing
+                  </button>
+                  <button id="btn-perc-pause" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>
+                    Pause
+                  </button>
+                  <button id="btn-perc-stop" type="button" class="hud-btn camera-btn--danger hud-btn--sm" disabled>
+                    Stop
+                  </button>
+                  <button id="btn-perc-save-custom" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Save Custom
+                  </button>
+                  <button id="btn-perc-reset-all" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                    Reset All
+                  </button>
+                </div>
+
+                <!-- Image Enhancement Sliders -->
+                <h3 class="viz-title" style="margin-top:16px;">Image Enhancement Controls</h3>
+                <div class="perc-sliders-grid">
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Brightness</span><strong id="val-perc-brightness">0</strong></span>
+                    <input id="range-perc-brightness" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Contrast</span><strong id="val-perc-contrast">0</strong></span>
+                    <input id="range-perc-contrast" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Saturation</span><strong id="val-perc-saturation">0</strong></span>
+                    <input id="range-perc-saturation" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Gamma</span><strong id="val-perc-gamma">1.00</strong></span>
+                    <input id="range-perc-gamma" type="range" min="0.5" max="2.2" step="0.05" value="1">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Display Exposure</span><strong id="val-perc-exposure">0.0</strong></span>
+                    <input id="range-perc-exposure" type="range" min="-1.5" max="1.5" step="0.1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Color Temperature</span><strong id="val-perc-temp">0</strong></span>
+                    <input id="range-perc-temp" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                </div>
+
+                <!-- Color Filters -->
+                <h3 class="viz-title" style="margin-top:16px;">Grayscale &amp; Color Filters</h3>
+                <div class="rt-controls-grid" style="margin-top:8px;">
+                  <div class="rt-control-group">
+                    <label for="select-perc-filter" class="overview-metric__label">Color Filter</label>
+                    <select id="select-perc-filter" class="hud-select"></select>
+                  </div>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Filter Intensity</span><strong id="val-perc-filter-intensity">100%</strong></span>
+                    <input id="range-perc-filter-intensity" type="range" min="0" max="100" step="1" value="100">
+                  </label>
+                </div>
+
+                <div id="perc-custom-tint-box" class="perc-sliders-grid" style="margin-top:10px;" hidden>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Custom Red Channel</span></span>
+                    <input id="range-perc-tint-r" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Custom Green Channel</span></span>
+                    <input id="range-perc-tint-g" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Custom Blue Channel</span></span>
+                    <input id="range-perc-tint-b" type="range" min="-100" max="100" step="1" value="0">
+                  </label>
+                </div>
+
+                <!-- Visual Clarity & Sobel Edge Detection -->
+                <h3 class="viz-title" style="margin-top:16px;">Visual Clarity &amp; Sobel Edge Detection</h3>
+                <div class="perc-sliders-grid" style="margin-top:8px;">
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Sharpening</span><strong id="val-perc-sharpness">0%</strong></span>
+                    <input id="range-perc-sharpness" type="range" min="0" max="100" step="1" value="0">
+                  </label>
+                  <label class="perc-slider-row">
+                    <span class="perc-slider-row__head"><span>Sobel Edge Intensity</span><strong id="val-perc-edge-intensity">60%</strong></span>
+                    <input id="range-perc-edge-intensity" type="range" min="0" max="100" step="1" value="60">
+                  </label>
+                </div>
+                <div class="hud-toggles-strip">
+                  <label class="hud-check-pill"><input id="check-perc-edge" type="checkbox"><span>Enable Sobel Edge Detection</span></label>
+                  <label class="hud-check-pill"><input id="check-perc-denoise" type="checkbox"><span>Lightweight Noise Reduction</span></label>
+                </div>
+                <p class="camera-privacy-note">
+                  Visual effects note: Color filters and sharpening adjust local display contrast only (not genuine thermal, medical, or night-vision optics). Sobel edge detection highlights brightness gradients and does not automatically identify objects.
+                </p>
+
+                <!-- Uploaded Image Processing & Original vs Processed Comparison -->
+                <h3 class="viz-title" style="margin-top:16px;">Image Upload Processing &amp; Comparison</h3>
+                <div class="intel-actions-row" style="margin-top:8px;">
+                  <button id="btn-perc-upload-img" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Upload Image
+                  </button>
+                  <input id="input-perc-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+                  <button id="btn-perc-download-img" type="button" class="hud-btn hud-btn--primary hud-btn--sm" disabled>
+                    Download Processed PNG
+                  </button>
+                  <button id="btn-perc-clear-img" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>
+                    Clear Image
+                  </button>
+                </div>
+
+                <div id="perc-compare-empty" class="hud-empty-state" style="margin-top:12px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◈</span>
+                  <h4 class="hud-empty-state__title">No Image Uploaded for Perception Lab</h4>
+                  <p class="hud-empty-state__desc">
+                    Upload a local JPEG, PNG, WebP, GIF, or BMP image to compare Original vs. Processed output side-by-side or with an interactive split slider. Processed 100% locally.
+                  </p>
+                </div>
+
+                <div id="perc-compare-wrap" class="perc-compare-wrap" hidden>
+                  <div class="intel-actions-row" style="margin-top:10px;margin-bottom:10px;">
+                    <button id="btn-perc-compare-mode" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                      Switch to Slider View
+                    </button>
+                    <button id="btn-perc-compare-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">
+                      Reset Comparison
+                    </button>
+                  </div>
+
+                  <div id="perc-compare-stage" class="perc-compare-stage" data-compare-mode="side-by-side">
+                    <figure class="perc-compare-pane perc-compare-pane--original">
+                      <figcaption class="perc-compare-caption">Original</figcaption>
+                      <canvas id="perc-original-canvas" class="perc-compare-canvas"></canvas>
+                    </figure>
+                    <figure id="perc-compare-processed-layer" class="perc-compare-pane perc-compare-pane--processed">
+                      <figcaption class="perc-compare-caption">Processed</figcaption>
+                      <canvas id="perc-processed-canvas" class="perc-compare-canvas"></canvas>
+                    </figure>
+                  </div>
+
+                  <div id="perc-compare-slider-wrap" class="perc-slider-row" style="margin-top:10px;" hidden>
+                    <span class="perc-slider-row__head"><span>Comparison Split</span><strong id="val-perc-compare-slider">Split: 50% Processed</strong></span>
+                    <input id="range-perc-compare-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Original vs Processed split slider">
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -1976,7 +2178,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.11.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.12.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

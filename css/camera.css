@@ -29,6 +29,7 @@
 }
 
 .camera-video,
+.perception-canvas,
 .vision-canvas {
   position: absolute;
   inset: 0;
@@ -52,8 +53,16 @@
   transform: scaleX(-1);
 }
 
-.vision-canvas {
+.perception-canvas {
   z-index: 2;
+}
+
+.perception-canvas[hidden] {
+  display: none;
+}
+
+.vision-canvas {
+  z-index: 3;
 }
 
 /* Four Subtle Arcane Gold Corner Brackets */

@@ -53,6 +53,12 @@ import { MODULE_META as dataCorrelationMeta } from '../intelligence/data-correla
 import { MODULE_META as priorityEngineMeta } from '../intelligence/priority-engine.js';
 import { MODULE_META as decisionSupportMeta } from '../intelligence/decision-support.js';
 import { MODULE_META as reportGeneratorMeta } from '../intelligence/report-generator.js';
+import { VisualPerceptionManager, MODULE_META as visualPerceptionMeta } from '../vision/visual-perception-manager.js';
+import { MODULE_META as visualProcessingMeta } from '../vision/visual-processing-engine.js';
+import { MODULE_META as imageEnhancerMeta } from '../vision/image-enhancer.js';
+import { MODULE_META as colorFilterMeta } from '../vision/color-filter-engine.js';
+import { MODULE_META as edgeDetectorMeta } from '../vision/edge-detector.js';
+import { MODULE_META as visualClarityMeta } from '../vision/visual-clarity.js';
 import { MODULE_META as detectionOverlayMeta } from '../rendering/detection-overlay.js';
 import { CameraManager, MODULE_META as cameraManagerMeta } from '../camera/camera-manager.js';
 import { MODULE_META as cameraControlsMeta } from '../camera/camera-controls.js';
@@ -69,6 +75,8 @@ import { MODULE_META as intelDashboardViewMeta } from '../ui/intelligence-dashbo
 import { MODULE_META as environmentMapMeta } from '../ui/environment-map.js';
 import { MODULE_META as environmentViewMeta } from '../ui/environment-view.js';
 import { MODULE_META as tacticalViewMeta } from '../ui/tactical-view.js';
+import { MODULE_META as imageComparisonMeta } from '../ui/image-comparison.js';
+import { MODULE_META as perceptionViewMeta } from '../ui/perception-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 // Staged architectural modules (verified for valid imports; NOT activated early)
@@ -205,6 +213,12 @@ export class ArcanisApp {
       storageService: this.storageService,
       informationTimeline: this.informationTimeline,
     });
+    this.visualPerceptionManager = new VisualPerceptionManager({
+      cameraManager: this.cameraManager,
+      storageService: this.storageService,
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+    });
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -321,6 +335,12 @@ export class ArcanisApp {
       priorityEngineMeta,
       decisionSupportMeta,
       reportGeneratorMeta,
+      visualPerceptionMeta,
+      visualProcessingMeta,
+      imageEnhancerMeta,
+      colorFilterMeta,
+      edgeDetectorMeta,
+      visualClarityMeta,
       detectionOverlayMeta,
       intelligenceViewMeta,
       dataAnalysisViewMeta,
@@ -331,6 +351,8 @@ export class ArcanisApp {
       environmentMapMeta,
       environmentViewMeta,
       tacticalViewMeta,
+      imageComparisonMeta,
+      perceptionViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -383,6 +405,7 @@ export class ArcanisApp {
       await this.informationTimeline.init();
       await this.environmentalScanner.init();
       await this.tacticalAnalysisEngine.init();
+      this.visualPerceptionManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('intelligence', { initialized: true });
@@ -489,6 +512,7 @@ export class ArcanisApp {
       informationTimeline: this.informationTimeline,
       environmentalScanner: this.environmentalScanner,
       tacticalAnalysisEngine: this.tacticalAnalysisEngine,
+      perceptionManager: this.visualPerceptionManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });
