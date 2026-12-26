@@ -314,6 +314,26 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.COMM_LOG_CLEARED, () => {
       this.record('Comms', 'Cleared local agent communication logs.', 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.REMOTE_PAIRING_CONFIRMED, ({ displayName, deviceId }) => {
+      this.record('Remote', `Paired with remote device ${displayName || deviceId}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.REMOTE_PAIRING_REVOKED, ({ deviceId }) => {
+      this.record('Remote', `Revoked remote pairing for ${deviceId}.`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.REMOTE_CONNECTED, ({ deviceId }) => {
+      this.record('Remote', `Remote device connected (${deviceId}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.REMOTE_DISCONNECTED, ({ deviceId }) => {
+      this.record('Remote', `Remote device disconnected (${deviceId}).`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.REMOTE_DIAGNOSTICS_COMPLETED, ({ overallHealth }) => {
+      this.record('Remote', `Remote network diagnostics completed (${overallHealth}).`, 'info');
+    });
   }
 
   /**

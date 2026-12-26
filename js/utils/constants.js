@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.18.0-dev',
+  VERSION: '0.19.0-dev',
   PHASE: 'Phase 04 — Communication',
-  MILESTONE: 'Milestone 01 — Agent Communication',
+  MILESTONE: 'Milestone 02 — Remote Communication',
 });
 
 export const PATHS = Object.freeze({
@@ -162,6 +162,65 @@ export const SYSTEM_EVENTS = Object.freeze({
   COMM_LOG_CLEARED: 'comm:log-cleared',
   COMM_DIAGNOSTICS_COMPLETED: 'comm:diagnostics-completed',
   COMM_SHUTDOWN: 'comm:shutdown',
+  REMOTE_DEVICE_REGISTERED: 'remote:device-registered',
+  REMOTE_DEVICE_UPDATED: 'remote:device-updated',
+  REMOTE_DEVICE_REMOVED: 'remote:device-removed',
+  REMOTE_PAIRING_CREATED: 'remote:pairing-created',
+  REMOTE_PAIRING_CONFIRMED: 'remote:pairing-confirmed',
+  REMOTE_PAIRING_REVOKED: 'remote:pairing-revoked',
+  REMOTE_CONNECTED: 'remote:connected',
+  REMOTE_DISCONNECTED: 'remote:disconnected',
+  REMOTE_RECONNECTING: 'remote:reconnecting',
+  REMOTE_MESSAGE_SENT: 'remote:message-sent',
+  REMOTE_MESSAGE_RECEIVED: 'remote:message-received',
+  REMOTE_MESSAGE_ACK: 'remote:message-ack',
+  REMOTE_MESSAGE_QUEUED: 'remote:message-queued',
+  REMOTE_ERROR: 'remote:error',
+  REMOTE_DIAGNOSTICS_COMPLETED: 'remote:diagnostics-completed',
+});
+
+export const DEVICE_STATES = Object.freeze({
+  DISCONNECTED: 'Disconnected',
+  DISCOVERING: 'Discovering',
+  PAIRING: 'Pairing',
+  CONNECTING: 'Connecting',
+  CONNECTED: 'Connected',
+  RECONNECTING: 'Reconnecting',
+  CONNECTION_FAILED: 'Connection Failed',
+});
+
+export const PAIRING_STATUSES = Object.freeze({
+  UNPAIRED: 'Unpaired',
+  PENDING_CONFIRMATION: 'Pending Confirmation',
+  PAIRED: 'Paired',
+  REVOKED: 'Revoked',
+  EXPIRED: 'Expired',
+});
+
+export const REMOTE_TRANSPORT_MODES = Object.freeze({
+  WEBRTC_MANUAL: 'webrtc-manual',
+  WSS_SIGNALING: 'wss-signaling',
+  LOCAL_SESSION: 'local-session',
+});
+
+export const DEFAULT_DEVICE_PERMISSIONS = Object.freeze({
+  canSendMessages: true,
+  canReceiveMessages: true,
+  canShareInfo: false,
+  canReceiveNotifications: true,
+  canRequestSync: false,
+});
+
+export const DEFAULT_REMOTE_CONFIG = Object.freeze({
+  reconnectIntervalMs: 3000,
+  maxReconnectAttempts: 3,
+  heartbeatIntervalMs: 15000,
+  connectionTimeoutMs: 10000,
+  pairingExpiryMs: 180000,
+  queueExpiryMs: 300000,
+  maxMessageBytes: 16384,
+  signalingUrl: '',
+  signalingEnabled: false,
 });
 
 export const AGENT_STATES = Object.freeze({
@@ -1369,8 +1428,10 @@ export const STORAGE_KEYS = Object.freeze({
   AR_CUSTOM_MODE: 'ar_custom_mode_v1',
   VISION_FEEDBACK_SETTINGS: 'vision_feedback_settings_v1',
   COMM_CONFIG: 'comm_config_v1',
+  REMOTE_CONFIG: 'remote_comm_config_v1',
+  DEVICE_IDENTITY: 'arcanis_device_identity_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 9,
+  INDEXED_DB_VERSION: 10,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1387,6 +1448,8 @@ export const STORAGE_STORES = Object.freeze({
   TRACKING_HISTORY: 'tracking_history',
   SELECTION_HISTORY: 'selection_history',
   COMMUNICATION_LOGS: 'communication_logs',
+  REMOTE_DEVICES: 'remote_devices',
+  REMOTE_QUEUE: 'remote_queue',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

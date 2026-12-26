@@ -82,14 +82,15 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.18.0-dev`
-- **Current Stage:** `Phase 04 — Communication (Milestone 01 Complete)`
+- **Current Version:** `0.19.0-dev`
+- **Current Stage:** `Phase 04 — Communication (Milestone 02 Complete)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
   - `Phase 03 (Milestones 01–06)` — Enhanced Visual Perception, Digital Overlay System, Visual Information Tracking, Target Identification & Visual Selection, Augmented Reality Interface, Advanced Visual Feedback & Unified Vision Hub
-  - `Phase 04 · Milestone 01` — Agent Communication (`AgentRegistry` for real internal module agents, `InternalMessageEngine` with 9 structured message types, strict validation, byte size limit, priority, ack/timeout, duplicate guard & error isolation, `AgentCommunicationProtocol`, `CommunicationLogManager` on IndexedDB `v9` `communication_logs`, `BuiltinAgentAdapters` synced live with existing modules, Communication Hub UI & Diagnostics)
-- **Next Milestone:** `Phase 04 · Milestone 02 — Remote Communication` (awaiting explicit approval)
+  - `Phase 04 · Milestone 01` — Agent Communication (`AgentRegistry`, `InternalMessageEngine`, `AgentCommunicationProtocol`, `CommunicationLogManager` on IndexedDB `v9`, `BuiltinAgentAdapters`, Communication Hub UI & Diagnostics)
+  - `Phase 04 · Milestone 02` — Remote Communication (`QRCodeCodec` ISO/IEC 18004 pure Vanilla QR generator + `BarcodeDetector` scanner, `RemoteDeviceRegistry` on IndexedDB `v10`, `DevicePairingManager` for QR/Code/Manual pairing with expiry & mutual confirmation, `RemoteConnectionEngine` with WebRTC `RTCDataChannel` P2P manual SDP handshake + optional free WSS signaling adapter + `BroadcastChannel` multi-session transport, `RemoteCommunicationManager` with granular device permissions, hardware-activation hard-blocks, duplicate/replay guard, offline IndexedDB queue & Network Diagnostics)
+- **Next Milestone:** `Phase 04 · Milestone 03 — Information Sharing` (awaiting explicit approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

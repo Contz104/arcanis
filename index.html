@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.18.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.19.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -2753,6 +2753,284 @@
               </div>
             </section>
 
+            <!-- PHASE 04 MILESTONE 02: REMOTE COMMUNICATION HUB -->
+            <section class="hud-panel" aria-labelledby="rem-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 04 · Milestone 02 · Cross-Device Network</p>
+                  <h2 id="rem-dashboard-heading" class="hud-section-title">Remote Communication &amp; Device Pairing</h2>
+                </div>
+                <span id="rem-signaling-badge" class="hud-status hud-status--muted">SIGNALING: NOT CONFIGURED</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="rem-status-feedback" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Connect ARCANIS installations across Android &amp; Desktop using free WebRTC DataChannels (manual Offer/Answer exchange requires zero server), Same-Origin Session Channel, or an optional user-hosted free WSS signaling server.
+                </p>
+
+                <!-- Local Device Identity Bar -->
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Local Device ID</span>
+                    <span id="rem-local-device-id" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    <span id="rem-local-platform" class="camera-privacy-note" style="margin-top:2px;">Detecting…</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Measured Connection Quality</span>
+                    <span id="rem-quality-readout" class="overview-metric__value overview-metric__value--muted">Unavailable</span>
+                    <span class="camera-privacy-note" style="margin-top:2px;">Last Comm: <strong id="rem-last-comm">—</strong></span>
+                  </div>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:10px;">
+                  <input id="rem-local-name-input" type="text" class="hud-input" maxlength="40" placeholder="Local Device Display Name…" aria-label="Local Device Display Name">
+                  <button id="btn-rem-save-name" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Save Name</button>
+                </div>
+
+                <!-- 8-Card Balanced Remote KPI Grid -->
+                <div class="overview-grid" style="margin-top:12px;">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Registered Devices</span>
+                    <span id="rem-stat-registered" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Connected Devices</span>
+                    <span id="rem-stat-connected" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Disconnected Devices</span>
+                    <span id="rem-stat-disconnected" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Connections</span>
+                    <span id="rem-stat-active" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Incoming Messages</span>
+                    <span id="rem-stat-incoming" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Outgoing Messages</span>
+                    <span id="rem-stat-outgoing" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Offline Queue</span>
+                    <span id="rem-stat-queued" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Connection Errors</span>
+                    <span id="rem-stat-errors" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Secure Device Pairing (QR Code, Pairing Code, Manual + Mutual Confirmation) -->
+            <section class="hud-panel" aria-labelledby="rem-pairing-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Temporary Expiring Credentials · Zero Permanent Secrets</p>
+                  <h2 id="rem-pairing-heading" class="hud-section-title">Device Pairing System</h2>
+                </div>
+                <span id="rem-pairing-expiry" class="hud-status hud-status--muted">NO ACTIVE CODE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="intel-actions-row" style="margin-top:0;">
+                  <button id="btn-rem-generate-pairing" type="button" class="hud-btn hud-btn--primary hud-btn--sm">
+                    Generate QR &amp; Pairing Code
+                  </button>
+                  <button id="btn-rem-scan-qr" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Scan QR via Camera
+                  </button>
+                </div>
+
+                <div class="overview-grid" style="margin-top:12px;">
+                  <div class="overview-metric" style="align-items:center;">
+                    <span class="overview-metric__label">Scannable Pairing QR (ISO 18004)</span>
+                    <canvas id="rem-qr-canvas" width="180" height="180" style="margin-top:8px;border-radius:8px;background:#fff;max-width:180px;" aria-label="Temporary ARCANIS pairing QR code"></canvas>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Temporary Pairing Code</span>
+                    <span id="rem-pairing-code" class="overview-metric__value overview-metric__value--warn">—</span>
+                    <label for="rem-qr-payload-text" class="camera-privacy-note" style="margin-top:6px;">Shareable QR Payload String:</label>
+                    <input id="rem-qr-payload-text" type="text" class="hud-input" readonly placeholder="Generate a code to view payload…">
+                  </div>
+                </div>
+
+                <!-- Submit Scanned/Pasted QR String -->
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="rem-submit-qr-input" type="text" class="hud-input" placeholder="Paste scanned ARCANIS-PAIR:v1:... string from remote device…">
+                  <button id="btn-rem-submit-qr" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Validate QR Payload</button>
+                </div>
+
+                <!-- Manual Pairing -->
+                <h3 class="viz-title" style="margin-top:14px;">Manual Device Pairing</h3>
+                <div class="overview-grid" style="margin-top:8px;">
+                  <input id="rem-manual-dev-id" type="text" class="hud-input" placeholder="Remote Device ID (e.g. ARC-7K4M2P)">
+                  <input id="rem-manual-dev-name" type="text" class="hud-input" placeholder="Display Name (e.g. Pixel Android)">
+                  <select id="rem-manual-transport" class="hud-select" aria-label="Remote Transport Mode">
+                    <option value="webrtc-manual">WebRTC DataChannel (Manual Offer/Answer · Zero Server)</option>
+                    <option value="local-session">Same-Origin Session Channel (Two Browser Tabs)</option>
+                    <option value="wss-signaling">Optional Free WSS Signaling Server</option>
+                  </select>
+                  <input id="rem-manual-code" type="text" class="hud-input" placeholder="Optional Pairing Code (ARC-XXXX-XX)">
+                </div>
+                <div class="intel-actions-row">
+                  <button id="btn-rem-manual-pair" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
+                    Stage Manual Pairing
+                  </button>
+                </div>
+
+                <!-- Mutual Confirmation Required -->
+                <div id="rem-pending-confirmations-box" class="widget-customizer-panel" style="margin-top:12px;" hidden>
+                  <h3 class="viz-title" style="margin-top:0;">Pending Mutual Pairing Confirmations</h3>
+                  <ul id="rem-pending-list" class="da-history-list" style="margin-top:8px;"></ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- Registered Devices, Permissions & WebRTC/Signaling Connection Panel -->
+            <section class="hud-panel" aria-labelledby="rem-devices-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · remote_devices</p>
+                  <h2 id="rem-devices-heading" class="hud-section-title">Registered Devices &amp; Permissions</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <ul id="rem-devices-list" class="da-history-list" hidden></ul>
+                <div id="rem-devices-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◇</span>
+                  <h3 class="hud-empty-state__title">No Remote Devices Paired</h3>
+                  <p class="hud-empty-state__desc">Pair another ARCANIS device using QR Code, Pairing Code, or Manual Pairing above.</p>
+                </div>
+
+                <!-- Selected Device Details & Granular Permissions -->
+                <div class="widget-customizer-panel" style="margin-top:14px;">
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div>
+                      <p class="hud-section-eyebrow">Selected Device Permissions</p>
+                      <h3 id="rem-detail-name" class="hud-section-title" style="font-size:0.98rem;">Device Inspector</h3>
+                    </div>
+                    <span id="rem-detail-status" class="hud-status hud-status--muted">NONE</span>
+                  </div>
+
+                  <div id="rem-device-details-empty" class="hud-empty-state" style="margin-top:8px;">
+                    <p class="hud-empty-state__desc">Select <strong>Details &amp; Perms</strong> on any paired device to inspect metadata and control permissions.</p>
+                  </div>
+
+                  <div id="rem-device-details" hidden>
+                    <div class="overview-grid" style="margin-top:10px;">
+                      <div class="overview-metric"><span class="overview-metric__label">Device ID</span><span id="rem-detail-id" class="overview-metric__value overview-metric__value--cyan">—</span></div>
+                      <div class="overview-metric"><span class="overview-metric__label">Pairing Status</span><span id="rem-detail-pairing" class="overview-metric__value overview-metric__value--warn">—</span></div>
+                      <div class="overview-metric"><span class="overview-metric__label">Platform</span><span id="rem-detail-platform" class="overview-metric__value overview-metric__value--muted">—</span></div>
+                      <div class="overview-metric"><span class="overview-metric__label">ARCANIS Version</span><span id="rem-detail-version" class="overview-metric__value overview-metric__value--muted">—</span></div>
+                      <div class="overview-metric"><span class="overview-metric__label">Last Connected</span><span id="rem-detail-last-conn" class="overview-metric__value overview-metric__value--ready">—</span></div>
+                    </div>
+
+                    <div class="hud-toggles-strip" style="margin-top:10px;">
+                      <label class="hud-toggle-pill"><input id="rem-perm-send" type="checkbox"><span>Can Send Messages</span></label>
+                      <label class="hud-toggle-pill"><input id="rem-perm-receive" type="checkbox"><span>Can Receive Messages</span></label>
+                      <label class="hud-toggle-pill"><input id="rem-perm-share" type="checkbox"><span>Can Share Selected Info</span></label>
+                      <label class="hud-toggle-pill"><input id="rem-perm-notif" type="checkbox"><span>Can Receive Notifications</span></label>
+                      <label class="hud-toggle-pill"><input id="rem-perm-sync" type="checkbox"><span>Can Request Sync</span></label>
+                    </div>
+                    <p class="camera-privacy-note" style="margin-top:6px;">
+                      Hardware Protection: Remote devices are strictly blocked from silently activating camera, microphone, or geolocation.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- WebRTC Manual SDP Offer/Answer Exchange -->
+                <h3 class="viz-title" style="margin-top:16px;">WebRTC P2P Handshake (Zero Server)</h3>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <select id="rem-webrtc-target" class="hud-select" aria-label="WebRTC Target Device"></select>
+                  <button id="btn-rem-create-offer" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Create Offer</button>
+                  <button id="btn-rem-accept-offer" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Accept Offer → Answer</button>
+                  <button id="btn-rem-accept-answer" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Accept Answer</button>
+                </div>
+                <textarea id="rem-sdp-packet" class="da-textarea" style="min-height:70px;margin-top:8px;" placeholder="WebRTC Offer / Answer JSON packet appears here for copy-paste between two devices…"></textarea>
+
+                <!-- Optional Free WSS Signaling Server Adapter -->
+                <h3 class="viz-title" style="margin-top:16px;">Optional Free WSS Signaling Server Adapter</h3>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <input id="rem-signaling-url" type="url" class="hud-input" placeholder="Optional wss://your-free-signaling-server.example/ws">
+                  <input id="rem-reconnect-retries" type="number" class="hud-input" min="0" max="10" value="3" style="max-width:110px;" aria-label="Max reconnect retries" title="Max reconnect retries">
+                  <button id="btn-rem-connect-signaling" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Connect WSS</button>
+                  <button id="btn-rem-disconnect-signaling" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Disconnect</button>
+                </div>
+                <p class="camera-privacy-note" style="margin-top:6px;">
+                  GitHub Pages is static hosting without a WebSocket server. Configure your own free-tier WSS relay (e.g. Cloudflare Workers / Deno Deploy / local dev server) only if desired; free tiers have bandwidth/sleep limits.
+                </p>
+              </div>
+            </section>
+
+            <!-- Remote Messaging, Offline Queue & Network Diagnostics -->
+            <section class="hud-panel" aria-labelledby="rem-msg-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Device-to-Device Envelopes &amp; Offline Queue</p>
+                  <h2 id="rem-msg-heading" class="hud-section-title">Remote Messaging &amp; Network Diagnostics</h2>
+                </div>
+                <div class="da-history-item__actions">
+                  <span id="rem-diag-badge" class="hud-status hud-status--muted">NOT RUN</span>
+                  <button id="btn-rem-run-diagnostics" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Run Network Diagnostics</button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <select id="rem-msg-target" class="hud-select" aria-label="Target Paired Device"></select>
+                  <select id="rem-msg-type" class="hud-select" aria-label="Remote Message Type">
+                    <option value="INFORMATION">INFORMATION</option>
+                    <option value="STATUS_UPDATE">STATUS_UPDATE</option>
+                    <option value="NOTIFICATION">NOTIFICATION</option>
+                    <option value="DATA_REQUEST">DATA_REQUEST</option>
+                    <option value="DATA_RESPONSE">DATA_RESPONSE</option>
+                  </select>
+                  <select id="rem-msg-priority" class="hud-select" aria-label="Remote Message Priority">
+                    <option value="NORMAL" selected>NORMAL</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                    <option value="LOW">LOW</option>
+                  </select>
+                </div>
+                <div class="da-history-filters" style="margin-top:10px;">
+                  <input id="rem-msg-payload" type="text" class="hud-input" placeholder='Remote message text or JSON (e.g. {"status":"desktop-ready"})…'>
+                  <button id="btn-rem-send-msg" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Send Remote Message</button>
+                </div>
+
+                <h3 class="viz-title" style="margin-top:14px;">Incoming Remote Messages</h3>
+                <ul id="rem-incoming-list" class="da-history-list" style="margin-top:6px;" hidden></ul>
+                <div id="rem-incoming-empty" class="hud-empty-state" style="margin-top:6px;"><p class="hud-empty-state__desc">No incoming remote messages yet.</p></div>
+
+                <h3 class="viz-title" style="margin-top:14px;">Outgoing Remote Messages</h3>
+                <ul id="rem-outgoing-list" class="da-history-list" style="margin-top:6px;" hidden></ul>
+                <div id="rem-outgoing-empty" class="hud-empty-state" style="margin-top:6px;"><p class="hud-empty-state__desc">No outgoing remote messages sent yet.</p></div>
+
+                <div class="hud-panel__header" style="padding:14px 0 6px;border:none;">
+                  <h3 class="viz-title" style="margin:0;">Offline Outgoing Queue (IndexedDB)</h3>
+                  <button id="btn-rem-clear-queue" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Queue</button>
+                </div>
+                <ul id="rem-queue-list" class="da-history-list" hidden></ul>
+                <div id="rem-queue-empty" class="hud-empty-state"><p class="hud-empty-state__desc">Offline queue is empty.</p></div>
+
+                <h3 class="viz-title" style="margin-top:14px;">Remote Connection &amp; Security Errors</h3>
+                <ul id="rem-errors-list" class="da-history-list" style="margin-top:6px;" hidden></ul>
+                <div id="rem-errors-empty" class="hud-empty-state" style="margin-top:6px;"><p class="hud-empty-state__desc">No remote connection errors recorded.</p></div>
+
+                <h3 class="viz-title" style="margin-top:14px;">Remote Network Diagnostics</h3>
+                <p class="camera-privacy-note" style="margin-top:4px;">
+                  <strong>Summary:</strong> <span id="rem-diag-summary">Not run yet</span> ·
+                  <strong>Last Check:</strong> <span id="rem-diag-timestamp">Not run yet</span>
+                </p>
+                <ul id="rem-diag-list" class="da-history-list" style="margin-top:6px;" hidden></ul>
+                <div id="rem-diag-empty" class="hud-empty-state" style="margin-top:6px;"><p class="hud-empty-state__desc">Press Run Network Diagnostics to inspect WebRTC, Signaling, Network Availability, and real RTT measurements.</p></div>
+              </div>
+            </section>
+
             <!-- Communication Diagnostics -->
             <section class="hud-panel" aria-labelledby="comm-diag-heading">
               <header class="hud-panel__header">
@@ -3189,6 +3467,8 @@
                       <option value="tracking_history">Tracking History (tracking_history)</option>
                       <option value="selection_history">Selection History (selection_history)</option>
                       <option value="communication_logs">Communication Logs (communication_logs)</option>
+                      <option value="remote_devices">Remote Devices (remote_devices)</option>
+                      <option value="remote_queue">Remote Offline Queue (remote_queue)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -3229,7 +3509,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.18.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.19.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

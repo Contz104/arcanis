@@ -196,6 +196,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.COMM_MESSAGE_DELIVERED, source: 'AgentComm', category: 'Intelligence' },
   { event: SYSTEM_EVENTS.COMM_MESSAGE_FAILED, source: 'AgentComm', category: 'Warning' },
   { event: SYSTEM_EVENTS.COMM_DIAGNOSTICS_COMPLETED, source: 'AgentComm', category: 'System' },
+  { event: SYSTEM_EVENTS.REMOTE_PAIRING_CONFIRMED, source: 'RemoteComm', category: 'System' },
+  { event: SYSTEM_EVENTS.REMOTE_CONNECTED, source: 'RemoteComm', category: 'System' },
+  { event: SYSTEM_EVENTS.REMOTE_DISCONNECTED, source: 'RemoteComm', category: 'System' },
+  { event: SYSTEM_EVENTS.REMOTE_MESSAGE_RECEIVED, source: 'RemoteComm', category: 'Intelligence' },
+  { event: SYSTEM_EVENTS.REMOTE_ERROR, source: 'RemoteComm', category: 'Warning' },
 ]);
 
 export class RealTimeDataEngine {
@@ -637,6 +642,12 @@ export class RealTimeDataEngine {
           : 'SHUT DOWN',
         lastEvent: this._moduleActivity.get('AgentComm')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('AgentComm')?.updatedAt || '—',
+      },
+      {
+        module: 'Remote Communication',
+        status: `${state.remote?.stats?.connectedDevices || 0}/${state.remote?.stats?.registeredDevices || 0} CONNECTED`,
+        lastEvent: this._moduleActivity.get('RemoteComm')?.lastEvent || 'standby',
+        updatedAt: this._moduleActivity.get('RemoteComm')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

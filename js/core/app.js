@@ -66,6 +66,11 @@ import { MODULE_META as agentRegistryMeta } from '../communication/agent-registr
 import { MODULE_META as messageEngineMeta } from '../communication/message-engine.js';
 import { MODULE_META as commLogMeta } from '../communication/communication-log.js';
 import { registerBuiltinAgents, MODULE_META as builtinAdaptersMeta } from '../communication/builtin-adapters.js';
+import { RemoteCommunicationManager, MODULE_META as remoteCommManagerMeta } from '../communication/remote-comm-manager.js';
+import { MODULE_META as qrCodecMeta } from '../communication/qr-codec.js';
+import { MODULE_META as remoteRegistryMeta } from '../communication/remote-device-registry.js';
+import { MODULE_META as devicePairingMeta } from '../communication/device-pairing.js';
+import { MODULE_META as remoteConnMeta } from '../communication/remote-connection-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -106,6 +111,7 @@ import { MODULE_META as selectionViewMeta } from '../ui/selection-view.js';
 import { MODULE_META as arViewMeta } from '../ui/ar-view.js';
 import { MODULE_META as visionDashboardViewMeta } from '../ui/vision-dashboard-view.js';
 import { MODULE_META as communicationViewMeta } from '../ui/communication-view.js';
+import { MODULE_META as remoteCommViewMeta } from '../ui/remote-comm-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -287,6 +293,13 @@ export class ArcanisApp {
       eventManager: this.eventManager,
       storageService: this.storageService,
     });
+    this.remoteCommManager = new RemoteCommunicationManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      communicationProtocol: this.communicationProtocol,
+      notificationCenter: this.notificationCenter,
+    });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -417,6 +430,11 @@ export class ArcanisApp {
       messageEngineMeta,
       commLogMeta,
       builtinAdaptersMeta,
+      remoteCommManagerMeta,
+      qrCodecMeta,
+      remoteRegistryMeta,
+      devicePairingMeta,
+      remoteConnMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -451,6 +469,7 @@ export class ArcanisApp {
       arViewMeta,
       visionDashboardViewMeta,
       communicationViewMeta,
+      remoteCommViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -512,6 +531,7 @@ export class ArcanisApp {
       this.visionSessionManager.init();
       await this.communicationProtocol.init();
       this._builtinAgentsHandle = registerBuiltinAgents(this.communicationProtocol, this);
+      await this.remoteCommManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -631,6 +651,7 @@ export class ArcanisApp {
       visualFeedbackEngine: this.visualFeedbackEngine,
       visualDiagnosticsEngine: this.visualDiagnosticsEngine,
       communicationProtocol: this.communicationProtocol,
+      remoteCommManager: this.remoteCommManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

@@ -110,6 +110,23 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.REMOTE_DEVICES,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_status', keyPath: 'connectionStatus', unique: false },
+      { name: 'by_pairing', keyPath: 'pairingStatus', unique: false },
+      { name: 'by_lastActive', keyPath: 'lastActiveAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.REMOTE_QUEUE,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_receiver', keyPath: 'receiverDeviceId', unique: false },
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [
