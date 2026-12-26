@@ -201,6 +201,10 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.REMOTE_DISCONNECTED, source: 'RemoteComm', category: 'System' },
   { event: SYSTEM_EVENTS.REMOTE_MESSAGE_RECEIVED, source: 'RemoteComm', category: 'Intelligence' },
   { event: SYSTEM_EVENTS.REMOTE_ERROR, source: 'RemoteComm', category: 'Warning' },
+  { event: SYSTEM_EVENTS.SHARE_PACKAGE_SENT, source: 'InfoSharing', category: 'System' },
+  { event: SYSTEM_EVENTS.SHARE_PACKAGE_IMPORTED, source: 'InfoSharing', category: 'System' },
+  { event: SYSTEM_EVENTS.SYNC_COMPLETED, source: 'InfoSync', category: 'System' },
+  { event: SYSTEM_EVENTS.SYNC_CONFLICT_DETECTED, source: 'InfoSync', category: 'Warning' },
 ]);
 
 export class RealTimeDataEngine {
@@ -648,6 +652,12 @@ export class RealTimeDataEngine {
         status: `${state.remote?.stats?.connectedDevices || 0}/${state.remote?.stats?.registeredDevices || 0} CONNECTED`,
         lastEvent: this._moduleActivity.get('RemoteComm')?.lastEvent || 'standby',
         updatedAt: this._moduleActivity.get('RemoteComm')?.updatedAt || '—',
+      },
+      {
+        module: 'Information Sharing',
+        status: `${state.sharing?.stats?.availablePackages || 0} PKG · SYNC ${state.sharing?.sync?.status || 'Idle'}`,
+        lastEvent: this._moduleActivity.get('InfoSharing')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('InfoSharing')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

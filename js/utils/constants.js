@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.19.0-dev',
+  VERSION: '0.20.0-dev',
   PHASE: 'Phase 04 — Communication',
-  MILESTONE: 'Milestone 02 — Remote Communication',
+  MILESTONE: 'Milestone 03 — Information Sharing',
 });
 
 export const PATHS = Object.freeze({
@@ -177,6 +177,101 @@ export const SYSTEM_EVENTS = Object.freeze({
   REMOTE_MESSAGE_QUEUED: 'remote:message-queued',
   REMOTE_ERROR: 'remote:error',
   REMOTE_DIAGNOSTICS_COMPLETED: 'remote:diagnostics-completed',
+  SHARE_PACKAGE_CREATED: 'share:package-created',
+  SHARE_PACKAGE_SENT: 'share:package-sent',
+  SHARE_PACKAGE_RECEIVED: 'share:package-received',
+  SHARE_PACKAGE_IMPORTED: 'share:package-imported',
+  SHARE_PACKAGE_DELETED: 'share:package-deleted',
+  SHARE_TRANSFER_PROGRESS: 'share:transfer-progress',
+  SHARE_TRANSFER_CANCELLED: 'share:transfer-cancelled',
+  SHARE_TRANSFER_FAILED: 'share:transfer-failed',
+  SHARE_HISTORY_CLEARED: 'share:history-cleared',
+  SYNC_STARTED: 'sync:started',
+  SYNC_COMPLETED: 'sync:completed',
+  SYNC_FAILED: 'sync:failed',
+  SYNC_CONFLICT_DETECTED: 'sync:conflict-detected',
+  SYNC_CONFLICT_RESOLVED: 'sync:conflict-resolved',
+});
+
+export const PACKAGE_TYPES = Object.freeze({
+  TEXT: 'text',
+  NOTE: 'note',
+  REPORT: 'report',
+  INTELLIGENCE_RECORD: 'intelligence-record',
+  RECOGNITION_RESULT: 'recognition-result',
+  VISION_SUMMARY: 'vision-summary',
+  MISSION_INFO: 'mission-info',
+  SYSTEM_STATUS: 'system-status',
+  DIAGNOSTIC_REPORT: 'diagnostic-report',
+  USER_FILE: 'user-file',
+});
+
+export const PACKAGE_STATUSES = Object.freeze({
+  DRAFT: 'Draft',
+  READY: 'Ready',
+  SENDING: 'Sending',
+  SENT: 'Sent',
+  RECEIVED: 'Received',
+  PENDING_IMPORT: 'Pending Import',
+  IMPORTED: 'Imported',
+  FAILED: 'Failed',
+  CANCELLED: 'Cancelled',
+  REJECTED: 'Rejected',
+});
+
+export const SHARING_METHODS = Object.freeze({
+  DEVICE_TO_DEVICE: 'device-to-device',
+  QR_CODE: 'qr-code',
+  EXPORT_IMPORT: 'export-import',
+  COPY_SHARE: 'copy-share',
+  FILE_TRANSFER: 'file-transfer',
+});
+
+export const SYNC_STATES = Object.freeze({
+  IDLE: 'Idle',
+  PREPARING: 'Preparing',
+  SYNCING: 'Syncing',
+  COMPLETED: 'Completed',
+  FAILED: 'Failed',
+  CONFLICT_DETECTED: 'Conflict Detected',
+});
+
+export const SUPPORTED_SHARE_FILE_FORMATS = Object.freeze([
+  'json',
+  'txt',
+  'csv',
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg',
+]);
+
+export const DEFAULT_SHARING_PERMISSIONS = Object.freeze({
+  allowDeviceSharing: true,
+  allowQrSharing: true,
+  allowImports: true,
+  allowSync: false,
+  persistenceMode: 'temporary', // 'temporary' | 'persistent'
+  requireSensitiveConfirm: true,
+  allowedTypes: Object.freeze([
+    'text',
+    'note',
+    'report',
+    'intelligence-record',
+    'recognition-result',
+    'vision-summary',
+    'system-status',
+    'diagnostic-report',
+    'user-file',
+  ]),
+});
+
+export const DEFAULT_SHARING_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  maxFileSizeBytes: 5 * 1024 * 1024, // 5 MB local file limit
+  maxRemotePackageBytes: 14000,      // Fits inside 16 KB remote envelope
+  qrExpiryMs: 300000,                // 5 min QR token expiry
+  historyRetention: 100,
 });
 
 export const DEVICE_STATES = Object.freeze({
@@ -1430,8 +1525,9 @@ export const STORAGE_KEYS = Object.freeze({
   COMM_CONFIG: 'comm_config_v1',
   REMOTE_CONFIG: 'remote_comm_config_v1',
   DEVICE_IDENTITY: 'arcanis_device_identity_v1',
+  SHARING_CONFIG: 'info_sharing_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 10,
+  INDEXED_DB_VERSION: 11,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1450,6 +1546,8 @@ export const STORAGE_STORES = Object.freeze({
   COMMUNICATION_LOGS: 'communication_logs',
   REMOTE_DEVICES: 'remote_devices',
   REMOTE_QUEUE: 'remote_queue',
+  SHARED_PACKAGES: 'shared_packages',
+  SHARING_HISTORY: 'sharing_history',
   MISSION_RECORDS: 'mission_records',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',

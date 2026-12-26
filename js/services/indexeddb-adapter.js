@@ -127,6 +127,24 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.SHARED_PACKAGES,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_type', keyPath: 'packageType', unique: false },
+      { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_createdAt', keyPath: 'createdAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.SHARING_HISTORY,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_method', keyPath: 'sharingMethod', unique: false },
+      { name: 'by_status', keyPath: 'transferStatus', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.MISSION_RECORDS,
     keyPath: 'id',
     indexes: [

@@ -71,6 +71,10 @@ import { MODULE_META as qrCodecMeta } from '../communication/qr-codec.js';
 import { MODULE_META as remoteRegistryMeta } from '../communication/remote-device-registry.js';
 import { MODULE_META as devicePairingMeta } from '../communication/device-pairing.js';
 import { MODULE_META as remoteConnMeta } from '../communication/remote-connection-engine.js';
+import { InformationSharingManager, MODULE_META as infoSharingMeta } from '../communication/info-sharing-manager.js';
+import { MODULE_META as infoPackageMeta } from '../communication/info-package.js';
+import { MODULE_META as sharingHistoryMeta } from '../communication/sharing-history.js';
+import { MODULE_META as infoSyncMeta } from '../communication/info-sync-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -112,6 +116,7 @@ import { MODULE_META as arViewMeta } from '../ui/ar-view.js';
 import { MODULE_META as visionDashboardViewMeta } from '../ui/vision-dashboard-view.js';
 import { MODULE_META as communicationViewMeta } from '../ui/communication-view.js';
 import { MODULE_META as remoteCommViewMeta } from '../ui/remote-comm-view.js';
+import { MODULE_META as infoSharingViewMeta } from '../ui/info-sharing-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -300,6 +305,13 @@ export class ArcanisApp {
       communicationProtocol: this.communicationProtocol,
       notificationCenter: this.notificationCenter,
     });
+    this.infoSharingManager = new InformationSharingManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      communicationProtocol: this.communicationProtocol,
+      remoteManager: this.remoteCommManager,
+    });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -435,6 +447,10 @@ export class ArcanisApp {
       remoteRegistryMeta,
       devicePairingMeta,
       remoteConnMeta,
+      infoSharingMeta,
+      infoPackageMeta,
+      sharingHistoryMeta,
+      infoSyncMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -470,6 +486,7 @@ export class ArcanisApp {
       visionDashboardViewMeta,
       communicationViewMeta,
       remoteCommViewMeta,
+      infoSharingViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -532,6 +549,7 @@ export class ArcanisApp {
       await this.communicationProtocol.init();
       this._builtinAgentsHandle = registerBuiltinAgents(this.communicationProtocol, this);
       await this.remoteCommManager.init();
+      await this.infoSharingManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -652,6 +670,7 @@ export class ArcanisApp {
       visualDiagnosticsEngine: this.visualDiagnosticsEngine,
       communicationProtocol: this.communicationProtocol,
       remoteCommManager: this.remoteCommManager,
+      infoSharingManager: this.infoSharingManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });
@@ -679,6 +698,48 @@ export class ArcanisApp {
     });
 
     this.statusManager.render(this.stateManager.getState());
+
+    // Handle clickable QR deep-links (#pair=... and #share=...) opened from Android/Desktop scanners
+    this._handleUrlHashDeepLink();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', () => this._handleUrlHashDeepLink());
+    }
+  }
+
+  _handleUrlHashDeepLink() {
+    if (typeof window === 'undefined' || !window.location) return;
+    const hash = String(window.location.hash || '');
+    if (!hash) return;
+
+    if (hash.startsWith('#pair=')) {
+      const res = this.remoteCommManager.submitQrPairing(window.location.href);
+      this.uiManager?.navigationManager?.navigate(APP_MODES.COMMUNICATION);
+      this.statusManager?.showToast(
+        res.ok
+          ? `QR Pairing detected (${res.confirmation.displayName}). Confirm trust in Communication.`
+          : `QR Pairing invalid: ${res.error}`,
+        res.ok ? 'cyan' : 'error'
+      );
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch {
+        // Non-fatal
+      }
+    } else if (hash.startsWith('#share=')) {
+      const res = this.infoSharingManager.stageQrImport(window.location.href);
+      this.uiManager?.navigationManager?.navigate(APP_MODES.COMMUNICATION);
+      this.statusManager?.showToast(
+        res.ok
+          ? `Shared package detected (${res.preview.package.packageName}). Review & confirm import.`
+          : `QR Share invalid: ${res.error}`,
+        res.ok ? 'cyan' : 'error'
+      );
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch {
+        // Non-fatal
+      }
+    }
   }
 
   async _inspectPermissions() {

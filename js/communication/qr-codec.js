@@ -14,7 +14,7 @@ export const MODULE_META = Object.freeze({
   implemented: true,
 });
 
-// Version 1..10 Level-L specifications: [size, totalDataBytes, ecBytesPerBlock, numBlocks, alignmentCenters]
+// Version 1..12 Level-L specifications: [size, totalDataBytes, ecBytesPerBlock, numBlocks, alignmentCenters]
 const QR_VERSIONS_L = [
   null,
   [21, 19, 7, 1, []],
@@ -27,14 +27,18 @@ const QR_VERSIONS_L = [
   [49, 194, 24, 2, [6, 24, 42]],
   [53, 232, 30, 2, [6, 26, 46]],
   [57, 274, 18, 4, [6, 28, 50]],
+  [61, 324, 20, 4, [6, 30, 54]],
+  [65, 370, 24, 4, [6, 32, 58]],
 ];
 
-// Version info bits for V7..V10 (18 bits each)
+// Version info bits for V7..V12 (18 bits each)
 const VERSION_INFO_BITS = {
   7: 0x07c94,
   8: 0x085bc,
   9: 0x09a99,
   10: 0x0a4d3,
+  11: 0x0bbf6,
+  12: 0x0c762,
 };
 
 // Format info for ECC Level L (01) + Mask 0 (000) -> 111011111000100 (0x77C4)
@@ -106,9 +110,9 @@ function toUtf8Bytes(text) {
 export function encodeQrMatrix(text) {
   const bytes = toUtf8Bytes(text);
 
-  // Pick smallest version V1..V10 that fits Byte mode header (4 + (v>=10?16:8) bits) + bytes
+  // Pick smallest version V1..V12 that fits Byte mode header (4 + (v>=10?16:8) bits) + bytes
   let version = -1;
-  for (let v = 1; v <= 10; v += 1) {
+  for (let v = 1; v <= 12; v += 1) {
     const dataCap = QR_VERSIONS_L[v][1];
     const headerBytes = v >= 10 ? 3 : 2;
     if (bytes.length + headerBytes <= dataCap) {
@@ -117,7 +121,7 @@ export function encodeQrMatrix(text) {
     }
   }
   if (version === -1) {
-    throw new Error(`QR payload too large (${bytes.length} bytes; max 271 bytes supported).`);
+    throw new Error(`QR payload too large (${bytes.length} bytes; max 367 bytes supported).`);
   }
 
   const [size, totalDataBytes, ecPerBlock, numBlocks, alignCenters] = QR_VERSIONS_L[version];

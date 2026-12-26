@@ -27,6 +27,7 @@ import { ARInterfaceView } from './ar-view.js';
 import { VisionDashboardView } from './vision-dashboard-view.js';
 import { CommunicationView } from './communication-view.js';
 import { RemoteCommunicationView } from './remote-comm-view.js';
+import { InformationSharingView } from './info-sharing-view.js';
 
 export class UIManager {
   /**
@@ -65,6 +66,7 @@ export class UIManager {
     visualDiagnosticsEngine,
     communicationProtocol,
     remoteCommManager,
+    infoSharingManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -196,6 +198,11 @@ export class UIManager {
       stateManager: this.appState,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.infoSharingView = new InformationSharingView({
+      sharingManager: infoSharingManager,
+      stateManager: this.appState,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -248,6 +255,7 @@ export class UIManager {
     this.visionDashboardView.init();
     this.communicationView.init();
     this.remoteCommView.init();
+    this.infoSharingView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -285,6 +293,7 @@ export class UIManager {
     this.visionDashboardView.render(state);
     this.communicationView.render(state);
     this.remoteCommView.render(state);
+    this.infoSharingView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -306,6 +315,7 @@ export class UIManager {
     this.visionDashboardView.destroy();
     this.communicationView.destroy();
     this.remoteCommView.destroy();
+    this.infoSharingView.destroy();
   }
 
   /**

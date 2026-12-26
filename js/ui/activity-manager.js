@@ -334,6 +334,22 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.REMOTE_DIAGNOSTICS_COMPLETED, ({ overallHealth }) => {
       this.record('Remote', `Remote network diagnostics completed (${overallHealth}).`, 'info');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.SHARE_PACKAGE_SENT, ({ packageId, targetDeviceId }) => {
+      this.record('Share', `Sent package ${packageId} to ${targetDeviceId}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SHARE_PACKAGE_IMPORTED, ({ packageId, method }) => {
+      this.record('Share', `Imported package ${packageId} via ${method}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SYNC_COMPLETED, ({ targetDeviceId, syncedCount }) => {
+      this.record('Sync', `Synced ${syncedCount} package(s) with ${targetDeviceId}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.SYNC_CONFLICT_DETECTED, ({ packageId }) => {
+      this.record('Sync', `Sync conflict detected on ${packageId} — awaiting resolution.`, 'warn');
+    });
   }
 
   /**

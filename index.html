@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.19.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.20.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3031,6 +3031,177 @@
               </div>
             </section>
 
+            <!-- PHASE 04 MILESTONE 03: INFORMATION SHARING & SYNCHRONIZATION HUB -->
+            <section class="hud-panel" aria-labelledby="share-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 04 · Milestone 03 · Packages, Files &amp; Sync</p>
+                  <h2 id="share-dashboard-heading" class="hud-section-title">Information Sharing &amp; Synchronization</h2>
+                </div>
+                <span id="share-sync-badge" class="hud-status hud-status--muted">IDLE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="share-status-feedback" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Package genuine ARCANIS records, notes, or validated files (JSON, TXT, CSV, PDF, PNG, JPG · max 5 MB) to share via paired devices, clickable HTTPS QR links, JSON Export/Import, or Copy/Share.
+                </p>
+
+                <!-- 8-Card Balanced KPI Grid -->
+                <div class="overview-grid">
+                  <div class="overview-metric"><span class="overview-metric__label">Available Packages</span><span id="share-stat-available" class="overview-metric__value overview-metric__value--cyan">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Sent Packages</span><span id="share-stat-sent" class="overview-metric__value overview-metric__value--ready">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Received Packages</span><span id="share-stat-received" class="overview-metric__value overview-metric__value--ready">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Pending Transfers</span><span id="share-stat-pending" class="overview-metric__value overview-metric__value--warn">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Failed Transfers</span><span id="share-stat-failed" class="overview-metric__value overview-metric__value--muted">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Active Syncs</span><span id="share-stat-active-syncs" class="overview-metric__value overview-metric__value--cyan">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Last Sync</span><span id="share-stat-last-sync" class="overview-metric__value overview-metric__value--muted">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Connected Devices</span><span id="share-stat-connected-devices" class="overview-metric__value overview-metric__value--ready">0</span></div>
+                </div>
+
+                <!-- Sharing Permissions -->
+                <h3 class="viz-title" style="margin-top:14px;">Sharing Permissions</h3>
+                <div class="hud-toggles-strip" style="margin-top:8px;">
+                  <label class="hud-toggle-pill"><input id="share-perm-device" type="checkbox" checked><span>Device Sharing</span></label>
+                  <label class="hud-toggle-pill"><input id="share-perm-qr" type="checkbox" checked><span>QR Sharing</span></label>
+                  <label class="hud-toggle-pill"><input id="share-perm-import" type="checkbox" checked><span>Allow Imports</span></label>
+                  <label class="hud-toggle-pill"><input id="share-perm-sync" type="checkbox"><span>Enable Sync</span></label>
+                  <select id="share-perm-mode" class="hud-select" style="max-width:170px;" aria-label="Sharing Persistence Mode">
+                    <option value="temporary">Temporary Share</option>
+                    <option value="persistent">Persistent Share</option>
+                  </select>
+                </div>
+
+                <!-- Create Package from Genuine App Sources -->
+                <h3 class="viz-title" style="margin-top:14px;">Create Information Package</h3>
+                <div class="overview-grid" style="margin-top:8px;">
+                  <select id="share-source-type" class="hud-select" aria-label="App Source Type">
+                    <option value="system-status">System Status Snapshot</option>
+                    <option value="report">Latest Intelligence Report</option>
+                    <option value="intelligence-record">Latest Data Analysis Record</option>
+                    <option value="recognition-result">Latest Object Recognition Result</option>
+                    <option value="vision-summary">Vision Session Summary</option>
+                    <option value="diagnostic-report">Diagnostic Summary Report</option>
+                    <option value="mission-info">Mission Info (Phase 05)</option>
+                  </select>
+                  <input id="share-source-name" type="text" class="hud-input" maxlength="80" placeholder="Optional custom package name…">
+                </div>
+                <div class="intel-actions-row">
+                  <label class="hud-toggle-pill"><input id="share-source-sensitive" type="checkbox"><span>Mark Sensitive (Requires Confirm)</span></label>
+                  <button id="btn-share-create-source" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Package App Data</button>
+                </div>
+
+                <!-- Note / Text & File Packaging -->
+                <div class="overview-grid" style="margin-top:12px;">
+                  <input id="share-note-title" type="text" class="hud-input" maxlength="80" placeholder="Note / Text title…">
+                  <input id="share-note-body" type="text" class="hud-input" maxlength="500" placeholder="Write note or text to share…">
+                </div>
+                <div class="intel-actions-row">
+                  <button id="btn-share-create-note" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Create Note Package</button>
+                  <button id="btn-share-choose-file" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Select File (JSON/TXT/CSV/PDF/PNG/JPG)</button>
+                  <input id="share-file-input" type="file" accept=".json,.txt,.csv,.pdf,.png,.jpg,.jpeg" hidden>
+                  <span id="share-file-meta" class="camera-privacy-note" style="margin:0;">Max 5 MB · Local only (no external upload)</span>
+                </div>
+
+                <!-- Target Device & Available Packages -->
+                <h3 class="viz-title" style="margin-top:16px;">Available Packages &amp; Sharing Actions</h3>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <select id="share-target-device" class="hud-select" aria-label="Target Paired Device for Sharing"></select>
+                </div>
+                <ul id="share-packages-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="share-packages-empty" class="hud-empty-state" style="margin-top:8px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">❖</span>
+                  <h4 class="hud-empty-state__title">No Information Packages Yet</h4>
+                  <p class="hud-empty-state__desc">Package live app data, create a note, or select a supported file above.</p>
+                </div>
+
+                <!-- Clickable HTTPS Share QR Display -->
+                <div id="share-qr-box" class="widget-customizer-panel" style="margin-top:12px;" hidden>
+                  <h4 class="viz-title" style="margin-top:0;">Shareable Clickable HTTPS QR Code</h4>
+                  <div class="overview-grid" style="margin-top:8px;">
+                    <div class="overview-metric" style="align-items:center;">
+                      <canvas id="share-qr-canvas" width="180" height="180" style="border-radius:8px;background:#fff;max-width:180px;" aria-label="Information Share QR code"></canvas>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Deep Link URL (Expires in 5m)</span>
+                      <input id="share-qr-url" type="text" class="hud-input" readonly>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Import JSON / QR + Mandatory Preview & Confirmation -->
+                <h3 class="viz-title" style="margin-top:16px;">Receive &amp; Import Package</h3>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <button id="btn-share-import-json" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Import JSON File</button>
+                  <input id="share-import-json-file" type="file" accept="application/json,.json" hidden>
+                  <input id="share-import-qr-input" type="text" class="hud-input" placeholder="Paste #share= QR link or ARCANIS-SHARE:v1: string…">
+                  <button id="btn-share-import-qr" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Validate QR</button>
+                  <button id="btn-share-scan-qr" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Scan QR</button>
+                </div>
+
+                <div id="share-pending-import-box" class="widget-customizer-panel" style="margin-top:10px;" hidden>
+                  <h4 class="viz-title" style="margin-top:0;">Import Preview (Confirmation Required)</h4>
+                  <p id="share-pending-import-meta" class="camera-privacy-note" style="margin-top:4px;">—</p>
+                  <pre id="share-pending-import-preview" class="intel-task-output" style="max-height:160px;overflow:auto;"></pre>
+                  <div class="intel-actions-row">
+                    <button id="btn-share-confirm-import" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Confirm &amp; Import</button>
+                    <button id="btn-share-reject-import" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reject</button>
+                  </div>
+                </div>
+
+                <!-- Active Transfers -->
+                <h3 class="viz-title" style="margin-top:16px;">Active &amp; Recent Transfers</h3>
+                <ul id="share-transfers-list" class="da-history-list" style="margin-top:6px;" hidden></ul>
+                <div id="share-transfers-empty" class="hud-empty-state" style="margin-top:6px;"><p class="hud-empty-state__desc">No active package transfers.</p></div>
+
+                <!-- Data Synchronization & Conflict Resolution -->
+                <h3 class="viz-title" style="margin-top:16px;">Data Synchronization</h3>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <select id="share-sync-target" class="hud-select" aria-label="Target Device for Synchronization"></select>
+                  <button id="btn-share-start-sync" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Synchronize Data</button>
+                  <button id="btn-share-retry-sync" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Retry Last Sync</button>
+                </div>
+
+                <div id="share-conflicts-box" class="widget-customizer-panel" style="margin-top:10px;" hidden>
+                  <h4 class="viz-title" style="margin-top:0;">Sync Conflicts Detected (User Confirmation Required)</h4>
+                  <ul id="share-conflicts-list" class="da-history-list" style="margin-top:6px;"></ul>
+                </div>
+
+                <ul id="share-sync-history-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="share-sync-history-empty" class="hud-empty-state" style="margin-top:8px;"><p class="hud-empty-state__desc">No synchronization history recorded yet.</p></div>
+
+                <!-- Sharing History (IndexedDB) -->
+                <div class="hud-panel__header" style="padding:14px 0 6px;border:none;">
+                  <h3 class="viz-title" style="margin:0;">Local Sharing History (IndexedDB)</h3>
+                  <button id="btn-share-clear-history" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear History</button>
+                </div>
+                <div class="da-history-filters" style="margin-top:6px;">
+                  <input id="share-hist-search" type="search" class="hud-input" placeholder="Search sharing history…">
+                  <select id="share-hist-method" class="hud-select" aria-label="Filter sharing history by method">
+                    <option value="all">All Methods</option>
+                    <option value="device-to-device">Device-to-Device</option>
+                    <option value="qr-code">QR Code</option>
+                    <option value="export-import">Export / Import</option>
+                    <option value="copy-share">Copy / Share</option>
+                    <option value="file-transfer">File Transfer</option>
+                  </select>
+                  <select id="share-hist-status" class="hud-select" aria-label="Filter sharing history by status">
+                    <option value="all">All Statuses</option>
+                    <option value="Sent">Sent</option>
+                    <option value="Imported">Imported</option>
+                    <option value="EXPORTED">Exported</option>
+                    <option value="Failed">Failed</option>
+                  </select>
+                  <select id="share-hist-retention" class="hud-select" aria-label="Sharing history retention">
+                    <option value="50">Retain 50</option>
+                    <option value="100" selected>Retain 100</option>
+                    <option value="250">Retain 250</option>
+                  </select>
+                </div>
+                <ul id="share-hist-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="share-hist-empty" class="hud-empty-state" style="margin-top:8px;"><p class="hud-empty-state__desc">No sharing history recorded yet.</p></div>
+              </div>
+            </section>
+
             <!-- Communication Diagnostics -->
             <section class="hud-panel" aria-labelledby="comm-diag-heading">
               <header class="hud-panel__header">
@@ -3469,6 +3640,8 @@
                       <option value="communication_logs">Communication Logs (communication_logs)</option>
                       <option value="remote_devices">Remote Devices (remote_devices)</option>
                       <option value="remote_queue">Remote Offline Queue (remote_queue)</option>
+                      <option value="shared_packages">Shared Packages (shared_packages)</option>
+                      <option value="sharing_history">Sharing History (sharing_history)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
@@ -3509,7 +3682,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.19.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.20.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

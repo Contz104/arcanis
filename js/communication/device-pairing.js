@@ -28,8 +28,17 @@ export const MODULE_META = Object.freeze({
 });
 
 const PAIR_PREFIX = 'ARCANIS-PAIR:v1:';
+const PAIR_HASH_MARKER = '#pair=';
+const DEFAULT_PUBLIC_BASE_URL = 'https://contz104.github.io/arcanis/';
 const CODE_RE = /^ARC-[A-Z0-9]{4}-[A-Z0-9]{2}$/;
 const FORBIDDEN_FIELDS = new Set(['apiKey', 'secret', 'password', 'privateKey', 'token']);
+
+function resolveAppBaseUrl() {
+  if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+  return DEFAULT_PUBLIC_BASE_URL;
+}
 
 function randomToken(len = 6) {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -73,13 +82,23 @@ function fromBase64Url(b64) {
  */
 export function parseQrPairingPayload(rawString, { localDeviceId = '', nowMs = Date.now() } = {}) {
   const str = String(rawString || '').trim();
-  if (!str.startsWith(PAIR_PREFIX)) {
-    return { valid: false, error: 'Unrecognized QR pairing format (expected ARCANIS-PAIR:v1:).' };
+  let encodedPart = null;
+
+  if (str.startsWith(PAIR_PREFIX)) {
+    encodedPart = str.slice(PAIR_PREFIX.length);
+  } else if (str.includes(PAIR_HASH_MARKER)) {
+    encodedPart = str.slice(str.indexOf(PAIR_HASH_MARKER) + PAIR_HASH_MARKER.length).split('&')[0];
+  } else if (str.startsWith('pair=')) {
+    encodedPart = str.slice(5).split('&')[0];
+  }
+
+  if (!encodedPart) {
+    return { valid: false, error: 'Unrecognized QR pairing format (expected ARCANIS #pair= URL or ARCANIS-PAIR:v1:).' };
   }
 
   let data;
   try {
-    const json = fromBase64Url(str.slice(PAIR_PREFIX.length));
+    const json = fromBase64Url(encodedPart);
     data = JSON.parse(json);
   } catch {
     return { valid: false, error: 'Corrupted or unreadable QR pairing payload.' };
@@ -174,7 +193,9 @@ export class DevicePairingManager {
       tr: transportMode,
     };
 
-    const qrString = `${PAIR_PREFIX}${toBase64Url(JSON.stringify(compactPayload))}`;
+    // Real clickable HTTPS deep-link so phone camera/QR scanners open ARCANIS directly!
+    const encoded = toBase64Url(JSON.stringify(compactPayload));
+    const qrString = `${resolveAppBaseUrl()}${PAIR_HASH_MARKER}${encoded}`;
 
     this._activePairing = {
       pairingId: `PAIR-${nowMs}-${randomToken(4)}`,
