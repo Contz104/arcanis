@@ -205,6 +205,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.SHARE_PACKAGE_IMPORTED, source: 'InfoSharing', category: 'System' },
   { event: SYSTEM_EVENTS.SYNC_COMPLETED, source: 'InfoSync', category: 'System' },
   { event: SYSTEM_EVENTS.SYNC_CONFLICT_DETECTED, source: 'InfoSync', category: 'Warning' },
+  { event: SYSTEM_EVENTS.NOTIFICATION_CREATED, source: 'NotificationEngine', category: 'System' },
+  { event: SYSTEM_EVENTS.MISSION_CREATED, source: 'MissionUpdates', category: 'System' },
+  { event: SYSTEM_EVENTS.MISSION_OBJECTIVE_UPDATED, source: 'MissionUpdates', category: 'System' },
+  { event: SYSTEM_EVENTS.MISSION_COMPLETED, source: 'MissionUpdates', category: 'System' },
+  { event: SYSTEM_EVENTS.MISSION_CANCELLED, source: 'MissionUpdates', category: 'Warning' },
 ]);
 
 export class RealTimeDataEngine {
@@ -658,6 +663,18 @@ export class RealTimeDataEngine {
         status: `${state.sharing?.stats?.availablePackages || 0} PKG · SYNC ${state.sharing?.sync?.status || 'Idle'}`,
         lastEvent: this._moduleActivity.get('InfoSharing')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('InfoSharing')?.updatedAt || '—',
+      },
+      {
+        module: 'Mission Updates',
+        status: `${state.missions?.stats?.active || 0} ACTIVE / ${state.missions?.stats?.total || 0} TOTAL`,
+        lastEvent: this._moduleActivity.get('MissionUpdates')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('MissionUpdates')?.updatedAt || '—',
+      },
+      {
+        module: 'Notification Engine',
+        status: `${state.notifications?.unreadCount || 0} UNREAD${state.notifications?.preferences?.dndEnabled ? ' · DND' : ''}`,
+        lastEvent: this._moduleActivity.get('NotificationEngine')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('NotificationEngine')?.updatedAt || '—',
       },
       {
         module: 'Storage Layer',

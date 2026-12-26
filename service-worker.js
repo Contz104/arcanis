@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -105,6 +105,9 @@ const STATIC_ASSETS = [
   './js/communication/sharing-history.js',
   './js/communication/info-sync-engine.js',
   './js/communication/info-sharing-manager.js',
+  './js/communication/browser-notification-adapter.js',
+  './js/communication/notification-engine.js',
+  './js/communication/mission-update-manager.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -151,6 +154,7 @@ const STATIC_ASSETS = [
   './js/ui/communication-view.js',
   './js/ui/remote-comm-view.js',
   './js/ui/info-sharing-view.js',
+  './js/ui/notification-mission-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',
@@ -215,6 +219,32 @@ self.addEventListener('message', (event) => {
   if (data.type === 'SKIP_WAITING') {
     void self.skipWaiting();
   }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const payload = event.notification?.data || {};
+  const targetUrl = resolveScopedUrl('./index.html');
+
+  event.waitUntil(
+    (async () => {
+      const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clientsList) {
+        if ('focus' in client) {
+          await client.focus();
+          client.postMessage({
+            type: 'ARCANIS_NOTIFICATION_CLICK',
+            notificationId: payload.notificationId || null,
+            category: payload.category || null,
+          });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        await self.clients.openWindow(targetUrl);
+      }
+    })()
+  );
 });
 
 self.addEventListener('fetch', (event) => {

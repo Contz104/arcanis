@@ -424,11 +424,37 @@ export function buildSourceDataFromApp(state, packageType) {
       };
     }
 
-    case PACKAGE_TYPES.MISSION_INFO:
+    case PACKAGE_TYPES.MISSION_INFO: {
+      const missions = s.missions?.records;
+      if (!Array.isArray(missions) || missions.length === 0) {
+        return {
+          ok: false,
+          error: 'No missions exist yet. Create a mission in the Mission Updates panel first.',
+        };
+      }
+      const target =
+        missions.find((m) => m.id === s.missions?.selectedMissionId) || missions[0];
       return {
-        ok: false,
-        error: 'Mission Assistance is scheduled for Phase 05 and has no mission records yet.',
+        ok: true,
+        name: `Mission: ${target.name}`,
+        summary: `Status: ${target.status} · Priority: ${target.priority} · Progress: ${target.progress?.progressPct ?? 0}%`,
+        source: 'MissionUpdateManager',
+        content: {
+          missionId: target.id,
+          name: target.name,
+          description: target.description,
+          status: target.status,
+          priority: target.priority,
+          progress: target.progress,
+          objectives: (target.objectives || []).map((o) => ({
+            id: o.id,
+            title: o.title,
+            status: o.status,
+          })),
+          updatedAt: target.updatedAt,
+        },
       };
+    }
 
     default:
       return { ok: false, error: `Provide text, note, or file content for package type "${packageType}".` };

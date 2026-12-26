@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.20.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.21.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3202,6 +3202,334 @@
               </div>
             </section>
 
+            <!-- PHASE 04 MILESTONE 04: NOTIFICATION CENTER & SYSTEM NOTIFICATIONS -->
+            <section id="notif-center-section" class="hud-panel" aria-labelledby="notif-center-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 04 · Milestone 04 · Centralized Alerts</p>
+                  <h2 id="notif-center-heading" class="hud-section-title">System Notification Center</h2>
+                </div>
+                <div class="da-history-item__actions">
+                  <button id="btn-notif-toggle-dnd" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-pressed="false">Do Not Disturb</button>
+                  <button id="btn-notif-mark-all-read" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Mark All Read</button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="notif-critical-banner" class="camera-error-box" role="alert" style="margin-bottom:12px;" hidden>
+                  <strong id="notif-critical-text">Critical alert requires attention.</strong>
+                </div>
+
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Notifications</span>
+                    <span id="notif-stat-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Unread</span>
+                    <span id="notif-stat-unread" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Critical Unread</span>
+                    <span id="notif-stat-critical" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Dismissed</span>
+                    <span id="notif-stat-dismissed" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Browser Permission</span>
+                    <span id="notif-stat-browser" class="overview-metric__value overview-metric__value--cyan">DEFAULT</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Do Not Disturb</span>
+                    <span id="notif-stat-dnd" class="overview-metric__value overview-metric__value--ready">OFF</span>
+                  </div>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="notif-search-input" type="search" class="hud-input" placeholder="Search notifications, modules, or messages…" aria-label="Search notifications">
+                  <select id="notif-category-filter" class="hud-select" aria-label="Filter notifications by category">
+                    <option value="all">All Categories</option>
+                    <option value="System">System Alerts</option>
+                    <option value="Agent">Agent Updates</option>
+                    <option value="Remote Communication">Remote Communication</option>
+                    <option value="Information Sharing">Information Sharing</option>
+                    <option value="Vision &amp; Perception">Vision &amp; Perception</option>
+                    <option value="Mission">Mission Updates</option>
+                  </select>
+                  <select id="notif-priority-filter" class="hud-select" aria-label="Filter notifications by priority">
+                    <option value="all">All Priorities</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="LOW">LOW</option>
+                  </select>
+                  <select id="notif-read-filter" class="hud-select" aria-label="Filter notifications by read status">
+                    <option value="all">All (Read &amp; Unread)</option>
+                    <option value="unread">Unread Only</option>
+                    <option value="read">Read Only</option>
+                  </select>
+                </div>
+
+                <div class="intel-actions-row" style="margin-top:10px;">
+                  <button id="btn-notif-send-test" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Send Local Check</button>
+                  <button id="btn-notif-purge-expired" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Purge Expired</button>
+                  <button id="btn-notif-clear-all" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear All</button>
+                </div>
+
+                <ul id="notif-center-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="notif-center-empty" class="hud-empty-state" style="margin-top:10px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◎</span>
+                  <h3 class="hud-empty-state__title">No Matching Notifications</h3>
+                  <p class="hud-empty-state__desc">Notifications are generated strictly from genuine application events across Core, Agents, Remote Comms, Sharing, Vision, and Missions.</p>
+                </div>
+
+                <!-- Notification Settings & Explicit Browser Integration -->
+                <div class="widget-customizer-panel" style="margin-top:16px;">
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div>
+                      <p class="hud-section-eyebrow">Preferences &amp; Browser APIs</p>
+                      <h3 class="hud-section-title" style="font-size:0.98rem;">Notification Settings &amp; Browser Integration</h3>
+                    </div>
+                    <button id="btn-notif-reset-settings" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reset Defaults</button>
+                  </div>
+
+                  <div class="hud-toggles-strip" style="margin-top:10px;">
+                    <label class="hud-check-pill"><input id="check-notif-enabled" type="checkbox" checked><span>Enable Notifications</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-dnd" type="checkbox"><span>Do Not Disturb</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-toast-visible" type="checkbox" checked><span>In-App Toasts</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-sound" type="checkbox"><span>Subtle Sound Tone</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-animations" type="checkbox" checked><span>Animations</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-reduced-motion" type="checkbox"><span>Reduced Motion</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-browser-enabled" type="checkbox"><span>Browser Notifications</span></label>
+                  </div>
+
+                  <div class="da-history-filters" style="margin-top:10px;">
+                    <select id="select-notif-min-priority" class="hud-select" aria-label="Minimum notification priority">
+                      <option value="LOW">Min Priority: LOW (All)</option>
+                      <option value="NORMAL">Min Priority: NORMAL</option>
+                      <option value="HIGH">Min Priority: HIGH</option>
+                      <option value="CRITICAL">Min Priority: CRITICAL Only</option>
+                    </select>
+                    <select id="select-notif-toast-position" class="hud-select" aria-label="Toast display position">
+                      <option value="bottom-right">Toast: Bottom Right</option>
+                      <option value="bottom-center">Toast: Bottom Center</option>
+                      <option value="top-right">Toast: Top Right</option>
+                      <option value="top-center">Toast: Top Center</option>
+                    </select>
+                    <select id="select-notif-toast-duration" class="hud-select" aria-label="Toast duration">
+                      <option value="2200">Duration: 2.2s</option>
+                      <option value="3600" selected>Duration: 3.6s</option>
+                      <option value="5500">Duration: 5.5s</option>
+                      <option value="8000">Duration: 8.0s</option>
+                    </select>
+                    <select id="select-notif-retention" class="hud-select" aria-label="Notification retention">
+                      <option value="50">Retain 50</option>
+                      <option value="100" selected>Retain 100</option>
+                      <option value="200">Retain 200</option>
+                    </select>
+                    <select id="select-notif-expiry" class="hud-select" aria-label="Default expiration">
+                      <option value="0">Expiry: Never</option>
+                      <option value="24">Expiry: 24h</option>
+                      <option value="72" selected>Expiry: 72h</option>
+                      <option value="168">Expiry: 7 Days</option>
+                    </select>
+                  </div>
+
+                  <p class="hud-section-eyebrow" style="margin-top:12px;">Enabled Categories</p>
+                  <div class="hud-toggles-strip" style="margin-top:6px;">
+                    <label class="hud-check-pill"><input id="check-notif-cat-system" type="checkbox" checked><span>System</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-cat-agent" type="checkbox" checked><span>Agent</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-cat-remote" type="checkbox" checked><span>Remote Comms</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-cat-sharing" type="checkbox" checked><span>Info Sharing</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-cat-vision" type="checkbox" checked><span>Vision</span></label>
+                    <label class="hud-check-pill"><input id="check-notif-cat-mission" type="checkbox" checked><span>Mission</span></label>
+                  </div>
+
+                  <p class="hud-section-eyebrow" style="margin-top:12px;">Browser &amp; PWA Notification Capabilities</p>
+                  <div class="overview-grid" style="margin-top:6px;">
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Web Notifications API</span>
+                      <span id="notif-cap-web" class="overview-metric__value overview-metric__value--cyan">Checking…</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">SW Notifications</span>
+                      <span id="notif-cap-sw" class="overview-metric__value overview-metric__value--cyan">Checking…</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Push API</span>
+                      <span id="notif-cap-push" class="overview-metric__value overview-metric__value--muted">Checking…</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">PWA Mode</span>
+                      <span id="notif-cap-pwa" class="overview-metric__value overview-metric__value--muted">Checking…</span>
+                    </div>
+                  </div>
+                  <p id="notif-browser-status-msg" class="camera-privacy-note" style="margin-top:8px;">
+                    Browser permission is only requested when you press the button below. Private data is redacted from OS notifications. GitHub Pages is static hosting and has no Push/VAPID backend; in-app notifications always work as fallback.
+                  </p>
+                  <div class="intel-actions-row">
+                    <button id="btn-notif-request-browser" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Request Browser Permission</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- PHASE 04 MILESTONE 04: MISSION UPDATE MANAGER & ACTIVITY TIMELINE -->
+            <section id="mission-updates-section" class="hud-panel" aria-labelledby="msn-updates-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 04 · Milestone 04 · Personal Productivity &amp; Simulation</p>
+                  <h2 id="msn-updates-heading" class="hud-section-title">Mission Update Manager</h2>
+                </div>
+                <span class="hud-status hud-status--purple">LOCAL INDEXEDDB</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  General-purpose mission and task management system for personal productivity and simulations — not real-world combat coordination. All records stay locally on your device.
+                </p>
+
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Total Missions</span>
+                    <span id="msn-stat-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Missions</span>
+                    <span id="msn-stat-active" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Completed</span>
+                    <span id="msn-stat-completed" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Average Progress</span>
+                    <span id="msn-stat-progress" class="overview-metric__value overview-metric__value--cyan">0%</span>
+                  </div>
+                </div>
+
+                <!-- Create Mission -->
+                <div class="widget-customizer-panel" style="margin-top:12px;">
+                  <h3 class="viz-title" style="margin-top:0;">Create Mission</h3>
+                  <div class="da-history-filters" style="margin-top:6px;">
+                    <input id="msn-input-name" type="text" class="hud-input" placeholder="Mission name (e.g. Field Diagnostics Drill)…" maxlength="90">
+                    <select id="msn-select-priority" class="hud-select" aria-label="Mission priority">
+                      <option value="LOW">Priority: LOW</option>
+                      <option value="NORMAL" selected>Priority: NORMAL</option>
+                      <option value="HIGH">Priority: HIGH</option>
+                      <option value="CRITICAL">Priority: CRITICAL</option>
+                    </select>
+                    <select id="msn-select-status" class="hud-select" aria-label="Initial mission status">
+                      <option value="Draft">Status: Draft</option>
+                      <option value="Active" selected>Status: Active</option>
+                      <option value="Paused">Status: Paused</option>
+                    </select>
+                  </div>
+                  <div class="da-history-filters" style="margin-top:8px;">
+                    <input id="msn-input-desc" type="text" class="hud-input" placeholder="Short mission description (optional)…" maxlength="300">
+                    <input id="msn-input-initial-obj" type="text" class="hud-input" placeholder="First objective (optional)…" maxlength="120">
+                    <button id="btn-msn-create" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Create Mission</button>
+                  </div>
+                </div>
+
+                <!-- Mission List -->
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <select id="msn-status-filter" class="hud-select" aria-label="Filter missions by status">
+                    <option value="all">All Mission Statuses</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Active">Active</option>
+                    <option value="Paused">Paused</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                <ul id="msn-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <div id="msn-empty" class="hud-empty-state" style="margin-top:8px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">⌖</span>
+                  <h3 class="hud-empty-state__title">No Missions Created Yet</h3>
+                  <p class="hud-empty-state__desc">Create a personal productivity or simulation mission above to track objectives, progress, and live notifications.</p>
+                </div>
+
+                <!-- Selected Mission Inspector & Objectives -->
+                <div class="widget-customizer-panel" style="margin-top:14px;">
+                  <div id="msn-detail-empty" class="hud-empty-state">
+                    <p class="hud-empty-state__desc">Select <strong>Inspect</strong> on any mission to update status, manage objectives, and track progress.</p>
+                  </div>
+
+                  <div id="msn-detail-card" hidden>
+                    <div class="hud-panel__header" style="padding:0 0 8px;border-bottom:1px solid var(--border-hairline);">
+                      <h3 id="msn-detail-name" class="hud-section-title" style="font-size:0.98rem;">Mission</h3>
+                      <span id="msn-detail-status-badge" class="hud-status hud-status--cyan">ACTIVE</span>
+                    </div>
+                    <p id="msn-detail-desc" class="camera-privacy-note" style="margin-top:8px;">—</p>
+                    <div class="msn-progress-track"><div id="msn-detail-progress-bar" class="msn-progress-fill"></div></div>
+                    <p id="msn-detail-progress-text" class="camera-privacy-note" style="margin-top:2px;">0%</p>
+
+                    <div class="da-history-filters" style="margin-top:8px;">
+                      <select id="msn-detail-status-select" class="hud-select" aria-label="Change mission status">
+                        <option value="Draft">Draft</option>
+                        <option value="Active">Active</option>
+                        <option value="Paused">Paused</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                      <select id="msn-detail-priority-select" class="hud-select" aria-label="Change mission priority">
+                        <option value="LOW">LOW</option>
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                      </select>
+                      <button id="btn-msn-complete" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Complete</button>
+                      <button id="btn-msn-cancel" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Cancel</button>
+                      <button id="btn-msn-delete" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Delete</button>
+                    </div>
+
+                    <div class="da-history-filters" style="margin-top:10px;">
+                      <input id="msn-input-add-obj" type="text" class="hud-input" placeholder="Add new objective…" maxlength="120">
+                      <button id="btn-msn-add-obj" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Objective</button>
+                    </div>
+
+                    <ul id="msn-objectives-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                    <div id="msn-objectives-empty" class="hud-empty-state" style="margin-top:8px;">
+                      <p class="hud-empty-state__desc">No objectives added yet. Add objectives to compute live completion progress.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mission Activity Timeline -->
+                <div id="mission-timeline-section" style="margin-top:16px;">
+                  <div class="hud-panel__header" style="padding:0 0 8px;border:none;">
+                    <h3 class="viz-title" style="margin:0;">Mission Activity Timeline (IndexedDB)</h3>
+                    <button id="btn-mtl-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Timeline</button>
+                  </div>
+                  <div class="da-history-filters" style="margin-top:6px;">
+                    <select id="mtl-mission-filter" class="hud-select" aria-label="Filter timeline by mission">
+                      <option value="all">All Missions</option>
+                    </select>
+                    <select id="mtl-category-filter" class="hud-select" aria-label="Filter timeline by category">
+                      <option value="all">All Activity Types</option>
+                      <option value="Mission Created">Mission Created</option>
+                      <option value="Mission Updated">Mission Updated</option>
+                      <option value="Objective Updated">Objective Updated</option>
+                      <option value="Status Changed">Status Changed</option>
+                      <option value="Progress Changed">Progress Changed</option>
+                      <option value="Mission Completed">Mission Completed</option>
+                      <option value="Mission Cancelled">Mission Cancelled</option>
+                      <option value="Related Notification">Related Notification</option>
+                    </select>
+                    <input id="mtl-search-input" type="search" class="hud-input" placeholder="Search mission timeline…" aria-label="Search mission activity timeline">
+                  </div>
+                  <ul id="mtl-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                  <div id="mtl-empty" class="hud-empty-state" style="margin-top:8px;">
+                    <p class="hud-empty-state__desc">No mission timeline activity recorded yet.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
             <!-- Communication Diagnostics -->
             <section class="hud-panel" aria-labelledby="comm-diag-heading">
               <header class="hud-panel__header">
@@ -3590,7 +3918,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v8</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v12</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -3642,7 +3970,9 @@
                       <option value="remote_queue">Remote Offline Queue (remote_queue)</option>
                       <option value="shared_packages">Shared Packages (shared_packages)</option>
                       <option value="sharing_history">Sharing History (sharing_history)</option>
+                      <option value="notifications">System Notifications (notifications)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
+                      <option value="mission_timeline">Mission Timeline (mission_timeline)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -3682,7 +4012,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.20.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.21.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

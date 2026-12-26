@@ -82,8 +82,8 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.20.0-dev`
-- **Current Stage:** `Phase 04 — Communication (Milestone 03 Complete)`
+- **Current Version:** `0.21.0-dev`
+- **Current Stage:** `Phase 04 — Communication COMPLETE (Milestones 01–04)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
@@ -91,7 +91,8 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
   - `Phase 04 · Milestone 01` — Agent Communication (`AgentRegistry`, `InternalMessageEngine`, `AgentCommunicationProtocol`, `CommunicationLogManager` on IndexedDB `v9`, `BuiltinAgentAdapters`, Communication Hub UI & Diagnostics)
   - `Phase 04 · Milestone 02` — Remote Communication (`QRCodeCodec` ISO/IEC 18004 pure Vanilla QR generator V1–V12 + `BarcodeDetector` scanner, `RemoteDeviceRegistry` on IndexedDB `v10`, `DevicePairingManager` with clickable HTTPS `#pair=` QR deep-links, `RemoteConnectionEngine`, `RemoteCommunicationManager`)
   - `Phase 04 · Milestone 03` — Information Sharing (`InformationPackageSystem` schema v1 with checksum & security guards, `InformationSharingManager` supporting Device-to-Device transfer progress/cancel/retry, clickable HTTPS `#share=` QR sharing, JSON Export/Import with preview confirmation, Copy/Native Share, File Sharing `JSON/TXT/CSV/PDF/PNG/JPG` up to 5 MB, `InformationSyncEngine` with 6 sync states & Conflict Detection/Resolution, `SharingHistoryManager` on IndexedDB `v11`)
-- **Next Milestone:** `Phase 04 · Milestone 04 — Mission Updates & System Notifications` (awaiting explicit approval)
+  - `Phase 04 · Milestone 04` — Mission Updates & System Notifications (`NotificationEngine` unified with `NotificationCenter`, `BrowserNotificationAdapter` with explicit permission & privacy redaction, `MissionUpdateManager` & `Mission Activity Timeline` on IndexedDB `v12`, `NotificationMissionView`, Service Worker `v17` `notificationclick` support)
+- **Next Phase:** `Phase 05 — Mission Assistance` (awaiting explicit approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.20.0-dev',
+  VERSION: '0.21.0-dev',
   PHASE: 'Phase 04 — Communication',
-  MILESTONE: 'Milestone 03 — Information Sharing',
+  MILESTONE: 'Milestone 04 — Mission Updates & System Notifications',
 });
 
 export const PATHS = Object.freeze({
@@ -191,6 +191,64 @@ export const SYSTEM_EVENTS = Object.freeze({
   SYNC_FAILED: 'sync:failed',
   SYNC_CONFLICT_DETECTED: 'sync:conflict-detected',
   SYNC_CONFLICT_RESOLVED: 'sync:conflict-resolved',
+  NOTIFICATION_CREATED: 'notification:created',
+  NOTIFICATION_UPDATED: 'notification:updated',
+  NOTIFICATION_READ: 'notification:read',
+  NOTIFICATION_DISMISSED: 'notification:dismissed',
+  NOTIFICATION_DELETED: 'notification:deleted',
+  NOTIFICATION_CLEARED: 'notification:cleared',
+  NOTIFICATION_PREFS_UPDATED: 'notification:prefs-updated',
+  BROWSER_NOTIFICATION_PERMISSION_CHANGED: 'notification:browser-permission-changed',
+  MISSION_CREATED: 'mission:created',
+  MISSION_UPDATED: 'mission:updated',
+  MISSION_STATUS_CHANGED: 'mission:status-changed',
+  MISSION_OBJECTIVE_ADDED: 'mission:objective-added',
+  MISSION_OBJECTIVE_UPDATED: 'mission:objective-updated',
+  MISSION_PROGRESS_CHANGED: 'mission:progress-changed',
+  MISSION_COMPLETED: 'mission:completed',
+  MISSION_CANCELLED: 'mission:cancelled',
+  MISSION_DELETED: 'mission:deleted',
+  MISSION_TIMELINE_UPDATED: 'mission:timeline-updated',
+});
+
+export const NOTIFICATION_PRIORITIES = Object.freeze({
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL',
+});
+
+export const MISSION_STATUSES = Object.freeze({
+  DRAFT: 'Draft',
+  ACTIVE: 'Active',
+  PAUSED: 'Paused',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+});
+
+export const MISSION_PRIORITIES = Object.freeze({
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL',
+});
+
+export const OBJECTIVE_STATUSES = Object.freeze({
+  PENDING: 'Pending',
+  IN_PROGRESS: 'In Progress',
+  COMPLETED: 'Completed',
+  BLOCKED: 'Blocked',
+});
+
+export const MISSION_ACTIVITY_CATEGORIES = Object.freeze({
+  MISSION_CREATED: 'Mission Created',
+  MISSION_UPDATED: 'Mission Updated',
+  OBJECTIVE_UPDATED: 'Objective Updated',
+  STATUS_CHANGED: 'Status Changed',
+  PROGRESS_CHANGED: 'Progress Changed',
+  MISSION_COMPLETED: 'Mission Completed',
+  MISSION_CANCELLED: 'Mission Cancelled',
+  NOTIFICATION_LINKED: 'Related Notification',
 });
 
 export const PACKAGE_TYPES = Object.freeze({
@@ -260,6 +318,7 @@ export const DEFAULT_SHARING_PERMISSIONS = Object.freeze({
     'intelligence-record',
     'recognition-result',
     'vision-summary',
+    'mission-info',
     'system-status',
     'diagnostic-report',
     'user-file',
@@ -956,6 +1015,12 @@ export const SIMULATED_ANOMALY_SCENARIOS = Object.freeze([
 
 export const NOTIFICATION_CATEGORIES = Object.freeze({
   SYSTEM: 'System',
+  AGENT: 'Agent',
+  REMOTE: 'Remote Communication',
+  SHARING: 'Information Sharing',
+  VISION: 'Vision & Perception',
+  MISSION: 'Mission',
+  // Legacy Phase 02 sub-categories preserved for backward compatibility
   INTELLIGENCE: 'Intelligence',
   RECOGNITION: 'Recognition',
   ANALYSIS: 'Analysis',
@@ -1071,9 +1136,25 @@ export const DEFAULT_HUD_PREFS = Object.freeze({
 
 export const DEFAULT_NOTIFICATION_PREFS = Object.freeze({
   enabled: true,
-  maxStored: 50,
+  maxStored: 100,
+  minPriority: 'LOW',           // 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL'
+  dndEnabled: false,
+  soundEnabled: false,
+  animationsEnabled: true,
+  reducedMotion: false,
+  toastVisible: true,
+  toastDurationMs: 3600,        // 1500 .. 10000
+  toastPosition: 'bottom-right', // 'top-right' | 'top-center' | 'bottom-right' | 'bottom-center'
+  browserNotificationsEnabled: false,
+  defaultExpiryHours: 72,       // 0 = never expire, otherwise hours
+  dedupeWindowMs: 4000,         // Duplicate suppression window
   enabledCategories: Object.freeze({
     System: true,
+    Agent: true,
+    'Remote Communication': true,
+    'Information Sharing': true,
+    'Vision & Perception': true,
+    Mission: true,
     Intelligence: true,
     Recognition: true,
     Analysis: true,
@@ -1344,13 +1425,13 @@ export const NAV_ITEMS = Object.freeze([
     status: SERVICE_STATUS.READY,
     available: true,
     mobilePrimary: true,
-    stage: 'Phase 04 — Milestone 01 (Agent Communication)',
-    description: 'Centralized local Agent Communication backbone: Agent Registry, Internal Message Engine, Protocol Routing, IndexedDB Logs, and Diagnostics.',
+    stage: 'Phase 04 COMPLETE — Communication & Notifications',
+    description: 'Complete Phase 04 Communication Hub: Local Agent Bus, Remote Device Pairing, Information Sharing & Sync, Mission Update Manager, and System Notification Center.',
     plannedFeatures: [
-      'Internal Agent Registry & Live Status Discovery (Implemented)',
-      'Structured Direct & Broadcast Message Engine with Ack & Validation (Implemented)',
-      'Metadata-Only IndexedDB Communication Logs & Diagnostics (Implemented)',
-      'Remote Communication Adapters (Phase 04 — Milestone 02)',
+      'Internal Agent Registry & Direct/Broadcast Messaging (M01 — Implemented)',
+      'Remote Device Pairing (HTTPS QR / Code / Manual) & Transport Engine (M02 — Implemented)',
+      'Information Packages, File Sharing & Data Sync with Conflict Safety (M03 — Implemented)',
+      'Mission Update Manager, Activity Timeline & System Notification Center (M04 — Implemented)',
     ],
   }),
   Object.freeze({
@@ -1425,7 +1506,7 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     icon: '◇',
     accent: 'purple',
     status: SERVICE_STATUS.READY,
-    description: 'Local Agent Communication Hub: Agent Registry, Direct & Broadcast Messaging, Protocol Diagnostics, and IndexedDB Logs.',
+    description: 'Phase 04 Communication Hub: Agent Bus, Remote Device Pairing, Information Sharing & Sync, Mission Updates, and System Notifications.',
     actionLabel: 'Open Comms Hub',
   }),
   Object.freeze({
@@ -1527,7 +1608,7 @@ export const STORAGE_KEYS = Object.freeze({
   DEVICE_IDENTITY: 'arcanis_device_identity_v1',
   SHARING_CONFIG: 'info_sharing_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 11,
+  INDEXED_DB_VERSION: 12,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1548,7 +1629,9 @@ export const STORAGE_STORES = Object.freeze({
   REMOTE_QUEUE: 'remote_queue',
   SHARED_PACKAGES: 'shared_packages',
   SHARING_HISTORY: 'sharing_history',
+  NOTIFICATIONS: 'notifications',
   MISSION_RECORDS: 'mission_records',
+  MISSION_TIMELINE: 'mission_timeline',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
 });

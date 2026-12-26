@@ -75,6 +75,9 @@ import { InformationSharingManager, MODULE_META as infoSharingMeta } from '../co
 import { MODULE_META as infoPackageMeta } from '../communication/info-package.js';
 import { MODULE_META as sharingHistoryMeta } from '../communication/sharing-history.js';
 import { MODULE_META as infoSyncMeta } from '../communication/info-sync-engine.js';
+import { MODULE_META as browserNotifMeta } from '../communication/browser-notification-adapter.js';
+import { MODULE_META as notificationEngineMeta } from '../communication/notification-engine.js';
+import { MissionUpdateManager, MODULE_META as missionUpdateMeta } from '../communication/mission-update-manager.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -117,6 +120,7 @@ import { MODULE_META as visionDashboardViewMeta } from '../ui/vision-dashboard-v
 import { MODULE_META as communicationViewMeta } from '../ui/communication-view.js';
 import { MODULE_META as remoteCommViewMeta } from '../ui/remote-comm-view.js';
 import { MODULE_META as infoSharingViewMeta } from '../ui/info-sharing-view.js';
+import { MODULE_META as notificationMissionViewMeta } from '../ui/notification-mission-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -216,7 +220,12 @@ export class ArcanisApp {
       stateManager: this.stateManager,
       eventManager: this.eventManager,
       storageService: this.storageService,
+      onNotificationClick: () => {
+        this.uiManager?.navigationManager?.navigate(APP_MODES.COMMUNICATION);
+        this.uiManager?.notificationMissionView?.focusNotificationCenter();
+      },
     });
+    this.notificationEngine = this.notificationCenter;
     this.informationTimeline = new InformationTimeline({
       stateManager: this.stateManager,
       eventManager: this.eventManager,
@@ -311,6 +320,12 @@ export class ArcanisApp {
       storageService: this.storageService,
       communicationProtocol: this.communicationProtocol,
       remoteManager: this.remoteCommManager,
+    });
+    this.missionUpdateManager = new MissionUpdateManager({
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      communicationProtocol: this.communicationProtocol,
     });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
@@ -451,6 +466,9 @@ export class ArcanisApp {
       infoPackageMeta,
       sharingHistoryMeta,
       infoSyncMeta,
+      browserNotifMeta,
+      notificationEngineMeta,
+      missionUpdateMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -487,6 +505,7 @@ export class ArcanisApp {
       communicationViewMeta,
       remoteCommViewMeta,
       infoSharingViewMeta,
+      notificationMissionViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -535,7 +554,7 @@ export class ArcanisApp {
       await this.dataAnalysisEngine.init();
       await this.visualRecognitionManager.init();
       this.widgetManager.init();
-      this.notificationCenter.init();
+      await this.notificationCenter.init();
       await this.informationTimeline.init();
       await this.environmentalScanner.init();
       await this.tacticalAnalysisEngine.init();
@@ -548,8 +567,10 @@ export class ArcanisApp {
       this.visionSessionManager.init();
       await this.communicationProtocol.init();
       this._builtinAgentsHandle = registerBuiltinAgents(this.communicationProtocol, this);
+      this.notificationEngine.attachCommunicationProtocol(this.communicationProtocol);
       await this.remoteCommManager.init();
       await this.infoSharingManager.init();
+      await this.missionUpdateManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -671,6 +692,7 @@ export class ArcanisApp {
       communicationProtocol: this.communicationProtocol,
       remoteCommManager: this.remoteCommManager,
       infoSharingManager: this.infoSharingManager,
+      missionUpdateManager: this.missionUpdateManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

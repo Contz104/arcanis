@@ -28,6 +28,7 @@ import { VisionDashboardView } from './vision-dashboard-view.js';
 import { CommunicationView } from './communication-view.js';
 import { RemoteCommunicationView } from './remote-comm-view.js';
 import { InformationSharingView } from './info-sharing-view.js';
+import { NotificationMissionView } from './notification-mission-view.js';
 
 export class UIManager {
   /**
@@ -67,6 +68,7 @@ export class UIManager {
     communicationProtocol,
     remoteCommManager,
     infoSharingManager,
+    missionUpdateManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -126,8 +128,8 @@ export class UIManager {
       eventManager: this.eventManager,
       storageService: this.storageService,
       onOpenNotifications: () => {
-        this.navigationManager.navigate(APP_MODES.INTELLIGENCE);
-        this.intelligenceDashboardView.focusNotifications();
+        this.navigationManager.navigate(APP_MODES.COMMUNICATION);
+        this.notificationMissionView.focusNotificationCenter();
       },
     });
     this.intelligenceDashboardView = new IntelligenceDashboardView({
@@ -203,6 +205,13 @@ export class UIManager {
       stateManager: this.appState,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.notificationMissionView = new NotificationMissionView({
+      notificationEngine: notificationCenter,
+      missionManager: missionUpdateManager,
+      stateManager: this.appState,
+      modalManager: this.modalManager,
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -256,6 +265,7 @@ export class UIManager {
     this.communicationView.init();
     this.remoteCommView.init();
     this.infoSharingView.init();
+    this.notificationMissionView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -294,6 +304,7 @@ export class UIManager {
     this.communicationView.render(state);
     this.remoteCommView.render(state);
     this.infoSharingView.render(state);
+    this.notificationMissionView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -316,6 +327,7 @@ export class UIManager {
     this.communicationView.destroy();
     this.remoteCommView.destroy();
     this.infoSharingView.destroy();
+    this.notificationMissionView.destroy();
   }
 
   /**

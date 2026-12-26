@@ -350,6 +350,24 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.SYNC_CONFLICT_DETECTED, ({ packageId }) => {
       this.record('Sync', `Sync conflict detected on ${packageId} — awaiting resolution.`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_CREATED, ({ mission }) => {
+      if (mission) this.record('Mission', `Created mission "${mission.name}" (${mission.status}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_OBJECTIVE_UPDATED, ({ mission, objective, currentStatus }) => {
+      if (mission && objective) {
+        this.record('Mission', `Objective "${objective.title}" → ${currentStatus} (${mission.progress?.progressPct ?? 0}%).`, 'info');
+      }
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_COMPLETED, ({ mission }) => {
+      if (mission) this.record('Mission', `Completed mission "${mission.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_CANCELLED, ({ mission }) => {
+      if (mission) this.record('Mission', `Cancelled mission "${mission.name}".`, 'warn');
+    });
   }
 
   /**
