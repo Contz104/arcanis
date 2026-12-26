@@ -82,17 +82,18 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.24.0-dev`
-- **Current Stage:** `Phase 05 — Mission Assistance (Milestone 03 Complete)`
+- **Current Version:** `0.25.0-dev`
+- **Current Stage:** `Phase 05 — Mission Assistance COMPLETE (Milestones 01–04)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
   - `Phase 03 (Milestones 01–06)` — Enhanced Visual Perception, Digital Overlay System, Visual Information Tracking, Target Identification & Visual Selection, Augmented Reality Interface, Advanced Visual Feedback & Unified Vision Hub
   - `Phase 04 (Milestones 01–04)` — Agent Communication, Remote Communication (HTTPS `#pair=` QR), Information Sharing & Sync (`#share=` QR, File Sharing, Conflict Resolution), Mission Updates & System Notifications (`NotificationEngine`, `BrowserNotificationAdapter`, SW `notificationclick`)
-  - `Phase 05 · Milestone 01` — Mission Information Management System (`MissionInformationEngine`, `MissionSchema` v2 migration & status transition guard, custom categories, real-data Mission Dashboard, Search/Filter/Sort Directory, Mission Detail Panel)
-  - `Phase 05 · Milestone 02` — Objective Tracking System (`ObjectiveTrackingEngine`, `ObjectiveSchema`, Sub-Objectives & Checklists with reordering, Manual/Automatic/Hybrid Progress Engine, DFS Circular Dependency Detection & Blocked States, Local-Timezone Deadlines, Objective Dashboard & Timeline, Mission Progress Synchronization)
-  - `Phase 05 · Milestone 03` — Tactical Information & Decision Support System (`TacticalInformationEngine`, `TacticalInfoSchema`, Explicit Information Verification, Configurable Intelligence Panels, Resource Overview, User-Weighted Decision Comparison, Cycle-Safe Relationship Mapping, Provenance-Labeled Mission Reports JSON/CSV/Print/Share, Unified 6-Domain Search, IndexedDB `v15`, Service Worker `v20`)
-- **Next Milestone:** `Phase 05 · Milestone 04` (awaiting explicit approval)
+  - `Phase 05 · Milestone 01` — Mission Information Management System (`MissionInformationEngine`, `MissionSchema` v2 migration & status transition guard, custom categories, Mission Dashboard, Search/Filter/Sort Directory, Mission Detail Panel)
+  - `Phase 05 · Milestone 02` — Objective Tracking System (`ObjectiveTrackingEngine`, `ObjectiveSchema`, Sub-Objectives & Checklists, Manual/Automatic/Hybrid Progress Engine, DFS Circular Dependency Detection, Local-Timezone Deadlines, Mission Progress Sync)
+  - `Phase 05 · Milestone 03` — Tactical Information & Decision Support System (`TacticalInformationEngine`, `TacticalInfoSchema`, Explicit Verification Guard, Configurable Intelligence Panels, Resource Overview, User-Weighted Decision Comparison, Cycle-Safe Relationship Mapping, Mission Reports JSON/CSV/Print/Share, Unified 6-Domain Search)
+  - `Phase 05 · Milestone 04` — Mission Awareness System (`MissionAwarenessManager`, `LocationInformationEngine` with explicit Geolocation + OpenStreetMap + Offline Canvas Grid, `AgentIdentificationEngine` non-biometric registry merged with Phase 04, `SituationAssessmentEngine` with 9 real inputs & provenance, Unified Activity Timeline, IndexedDB `v16`, Service Worker `v21`)
+- **Next Phase:** `Phase 06 — Advanced System Features` (awaiting explicit approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

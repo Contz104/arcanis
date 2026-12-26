@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.24.0-dev',
+  VERSION: '0.25.0-dev',
   PHASE: 'Phase 05 — Mission Assistance',
-  MILESTONE: 'Milestone 03 — Tactical Information & Decision Support System',
+  MILESTONE: 'Milestone 04 — Mission Awareness System',
 });
 
 export const PATHS = Object.freeze({
@@ -240,6 +240,18 @@ export const SYSTEM_EVENTS = Object.freeze({
   RELATIONSHIP_CREATED: 'relationship:created',
   RELATIONSHIP_DELETED: 'relationship:deleted',
   MISSION_REPORT_GENERATED: 'mission-report:generated',
+  MISSION_HEALTH_UPDATED: 'awareness:mission-health-updated',
+  LOCATION_UPDATED: 'awareness:location-updated',
+  LOCATION_SAVED: 'awareness:location-saved',
+  LOCATION_DELETED: 'awareness:location-deleted',
+  LOCATION_CLEARED: 'awareness:location-cleared',
+  LOCATION_ERROR: 'awareness:location-error',
+  LOCATION_PERMISSION_CHANGED: 'awareness:location-permission-changed',
+  AGENT_PROFILE_REGISTERED: 'awareness:agent-profile-registered',
+  AGENT_PROFILE_UPDATED: 'awareness:agent-profile-updated',
+  AGENT_PROFILE_REMOVED: 'awareness:agent-profile-removed',
+  ASSESSMENT_GENERATED: 'awareness:assessment-generated',
+  ASSESSMENT_DELETED: 'awareness:assessment-deleted',
 });
 
 export const NOTIFICATION_PRIORITIES = Object.freeze({
@@ -420,6 +432,38 @@ export const RELATIONSHIP_TYPES = Object.freeze({
   SUPPORTS: 'Supports',
   REFERENCES: 'References',
   ASSOCIATED_WITH: 'Associated With',
+});
+
+export const MISSION_HEALTH_STATES = Object.freeze({
+  ON_TRACK: 'On Track',
+  NEEDS_ATTENTION: 'Needs Attention',
+  DELAYED: 'Delayed',
+  COMPLETED: 'Completed',
+  INSUFFICIENT_DATA: 'Insufficient Data',
+});
+
+export const AGENT_PROFILE_TYPES = Object.freeze({
+  PRIMARY_USER: 'Primary User',
+  REGISTERED_DEVICE: 'Registered Device',
+  SOFTWARE_AGENT: 'Software Agent',
+  CUSTOM_AGENT: 'Custom Agent',
+});
+
+export const AGENT_PROFILE_STATUSES = Object.freeze({
+  ONLINE: 'Online',
+  OFFLINE: 'Offline',
+  AWAY: 'Away',
+  INACTIVE: 'Inactive',
+  DISABLED: 'Disabled',
+  UNKNOWN: 'Unknown',
+});
+
+export const LOCATION_PERMISSION_STATES = Object.freeze({
+  PROMPT: 'prompt',
+  GRANTED: 'granted',
+  DENIED: 'denied',
+  UNSUPPORTED: 'unsupported',
+  UNKNOWN: 'unknown',
 });
 
 export const MISSION_ACTIVITY_CATEGORIES = Object.freeze({
@@ -1624,13 +1668,13 @@ export const NAV_ITEMS = Object.freeze([
     status: SERVICE_STATUS.READY,
     available: true,
     mobilePrimary: false,
-    stage: 'Phase 05 — Milestones 01–03 (Missions, Objectives & Tactical Info)',
-    description: 'General-purpose personal productivity, research & simulation workspace: Mission Manager, Objective Tracking, Tactical Information, Resources, Decision Support, Relationships & Mission Reports.',
+    stage: 'Phase 05 COMPLETE — Mission Assistance (Milestones 01–04)',
+    description: 'Complete Phase 05 personal productivity & simulation suite: Mission Manager, Objective Tracking, Tactical Info & Decisions, Mission Awareness, Explicit Location, Non-Biometric Agents & Situation Assessment.',
     plannedFeatures: [
       'Mission Information Engine, Categories, Priorities & Status Guard (M01 — Implemented)',
       'Objective Tracking, Sub-Objectives, Checklists, Dependencies & Deadlines (M02 — Implemented)',
       'Tactical Info, Resources, Decision Support, Relationships & Reports (M03 — Implemented)',
-      'Explicit-Consent Location & Non-Biometric Profiles (Phase 05 — Upcoming)',
+      'Mission Awareness, Location, Non-Biometric Agents & Situation Assessment (M04 — Implemented)',
     ],
   }),
   Object.freeze({
@@ -1697,7 +1741,7 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     icon: '⌖',
     accent: 'gold',
     status: SERVICE_STATUS.READY,
-    description: 'Mission Management, Objective Tracking, Tactical Info, Resources, Decision Support & Reports.',
+    description: 'Phase 05 Mission Assistance COMPLETE: Missions, Objectives, Tactical Info, Resources, Decisions, Location, Agents & Situation Assessment.',
     actionLabel: 'Open Missions',
   }),
 ]);
@@ -1794,8 +1838,9 @@ export const STORAGE_KEYS = Object.freeze({
   OBJECTIVE_VIEW_PREFS: 'objective_view_prefs_v1',
   TACTICAL_INFO_CUSTOM_CATEGORIES: 'tactical_info_custom_categories_v1',
   TACTICAL_PANELS_CONFIG: 'tactical_panels_config_v1',
+  LOCATION_PREFS: 'location_prefs_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 15,
+  INDEXED_DB_VERSION: 16,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1825,6 +1870,9 @@ export const STORAGE_STORES = Object.freeze({
   MISSION_RESOURCES: 'mission_resources',
   MISSION_DECISIONS: 'mission_decisions',
   INFO_RELATIONSHIPS: 'info_relationships',
+  LOCATION_RECORDS: 'location_records',
+  SITUATION_ASSESSMENTS: 'situation_assessments',
+  MISSION_STATUS_HISTORY: 'mission_status_history',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
 });

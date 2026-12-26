@@ -820,6 +820,25 @@
   opacity: 0.65;
 }
 
+/* Phase 05 Milestone 04 — Location Map & Offline Coordinate Grid */
+.aw-map-frame {
+  width: 100%;
+  height: 240px;
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-sm);
+  background: #0B0B16;
+}
+
+.aw-grid-canvas {
+  width: 100%;
+  max-width: 100%;
+  height: 240px;
+  display: block;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: #0B0B16;
+}
+
 .hud-toast__close {
   border: none;
   background: transparent;

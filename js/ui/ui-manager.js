@@ -32,6 +32,7 @@ import { NotificationMissionView } from './notification-mission-view.js';
 import { MissionsView } from './missions-view.js';
 import { ObjectivesView } from './objectives-view.js';
 import { TacticalInfoView } from './tactical-info-view.js';
+import { MissionAwarenessView } from './mission-awareness-view.js';
 
 export class UIManager {
   /**
@@ -74,6 +75,7 @@ export class UIManager {
     missionUpdateManager,
     objectiveTrackingEngine,
     tacticalInfoEngine,
+    missionAwarenessManager,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -251,6 +253,14 @@ export class UIManager {
       },
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.missionAwarenessView = new MissionAwarenessView({
+      awarenessManager: missionAwarenessManager,
+      missionEngine: missionUpdateManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      onNavigate: (mode) => this.navigationManager.navigate(mode),
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -308,6 +318,7 @@ export class UIManager {
     this.missionsView.init();
     this.objectivesView.init();
     this.tacticalInfoView.init();
+    this.missionAwarenessView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -350,6 +361,7 @@ export class UIManager {
     this.missionsView.render(state);
     this.objectivesView.render(state);
     this.tacticalInfoView.render(state);
+    this.missionAwarenessView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -376,6 +388,7 @@ export class UIManager {
     this.missionsView.destroy();
     this.objectivesView.destroy();
     this.tacticalInfoView.destroy();
+    this.missionAwarenessView.destroy();
   }
 
   /**

@@ -219,6 +219,8 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.RESOURCE_UPDATED, source: 'TacticalInfo', category: 'System' },
   { event: SYSTEM_EVENTS.DECISION_STATUS_CHANGED, source: 'TacticalInfo', category: 'System' },
   { event: SYSTEM_EVENTS.MISSION_REPORT_GENERATED, source: 'TacticalInfo', category: 'System' },
+  { event: SYSTEM_EVENTS.ASSESSMENT_GENERATED, source: 'MissionAwareness', category: 'System' },
+  { event: SYSTEM_EVENTS.AGENT_PROFILE_REGISTERED, source: 'MissionAwareness', category: 'System' },
 ]);
 
 export class RealTimeDataEngine {
@@ -690,6 +692,12 @@ export class RealTimeDataEngine {
         status: `${state.tacticalInfo?.stats?.totalInfo || 0} INFO · ${state.tacticalInfo?.stats?.totalResources || 0} RES · ${state.tacticalInfo?.stats?.totalDecisions || 0} DEC`,
         lastEvent: this._moduleActivity.get('TacticalInfo')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('TacticalInfo')?.updatedAt || '—',
+      },
+      {
+        module: 'Mission Awareness',
+        status: `${state.awareness?.assessments?.length || 0} ASSM · ${state.awareness?.dashboard?.delayedMissions || 0} DELAYED`,
+        lastEvent: this._moduleActivity.get('MissionAwareness')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('MissionAwareness')?.updatedAt || '—',
       },
       {
         module: 'Notification Engine',

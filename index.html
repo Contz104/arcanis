@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.24.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.25.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3570,6 +3570,10 @@
               <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-resources-section">Resources</button>
               <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-decisions-section">Decisions</button>
               <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-reports-section">Reports</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="aw-dashboard-section">Awareness</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="aw-location-section">Location</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="aw-agents-section">Agents</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="aw-assessment-section">Assessment</button>
             </nav>
             <div id="m5-loading-banner" class="camera-privacy-note" style="margin-bottom:10px;" hidden>Loading local mission records from IndexedDB…</div>
             <div id="m5-error-banner" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
@@ -4640,6 +4644,243 @@
                 <pre id="ti-rep-body" class="m5-notes-box" style="margin-top:10px;overflow-x:auto;" hidden></pre>
               </div>
             </section>
+
+            <!-- 17. PHASE 05 MILESTONE 04: UNIFIED MISSION AWARENESS DASHBOARD & STATUS MONITOR -->
+            <section id="aw-dashboard-section" class="hud-panel" aria-labelledby="aw-dash-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 05 · Milestone 04 · Unified Awareness</p>
+                  <h2 id="aw-dash-heading" class="hud-section-title">Mission Awareness Dashboard &amp; Health Monitor</h2>
+                </div>
+                <button id="btn-aw-share-status" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share Status Report</button>
+              </header>
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric"><span class="overview-metric__label">Mission Overview</span><span id="aw-ov-missions" class="overview-metric__value overview-metric__value--cyan">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Objective Overview</span><span id="aw-ov-objectives" class="overview-metric__value overview-metric__value--ready">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Location Overview</span><span id="aw-ov-location" class="overview-metric__value overview-metric__value--muted">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Agent Overview</span><span id="aw-ov-agents" class="overview-metric__value overview-metric__value--cyan">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Situation Overview</span><span id="aw-ov-situation" class="overview-metric__value overview-metric__value--warn">—</span></div>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <select id="aw-health-filter" class="hud-select" aria-label="Filter missions by health">
+                    <option value="all">All Health States</option>
+                    <option value="Delayed">Delayed</option>
+                    <option value="Needs Attention">Needs Attention</option>
+                    <option value="On Track">On Track</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Insufficient Data">Insufficient Data</option>
+                  </select>
+                  <select id="aw-health-sort" class="hud-select" aria-label="Sort monitored missions">
+                    <option value="health" selected>Sort: Health Priority</option>
+                    <option value="progress-desc">Sort: Progress (%)</option>
+                    <option value="updated-desc">Sort: Recently Updated</option>
+                  </select>
+                </div>
+                <ul id="aw-health-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="aw-health-empty" class="camera-privacy-note" style="margin-top:8px;">No missions to monitor yet.</p>
+
+                <h3 class="viz-title" style="margin-top:14px;">Mission Status Change History</h3>
+                <ul id="aw-status-hist-list" style="margin:6px 0 0;padding-left:16px;" hidden></ul>
+                <p id="aw-status-hist-empty" class="camera-privacy-note">No status transitions recorded yet.</p>
+              </div>
+            </section>
+
+            <!-- 18. LOCATION INFORMATION SYSTEM (EXPLICIT CONSENT + OSM / OFFLINE GRID) -->
+            <section id="aw-location-section" class="hud-panel" aria-labelledby="aw-loc-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Explicit-Consent Geolocation · OpenStreetMap &amp; Offline Grid</p>
+                  <h2 id="aw-loc-heading" class="hud-section-title">Location Information System</h2>
+                </div>
+                <span id="aw-loc-perm-badge" class="hud-status hud-status--muted">UNKNOWN</span>
+              </header>
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Location is never requested silently or transmitted automatically. Online map previews use free OpenStreetMap embeds (subject to community rate limits); Offline Tactical Grid always works locally.
+                </p>
+                <div id="aw-loc-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                <div class="overview-grid">
+                  <div class="overview-metric"><span class="overview-metric__label">Coordinates</span><span id="aw-loc-coords" class="overview-metric__value overview-metric__value--cyan">Not set</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Accuracy</span><span id="aw-loc-accuracy" class="overview-metric__value overview-metric__value--warn">—</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Last Update</span><span id="aw-loc-updated" class="overview-metric__value overview-metric__value--muted">—</span></div>
+                </div>
+
+                <div class="intel-actions-row" style="margin-top:10px;">
+                  <button id="btn-aw-loc-request" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Request Current Location</button>
+                  <button id="btn-aw-loc-refresh" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Refresh</button>
+                  <button id="btn-aw-loc-stop" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" disabled>Stop Updates</button>
+                  <button id="btn-aw-loc-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share Selected Location</button>
+                  <select id="aw-loc-map-mode" class="hud-select hud-select--compact" aria-label="Map view mode">
+                    <option value="grid" selected>Map: Offline ARCANIS Grid</option>
+                    <option value="osm">Map: OpenStreetMap (Online)</option>
+                  </select>
+                </div>
+
+                <div class="hud-toggles-strip" style="margin-top:8px;">
+                  <label class="hud-check-pill"><input id="chk-aw-loc-history" type="checkbox"><span>Opt-In Location History</span></label>
+                  <button id="btn-aw-loc-clear-hist" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear History</button>
+                  <button id="btn-aw-loc-clear-all" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear All Saved</button>
+                </div>
+
+                <div style="margin-top:10px;">
+                  <div id="aw-loc-osm-wrap" hidden>
+                    <iframe id="aw-loc-osm-frame" class="aw-map-frame" title="OpenStreetMap location preview" loading="lazy" referrerpolicy="no-referrer"></iframe>
+                  </div>
+                  <canvas id="aw-loc-grid-canvas" class="aw-grid-canvas" width="540" height="240" aria-label="Offline ARCANIS tactical coordinate grid"></canvas>
+                </div>
+
+                <div class="m5-form-grid" style="margin-top:12px;">
+                  <input id="aw-loc-manual-name" type="text" class="hud-input" placeholder="Manual pin name (e.g. Campus Lab)…">
+                  <input id="aw-loc-manual-lat" type="number" class="hud-input" step="any" min="-90" max="90" placeholder="Latitude (-90..90)">
+                  <input id="aw-loc-manual-lon" type="number" class="hud-input" step="any" min="-180" max="180" placeholder="Longitude (-180..180)">
+                  <input id="aw-loc-manual-notes" type="text" class="hud-input" placeholder="Notes (optional)…">
+                </div>
+                <div class="intel-actions-row" style="margin-top:8px;">
+                  <button id="btn-aw-loc-save-manual" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Save Manual Location</button>
+                  <input id="aw-loc-search" type="search" class="hud-input" placeholder="Search saved locations…">
+                </div>
+                <ul id="aw-loc-saved-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="aw-loc-saved-empty" class="camera-privacy-note" style="margin-top:8px;">No saved locations yet.</p>
+              </div>
+            </section>
+
+            <!-- 19. NON-BIOMETRIC AGENT IDENTIFICATION & REGISTRY -->
+            <section id="aw-agents-section" class="hud-panel" aria-labelledby="aw-agt-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Non-Biometric Profiles · Merged with Phase 04 Agent &amp; Device Registries</p>
+                  <h2 id="aw-agt-heading" class="hud-section-title">Agent Identification &amp; Registry</h2>
+                </div>
+                <button id="btn-aw-agt-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share Summary</button>
+              </header>
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Represents registered app user profiles, authorized devices, and logical software agents — zero facial recognition or biometric tracking. Status shows Online/Offline only when real connectivity is known.
+                </p>
+                <div id="aw-agt-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                <div class="m5-form-grid">
+                  <input id="aw-agt-name" type="text" class="hud-input" placeholder="Agent / Profile name…" maxlength="80">
+                  <select id="aw-agt-type" class="hud-select" aria-label="Agent type">
+                    <option value="Primary User">Primary User</option>
+                    <option value="Custom Agent" selected>Custom Agent</option>
+                    <option value="Registered Device">Registered Device</option>
+                  </select>
+                  <input id="aw-agt-role" type="text" class="hud-input" placeholder="Role (e.g. Project Lead, Reviewer)…">
+                  <select id="aw-agt-status" class="hud-select" aria-label="Agent status">
+                    <option value="Unknown" selected>Unknown (Default)</option>
+                    <option value="Away">Away</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Disabled">Disabled</option>
+                  </select>
+                  <input id="aw-agt-tags" type="text" class="hud-input" placeholder="Tags (comma-separated)…">
+                  <input id="aw-agt-desc" type="text" class="hud-input" placeholder="Description…">
+                </div>
+                <div class="intel-actions-row" style="margin-top:8px;">
+                  <button id="btn-aw-agt-save" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Register Agent</button>
+                  <button id="btn-aw-agt-cancel" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" hidden>Cancel Edit</button>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="aw-agt-filter-search" type="search" class="hud-input" placeholder="Search registered agents…">
+                  <select id="aw-agt-filter-type" class="hud-select">
+                    <option value="all">All Types</option>
+                    <option value="Primary User">Primary User</option>
+                    <option value="Registered Device">Registered Device</option>
+                    <option value="Software Agent">Software Agent</option>
+                    <option value="Custom Agent">Custom Agent</option>
+                  </select>
+                  <select id="aw-agt-filter-status" class="hud-select">
+                    <option value="all">All Statuses</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Away">Away</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Disabled">Disabled</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+                </div>
+                <ul id="aw-agt-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="aw-agt-empty" class="camera-privacy-note" style="margin-top:8px;">No matching agents found.</p>
+
+                <h3 class="viz-title" style="margin-top:12px;">Recent Agent Activity</h3>
+                <ul id="aw-agt-activity-list" style="margin:6px 0 0;padding-left:16px;"></ul>
+              </div>
+            </section>
+
+            <!-- 20. SITUATION ASSESSMENT ENGINE & HISTORY -->
+            <section id="aw-assessment-section" class="hud-panel" aria-labelledby="aw-assm-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · situation_assessments · Transparent Data Provenance</p>
+                  <h2 id="aw-assm-heading" class="hud-section-title">Situation Assessment Engine</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">9 REAL INPUTS</span>
+              </header>
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <select id="aw-assm-mission" class="hud-select" aria-label="Assessment scope"><option value="all">All Missions (Workspace)</option></select>
+                  <button id="btn-aw-assm-generate" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Generate Assessment</button>
+                  <button id="btn-aw-assm-export" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export JSON</button>
+                  <button id="btn-aw-assm-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share via Comms</button>
+                </div>
+                <label class="hud-check-pill" style="margin-top:8px;display:inline-flex;"><input id="chk-aw-assm-strip" type="checkbox" checked><span>Strip Location Coordinates Before Sharing</span></label>
+
+                <p id="aw-assm-empty" class="camera-privacy-note" style="margin-top:10px;">Press <strong>Generate Assessment</strong> to evaluate missions, objectives, resources, decisions, info completeness, location, agents, and alerts.</p>
+                <pre id="aw-assm-body" class="m5-notes-box" style="margin-top:10px;overflow-x:auto;" hidden></pre>
+
+                <h3 class="viz-title" style="margin-top:14px;">Assessment History &amp; Comparison</h3>
+                <div class="da-history-filters" style="margin-top:6px;">
+                  <select id="aw-assm-cmp-a" class="hud-select" aria-label="Older assessment"></select>
+                  <select id="aw-assm-cmp-b" class="hud-select" aria-label="Newer assessment"></select>
+                  <button id="btn-aw-assm-compare" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Compare</button>
+                </div>
+                <p id="aw-assm-cmp-out" class="camera-privacy-note" style="margin-top:6px;"></p>
+
+                <ul id="aw-assm-hist-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                <p id="aw-assm-hist-empty" class="camera-privacy-note">No saved assessments yet.</p>
+              </div>
+            </section>
+
+            <!-- 21. UNIFIED MISSION ACTIVITY TIMELINE -->
+            <section id="aw-timeline-section" class="hud-panel" aria-labelledby="aw-tl-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Chronological Cross-Module Events</p>
+                  <h2 id="aw-tl-heading" class="hud-section-title">Unified Mission Activity Timeline</h2>
+                </div>
+                <div class="da-history-item__actions">
+                  <button id="btn-aw-tl-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share Timeline</button>
+                  <button id="btn-aw-tl-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear History</button>
+                </div>
+              </header>
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="aw-tl-search" type="search" class="hud-input" placeholder="Search activity timeline…">
+                  <select id="aw-tl-mission" class="hud-select" aria-label="Filter timeline by mission"><option value="all">All Missions</option></select>
+                  <select id="aw-tl-category" class="hud-select" aria-label="Filter timeline by category">
+                    <option value="all">All Event Categories</option>
+                    <option value="Mission Created">Mission Created</option>
+                    <option value="Mission Updated">Mission Updated</option>
+                    <option value="Status Changed">Status Changed</option>
+                    <option value="Objective Completed">Objective Completed</option>
+                    <option value="Objective Progress">Objective Progress</option>
+                    <option value="Resource Updated">Resource Updated</option>
+                    <option value="Decision Recorded">Decision Recorded</option>
+                    <option value="Agent Registered">Agent Registered</option>
+                    <option value="Device Connected">Device Connected</option>
+                    <option value="Location Updated">Location Updated</option>
+                    <option value="Situation Assessment">Situation Assessment</option>
+                  </select>
+                  <input id="aw-tl-date" type="date" class="hud-input" aria-label="Filter timeline by date">
+                </div>
+                <ul id="aw-tl-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="aw-tl-empty" class="camera-privacy-note" style="margin-top:8px;">No activity timeline events recorded yet.</p>
+              </div>
+            </section>
           </div>
 
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
@@ -5002,7 +5243,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v15</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v16</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -5063,6 +5304,9 @@
                       <option value="mission_resources">Mission Resources (mission_resources)</option>
                       <option value="mission_decisions">Mission Decisions (mission_decisions)</option>
                       <option value="info_relationships">Information Relationships (info_relationships)</option>
+                      <option value="location_records">Location Records (location_records)</option>
+                      <option value="situation_assessments">Situation Assessments (situation_assessments)</option>
+                      <option value="mission_status_history">Mission Status History (mission_status_history)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -5102,7 +5346,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.24.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.25.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

@@ -1380,6 +1380,34 @@ export class NotificationEngine {
         silentToast: true,
       });
     });
+
+    // === MISSION AWARENESS & ASSESSMENTS (Phase 05 Milestone 04) ===
+    on(SYSTEM_EVENTS.ASSESSMENT_GENERATED, ({ assessment }) => {
+      if (!assessment) return;
+      this.createNotification({
+        title: `Situation Assessment Completed (${assessment.id})`,
+        message: `${assessment.scopeLabel}: ${assessment.currentStatus} · ${assessment.categories?.informationCompleteness?.completenessLabel || ''}`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: assessment.currentStatus === 'Delayed' ? NOTIFICATION_PRIORITIES.HIGH : NOTIFICATION_PRIORITIES.NORMAL,
+        severity: assessment.currentStatus === 'Delayed' ? NOTIFICATION_SEVERITIES.WARNING : NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'MissionAwarenessManager',
+        relatedRecordId: assessment.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.AGENT_PROFILE_REGISTERED, ({ profile }) => {
+      if (!profile) return;
+      this.createNotification({
+        title: `Agent Registered: ${profile.name}`,
+        message: `${profile.type} (${profile.role}) added to local non-biometric registry.`,
+        category: NOTIFICATION_CATEGORIES.AGENT,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'AgentIdentificationEngine',
+        relatedRecordId: profile.id,
+        silentToast: true,
+      });
+    });
   }
 
   async _persistNotification(record) {

@@ -84,6 +84,10 @@ import { MODULE_META as objectiveSchemaMeta } from '../missions/objective-schema
 import { ObjectiveTrackingEngine, MODULE_META as objectiveEngineMeta } from '../missions/objective-engine.js';
 import { MODULE_META as tacticalInfoSchemaMeta } from '../missions/tactical-info-schema.js';
 import { TacticalInformationEngine, MODULE_META as tacticalInfoEngineMeta } from '../missions/tactical-info-engine.js';
+import { MODULE_META as locationEngineMeta } from '../missions/location-engine.js';
+import { MODULE_META as agentIdEngineMeta } from '../missions/agent-identification-engine.js';
+import { MODULE_META as situationAssessmentMeta } from '../missions/situation-assessment-engine.js';
+import { MissionAwarenessManager, MODULE_META as missionAwarenessMeta } from '../missions/mission-awareness-manager.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -130,6 +134,7 @@ import { MODULE_META as notificationMissionViewMeta } from '../ui/notification-m
 import { MODULE_META as missionsViewMeta } from '../ui/missions-view.js';
 import { MODULE_META as objectivesViewMeta } from '../ui/objectives-view.js';
 import { MODULE_META as tacticalInfoViewMeta } from '../ui/tactical-info-view.js';
+import { MODULE_META as missionAwarenessViewMeta } from '../ui/mission-awareness-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -353,6 +358,17 @@ export class ArcanisApp {
       communicationProtocol: this.communicationProtocol,
       infoSharingManager: this.infoSharingManager,
     });
+    this.missionAwarenessManager = new MissionAwarenessManager({
+      missionEngine: this.missionInfoEngine,
+      objectiveEngine: this.objectiveTrackingEngine,
+      tacticalEngine: this.tacticalInfoEngine,
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      communicationProtocol: this.communicationProtocol,
+      remoteManager: this.remoteCommManager,
+      infoSharingManager: this.infoSharingManager,
+    });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -501,6 +517,10 @@ export class ArcanisApp {
       objectiveEngineMeta,
       tacticalInfoSchemaMeta,
       tacticalInfoEngineMeta,
+      locationEngineMeta,
+      agentIdEngineMeta,
+      situationAssessmentMeta,
+      missionAwarenessMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -541,6 +561,7 @@ export class ArcanisApp {
       missionsViewMeta,
       objectivesViewMeta,
       tacticalInfoViewMeta,
+      missionAwarenessViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -608,6 +629,7 @@ export class ArcanisApp {
       await this.missionUpdateManager.init();
       await this.objectiveTrackingEngine.init();
       await this.tacticalInfoEngine.init();
+      await this.missionAwarenessManager.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -732,6 +754,7 @@ export class ArcanisApp {
       missionUpdateManager: this.missionUpdateManager,
       objectiveTrackingEngine: this.objectiveTrackingEngine,
       tacticalInfoEngine: this.tacticalInfoEngine,
+      missionAwarenessManager: this.missionAwarenessManager,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

@@ -404,6 +404,14 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.MISSION_REPORT_GENERATED, ({ report }) => {
       if (report) this.record('Report', `Generated Mission Intelligence Report ${report.reportId}.`, 'info');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.ASSESSMENT_GENERATED, ({ assessment }) => {
+      if (assessment) this.record('Awareness', `Generated Situation Assessment ${assessment.id} (${assessment.currentStatus}).`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.AGENT_PROFILE_REGISTERED, ({ profile }) => {
+      if (profile) this.record('Agent', `Registered non-biometric agent profile "${profile.name}".`, 'info');
+    });
   }
 
   /**

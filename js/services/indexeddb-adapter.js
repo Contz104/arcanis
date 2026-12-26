@@ -237,6 +237,30 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.LOCATION_RECORDS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_kind', keyPath: 'kind', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.SITUATION_ASSESSMENTS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_createdAt', keyPath: 'createdAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.MISSION_STATUS_HISTORY,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.USER_PROFILES,
     keyPath: 'id',
     indexes: [
