@@ -270,6 +270,23 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.ATLAS_MARKERS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.ATLAS_COLLECTIONS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.USER_PROFILES,
     keyPath: 'id',
     indexes: [

@@ -229,6 +229,10 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.OVERRIDE_DIAGNOSTICS_COMPLETED, source: 'OverrideControl', category: 'System' },
   { event: SYSTEM_EVENTS.OVERRIDE_EMERGENCY_EXECUTED, source: 'OverrideControl', category: 'Warning' },
   { event: SYSTEM_EVENTS.OVERRIDE_RECOVERY_EXECUTED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.ATLAS_LAYER_CHANGED, source: 'ArcanisAtlas', category: 'System' },
+  { event: SYSTEM_EVENTS.ATLAS_MARKER_CREATED, source: 'ArcanisAtlas', category: 'System' },
+  { event: SYSTEM_EVENTS.ATLAS_COLLECTION_CREATED, source: 'ArcanisAtlas', category: 'System' },
+  { event: SYSTEM_EVENTS.ATLAS_DATA_IMPORTED, source: 'ArcanisAtlas', category: 'Storage' },
 ]);
 
 export class RealTimeDataEngine {
@@ -712,6 +716,14 @@ export class RealTimeDataEngine {
         status: `${state.override?.state || 'Normal Mode'} · ${state.override?.activeProfileId || 'normal'}`,
         lastEvent: this._moduleActivity.get('OverrideControl')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('OverrideControl')?.updatedAt || '—',
+      },
+      {
+        module: 'ARCANIS Atlas',
+        status: state.atlas?.disabledByOverride
+          ? 'DISABLED (OVERRIDE)'
+          : `${state.atlas?.stats?.savedLocations || 0} LOC · ${state.atlas?.stats?.totalMarkers || 0} MRK`,
+        lastEvent: this._moduleActivity.get('ArcanisAtlas')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('ArcanisAtlas')?.updatedAt || '—',
       },
       {
         module: 'Notification Engine',

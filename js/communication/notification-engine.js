@@ -1467,6 +1467,32 @@ export class NotificationEngine {
         sourceModule: 'OverrideControlEngine',
       });
     });
+
+    // === ARCANIS ATLAS (Phase 06 Milestone 02) ===
+    on(SYSTEM_EVENTS.ATLAS_MARKER_CREATED, ({ marker }) => {
+      if (!marker) return;
+      this.createNotification({
+        title: `Atlas Marker Created: ${marker.name}`,
+        message: `${marker.category} (${marker.latitude.toFixed(4)}, ${marker.longitude.toFixed(4)}).`,
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'AtlasEngine',
+        relatedRecordId: marker.id,
+        silentToast: true,
+      });
+    });
+
+    on(SYSTEM_EVENTS.ATLAS_DATA_IMPORTED, ({ importedLocations, importedMarkers, importedCollections }) => {
+      this.createNotification({
+        title: 'Atlas Data Imported',
+        message: `Imported ${importedLocations} locations, ${importedMarkers} markers, and ${importedCollections} collections.`,
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'AtlasEngine',
+      });
+    });
   }
 
   async _persistNotification(record) {

@@ -198,6 +198,14 @@ export const CONTROLLABLE_MODULES = Object.freeze([
     dependencies: Object.freeze(['core-system']),
     description: 'Application-level system control, operational profiles, diagnostics, and safe recovery.',
   }),
+  Object.freeze({
+    id: 'arcanis-atlas',
+    name: 'ARCANIS Atlas Mapping System',
+    phase: 'Phase 06 — Advanced System Features',
+    critical: false,
+    dependencies: Object.freeze(['core-system', 'storage-layer', 'mission-awareness']),
+    description: 'Experimental geographical intelligence system: interactive map, saved locations, custom markers, collections, and mission mapping.',
+  }),
 ]);
 
 /**
@@ -289,6 +297,11 @@ export function resolveLiveModules(app, state, moduleOverrides = {}) {
         case 'override-control':
           available = true;
           runtimeState = s.override?.active ? OVERRIDE_MODULE_STATES.RUNNING : OVERRIDE_MODULE_STATES.ENABLED;
+          break;
+        case 'arcanis-atlas':
+          available = Boolean(app?.atlasEngine);
+          runtimeState = s.atlas?.initialized ? OVERRIDE_MODULE_STATES.RUNNING : OVERRIDE_MODULE_STATES.UNAVAILABLE;
+          health = s.atlas?.lastError ? DIAGNOSTIC_HEALTH_STATES.WARNING : DIAGNOSTIC_HEALTH_STATES.HEALTHY;
           break;
         default:
           available = false;
@@ -419,6 +432,7 @@ export function validateCustomProfileInput(raw) {
     APP_MODES.COMMUNICATION,
     APP_MODES.MISSIONS,
     APP_MODES.OVERRIDE,
+    APP_MODES.ATLAS,
   ]);
   const targetMode = allowedModes.has(raw.targetMode) ? raw.targetMode : APP_MODES.DASHBOARD;
   const hudDensity = ['compact', 'standard', 'detailed'].includes(raw.hudDensity) ? raw.hudDensity : 'standard';

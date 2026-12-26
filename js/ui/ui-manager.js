@@ -34,6 +34,7 @@ import { ObjectivesView } from './objectives-view.js';
 import { TacticalInfoView } from './tactical-info-view.js';
 import { MissionAwarenessView } from './mission-awareness-view.js';
 import { OverrideView } from './override-view.js';
+import { AtlasView } from './atlas-view.js';
 
 export class UIManager {
   /**
@@ -78,6 +79,7 @@ export class UIManager {
     tacticalInfoEngine,
     missionAwarenessManager,
     overrideControlEngine,
+    atlasEngine,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -271,6 +273,14 @@ export class UIManager {
       onNavigate: (mode) => this.navigationManager.navigate(mode),
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.atlasView = new AtlasView({
+      atlasEngine,
+      missionEngine: missionUpdateManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      onNavigate: (mode) => this.navigationManager.navigate(mode),
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -330,6 +340,7 @@ export class UIManager {
     this.tacticalInfoView.init();
     this.missionAwarenessView.init();
     this.overrideView.init();
+    this.atlasView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -374,6 +385,7 @@ export class UIManager {
     this.tacticalInfoView.render(state);
     this.missionAwarenessView.render(state);
     this.overrideView.render(state);
+    this.atlasView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -402,6 +414,7 @@ export class UIManager {
     this.tacticalInfoView.destroy();
     this.missionAwarenessView.destroy();
     this.overrideView.destroy();
+    this.atlasView.destroy();
   }
 
   /**

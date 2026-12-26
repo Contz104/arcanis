@@ -91,6 +91,10 @@ import { MODULE_META as missionAwarenessMeta, MissionAwarenessManager } from '..
 import { MODULE_META as overrideCatalogMeta } from '../override/override-catalog.js';
 import { MODULE_META as overrideDiagnosticsMeta } from '../override/override-diagnostics.js';
 import { OverrideControlEngine, MODULE_META as overrideEngineMeta } from '../override/override-engine.js';
+import { MODULE_META as atlasSchemaMeta } from '../atlas/atlas-schema.js';
+import { MODULE_META as atlasMapRendererMeta } from '../atlas/atlas-map-renderer.js';
+import { MODULE_META as atlasGeocoderMeta } from '../atlas/atlas-geocoder.js';
+import { AtlasEngine, MODULE_META as atlasEngineMeta } from '../atlas/atlas-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -139,6 +143,7 @@ import { MODULE_META as objectivesViewMeta } from '../ui/objectives-view.js';
 import { MODULE_META as tacticalInfoViewMeta } from '../ui/tactical-info-view.js';
 import { MODULE_META as missionAwarenessViewMeta } from '../ui/mission-awareness-view.js';
 import { MODULE_META as overrideViewMeta } from '../ui/override-view.js';
+import { MODULE_META as atlasViewMeta } from '../ui/atlas-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -380,6 +385,16 @@ export class ArcanisApp {
       storageService: this.storageService,
       communicationProtocol: this.communicationProtocol,
     });
+    this.atlasEngine = new AtlasEngine({
+      locationEngine: this.missionAwarenessManager.locationEngine,
+      missionEngine: this.missionInfoEngine,
+      overrideEngine: this.overrideControlEngine,
+      infoSharingManager: this.infoSharingManager,
+      communicationProtocol: this.communicationProtocol,
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+    });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -535,6 +550,10 @@ export class ArcanisApp {
       overrideCatalogMeta,
       overrideDiagnosticsMeta,
       overrideEngineMeta,
+      atlasSchemaMeta,
+      atlasMapRendererMeta,
+      atlasGeocoderMeta,
+      atlasEngineMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -577,6 +596,7 @@ export class ArcanisApp {
       tacticalInfoViewMeta,
       missionAwarenessViewMeta,
       overrideViewMeta,
+      atlasViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -646,6 +666,7 @@ export class ArcanisApp {
       await this.tacticalInfoEngine.init();
       await this.missionAwarenessManager.init();
       await this.overrideControlEngine.init();
+      await this.atlasEngine.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -772,6 +793,7 @@ export class ArcanisApp {
       tacticalInfoEngine: this.tacticalInfoEngine,
       missionAwarenessManager: this.missionAwarenessManager,
       overrideControlEngine: this.overrideControlEngine,
+      atlasEngine: this.atlasEngine,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

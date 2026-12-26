@@ -432,6 +432,22 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_RECOVERY_EXECUTED, ({ opId }) => {
       this.record('Override', `Recovery operation completed (${opId || 'recovery'}).`, 'info');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.ATLAS_LAYER_CHANGED, ({ layer }) => {
+      if (layer) this.record('Atlas', `Switched map layer to ${layer.name}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ATLAS_MARKER_CREATED, ({ marker }) => {
+      if (marker) this.record('Atlas', `Created custom marker "${marker.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ATLAS_COLLECTION_CREATED, ({ collection }) => {
+      if (collection) this.record('Atlas', `Created location collection "${collection.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.ATLAS_DATA_IMPORTED, ({ importedLocations, importedMarkers }) => {
+      this.record('Atlas', `Imported Atlas dataset (${importedLocations} loc, ${importedMarkers} markers).`, 'purple');
+    });
   }
 
   /**

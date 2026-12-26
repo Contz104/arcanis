@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v22';
+const CACHE_VERSION = 'v23';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -121,6 +121,10 @@ const STATIC_ASSETS = [
   './js/override/override-catalog.js',
   './js/override/override-diagnostics.js',
   './js/override/override-engine.js',
+  './js/atlas/atlas-schema.js',
+  './js/atlas/atlas-map-renderer.js',
+  './js/atlas/atlas-geocoder.js',
+  './js/atlas/atlas-engine.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -173,6 +177,7 @@ const STATIC_ASSETS = [
   './js/ui/tactical-info-view.js',
   './js/ui/mission-awareness-view.js',
   './js/ui/override-view.js',
+  './js/ui/atlas-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',

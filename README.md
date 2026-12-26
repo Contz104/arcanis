@@ -82,16 +82,17 @@ Full specification, feasibility matrix (`A/B/C/D`), folder structure, and testin
 
 ## 8. Current Development Status
 
-- **Current Version:** `0.26.0-dev`
-- **Current Stage:** `Phase 06 — Advanced System Features (Milestone 01 Complete)`
+- **Current Version:** `0.27.0-dev`
+- **Current Stage:** `Phase 06 — Advanced System Features (Milestones 01–02 Complete)`
 - **Completed Milestones:**
   - `Phase 01 (Milestones 01–06)` — Core System Foundation, Arcane HUD, Camera System, Core Intelligence Infrastructure, Settings & Storage, PWA & Offline Support
   - `Phase 02 (Milestones 01–05)` — Data Analysis, Visual Recognition, Real-Time Intelligence & HUD, Environmental Awareness & Anomaly System, Tactical Analysis & Intelligence Integration
   - `Phase 03 (Milestones 01–06)` — Enhanced Visual Perception, Digital Overlay System, Visual Information Tracking, Target Identification & Visual Selection, Augmented Reality Interface, Advanced Visual Feedback & Unified Vision Hub
   - `Phase 04 (Milestones 01–04)` — Agent Communication, Remote Communication (HTTPS `#pair=` QR), Information Sharing & Sync (`#share=` QR, File Sharing, Conflict Resolution), Mission Updates & System Notifications (`NotificationEngine`, `BrowserNotificationAdapter`, SW `notificationclick`)
   - `Phase 05 (Milestones 01–04)` — Mission Information Management, Objective Tracking, Tactical Information & Decision Support, Mission Awareness System (Location, Non-Biometric Agents, Situation Assessment)
-  - `Phase 06 · Milestone 01` — **Override Mode — Advanced System Control** (`OverrideControlEngine`, `OverrideCatalog`, `OverrideDiagnostics`, `OverrideView`, 6 Operational Profiles + Custom Profiles, Phase-Grouped Module Control Center with Dependency Guards, 8 Safe Emergency Controls preserving persistent data, 13-Point System Diagnostics, 7 Non-Destructive Recovery Operations, Persistent `override_logs` IndexedDB `v17`, Service Worker `v22`)
-- **Next Milestone:** `Phase 06 · Milestone 02` (awaiting explicit approval)
+  - `Phase 06 · Milestone 01` — **Override Mode — Advanced System Control** (`OverrideControlEngine`, `OverrideCatalog`, `OverrideDiagnostics`, `OverrideView`, 6 Operational Profiles + Custom Profiles, Phase-Grouped Module Control Center with Dependency Guards, 8 Safe Emergency Controls preserving persistent data, 13-Point System Diagnostics, 7 Non-Destructive Recovery Operations)
+  - `Phase 06 · Milestone 02` — **ARCANIS Atlas — Experimental Geographical Intelligence System** (`AtlasEngine`, `AtlasMapRenderer` Canvas 2D Web Mercator slippy-tile + Offline Grid, `AtlasSearchService` local + Nominatim geocoder, `AtlasSchema`, `AtlasView`, shared Phase 05 `LocationInformationEngine`, Custom Markers, Location Collections, Mission Location Integration, IndexedDB `v18`, Service Worker `v23`)
+- **Next Milestone:** `Phase 06 · Milestone 03` (awaiting explicit approval)
 
 ### GitHub Pages Deployment Notes
 - Hosted over HTTPS at **https://contz104.github.io/arcanis/** (secure context required for WebRTC Camera and Service Worker APIs).

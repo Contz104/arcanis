@@ -912,6 +912,53 @@
   border-top: 1px solid rgba(212, 175, 55, 0.18);
 }
 
+/* Phase 06 Milestone 02: ARCANIS Atlas Interactive Map */
+.atl-map-wrapper {
+  position: relative;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #0B0B16;
+}
+
+.atl-map-canvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  background: #0B0B16;
+}
+
+.atl-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(11, 11, 22, 0.92);
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.atl-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atl-overlay-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 640px) {
+  .atl-map-canvas {
+    height: 290px;
+  }
+}
+
 .hud-toast__close {
   border: none;
   background: transparent;

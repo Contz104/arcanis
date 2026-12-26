@@ -169,6 +169,7 @@ export class LocationInformationEngine {
     this._watching = false;
     this._watchId = null;
     this._historyEnabled = false; // Strict privacy default: OFF until user opts in
+    this._historyRetentionLimit = MAX_HISTORY_RECORDS;
     this._current = null;
     this._selectedLocationId = null;
     this._savedLocations = [];
@@ -293,11 +294,63 @@ export class LocationInformationEngine {
     return this._historyEnabled;
   }
 
+  /**
+   * Configure opt-in location history retention limit (10–200 records).
+   */
+  setHistoryRetentionLimit(limit) {
+    const n = Math.max(10, Math.min(200, Math.round(Number(limit) || MAX_HISTORY_RECORDS)));
+    this._historyRetentionLimit = n;
+    if (this._history.length > n) {
+      const removed = this._history.slice(n);
+      this._history = this._history.slice(0, n);
+      for (const r of removed) void this._deleteRecord(r.id);
+    }
+    this._savePrefs();
+    this._notifyChange();
+    return this._historyRetentionLimit;
+  }
+
+  exportHistoryJson() {
+    return {
+      ok: true,
+      fileName: `arcanis-location-history-${new Date().toISOString().slice(0, 10)}.json`,
+      json: JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          historyEnabled: this._historyEnabled,
+          retentionLimit: this._historyRetentionLimit,
+          count: this._history.length,
+          history: this._history,
+        },
+        null,
+        2
+      ),
+    };
+  }
+
   // ---- Manual / Saved Locations ----
 
-  async addSavedLocation({ name, latitude, longitude, notes = '', missionId = null }) {
+  async addSavedLocation({
+    id = null,
+    name,
+    latitude,
+    longitude,
+    description = '',
+    category = 'Saved Places',
+    address = '',
+    tags = [],
+    notes = '',
+    missionId = null,
+    source = 'User-Entered Information',
+  }) {
     const cleanName = sanitizeText(name || '', 100);
-    if (!cleanName || SCRIPT_GUARD.test(String(name || '')) || SCRIPT_GUARD.test(String(notes || ''))) {
+    if (
+      !cleanName ||
+      SCRIPT_GUARD.test(String(name || '')) ||
+      SCRIPT_GUARD.test(String(notes || '')) ||
+      SCRIPT_GUARD.test(String(description || '')) ||
+      SCRIPT_GUARD.test(String(address || ''))
+    ) {
       return { ok: false, error: 'Valid location name is required (no script content).' };
     }
     const coords = validateCoordinates(latitude, longitude);
@@ -305,16 +358,32 @@ export class LocationInformationEngine {
 
     const nowIso = new Date().toISOString();
     this._counter += 1;
+    const requestedId = id ? sanitizeText(id, 64) : null;
+    const uniqueId =
+      requestedId && !this._savedLocations.some((l) => l.id === requestedId)
+        ? requestedId
+        : `LOC-${Date.now().toString(36).toUpperCase()}-${this._counter}`;
+
+    const cleanTags = Array.isArray(tags)
+      ? [...new Set(tags.map((t) => sanitizeText(t, 32)).filter((t) => t && !SCRIPT_GUARD.test(t)))].slice(0, 12)
+      : typeof tags === 'string'
+        ? [...new Set(tags.split(',').map((t) => sanitizeText(t, 32)).filter((t) => t && !SCRIPT_GUARD.test(t)))].slice(0, 12)
+        : [];
+
     const record = {
-      id: `LOC-${Date.now().toString(36).toUpperCase()}-${this._counter}`,
+      id: uniqueId,
       kind: 'saved',
       name: cleanName,
       latitude: coords.latitude,
       longitude: coords.longitude,
       accuracyMeters: null,
+      description: sanitizeText(description || '', 300),
+      category: sanitizeText(category || 'Saved Places', 48) || 'Saved Places',
+      address: sanitizeText(address || '', 200),
+      tags: cleanTags,
       notes: sanitizeText(notes || '', 400),
       missionId: missionId ? sanitizeText(missionId, 64) : null,
-      source: 'Manual Entry',
+      source: sanitizeText(source || 'User-Entered Information', 48),
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -336,6 +405,28 @@ export class LocationInformationEngine {
       const clean = sanitizeText(patch.name, 100);
       if (!clean || SCRIPT_GUARD.test(String(patch.name))) return { ok: false, error: 'Invalid location name.' };
       rec.name = clean;
+    }
+    if (patch.description !== undefined) {
+      if (SCRIPT_GUARD.test(String(patch.description))) return { ok: false, error: 'Invalid description.' };
+      rec.description = sanitizeText(patch.description, 300);
+    }
+    if (patch.category !== undefined) {
+      rec.category = sanitizeText(patch.category || 'Saved Places', 48) || 'Saved Places';
+    }
+    if (patch.address !== undefined) {
+      if (SCRIPT_GUARD.test(String(patch.address))) return { ok: false, error: 'Invalid address.' };
+      rec.address = sanitizeText(patch.address, 200);
+    }
+    if (patch.tags !== undefined) {
+      const arr = Array.isArray(patch.tags)
+        ? patch.tags
+        : typeof patch.tags === 'string'
+          ? patch.tags.split(',')
+          : [];
+      rec.tags = [...new Set(arr.map((t) => sanitizeText(t, 32)).filter((t) => t && !SCRIPT_GUARD.test(t)))].slice(0, 12);
+    }
+    if (patch.missionId !== undefined) {
+      rec.missionId = patch.missionId ? sanitizeText(patch.missionId, 64) : null;
     }
     if (patch.notes !== undefined) {
       if (SCRIPT_GUARD.test(String(patch.notes))) return { ok: false, error: 'Invalid notes.' };
@@ -420,6 +511,7 @@ export class LocationInformationEngine {
       permission: this._permission,
       watching: this._watching,
       historyEnabled: this._historyEnabled,
+      historyRetentionLimit: this._historyRetentionLimit,
       current: this._current ? { ...this._current } : null,
       selectedLocationId: this._selectedLocationId,
       selected: this.getSelectedLocation(),
@@ -464,7 +556,7 @@ export class LocationInformationEngine {
 
     // Store location history ONLY when user explicitly enabled it!
     if (this._historyEnabled) {
-      this._history = [fix, ...this._history].slice(0, MAX_HISTORY_RECORDS);
+      this._history = [fix, ...this._history].slice(0, this._historyRetentionLimit);
       await this._putRecord(fix);
     }
 
@@ -540,12 +632,18 @@ export class LocationInformationEngine {
     if (!this.storageService) return;
     const p = this.storageService.getLocal(STORAGE_KEYS.LOCATION_PREFS, null);
     if (p && typeof p.historyEnabled === 'boolean') this._historyEnabled = p.historyEnabled;
+    if (p && Number.isFinite(Number(p.historyRetentionLimit))) {
+      this._historyRetentionLimit = Math.max(10, Math.min(200, Math.round(Number(p.historyRetentionLimit))));
+    }
   }
 
   _savePrefs() {
     if (!this.storageService) return;
     try {
-      this.storageService.setLocal(STORAGE_KEYS.LOCATION_PREFS, { historyEnabled: this._historyEnabled });
+      this.storageService.setLocal(STORAGE_KEYS.LOCATION_PREFS, {
+        historyEnabled: this._historyEnabled,
+        historyRetentionLimit: this._historyRetentionLimit,
+      });
     } catch {
       // Non-fatal
     }

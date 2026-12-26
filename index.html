@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.26.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.27.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -5169,6 +5169,320 @@
             </section>
           </div>
 
+          <!-- VIEW 2F: PHASE 06 MILESTONE 02 — ARCANIS ATLAS (GEOGRAPHICAL INTELLIGENCE) -->
+          <div class="view-section" data-view="atlas" hidden>
+            <!-- 1. Atlas Dashboard & Interactive Multi-Layer Map -->
+            <section class="hud-panel" aria-labelledby="atl-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 06 · Milestone 02 · Experimental Geographical Intelligence</p>
+                  <h2 id="atl-dashboard-heading" class="hud-section-title">ARCANIS Atlas</h2>
+                </div>
+                <span id="atl-connectivity-badge" class="hud-status hud-status--ready">ONLINE · TILES READY</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="atl-override-notice" class="placeholder-notice" hidden>
+                  ARCANIS Atlas is currently disabled in Override Mode. Re-enable <strong>ARCANIS Atlas Mapping System</strong> in Override → Module Control Center to modify map records.
+                </div>
+
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Saved Locations</span>
+                    <span id="atl-stat-locations" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Custom Markers</span>
+                    <span id="atl-stat-markers" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Collections</span>
+                    <span id="atl-stat-collections" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Mission Pins</span>
+                    <span id="atl-stat-missions" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Layer</span>
+                    <span id="atl-stat-layer" class="overview-metric__value overview-metric__value--cyan">Standard</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Current Fix</span>
+                    <span id="atl-stat-curloc" class="overview-metric__value overview-metric__value--muted">Permission: unknown</span>
+                  </div>
+                </div>
+
+                <!-- Interactive Map Canvas & HUD Controls -->
+                <div id="atl-map-wrapper" class="atl-map-wrapper" style="margin-top: 14px;">
+                  <canvas id="atl-map-canvas" class="atl-map-canvas" width="760" height="400" aria-label="Interactive ARCANIS Atlas Map"></canvas>
+                  <div class="atl-map-toolbar">
+                    <button id="atl-btn-zoom-in" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-label="Zoom in">+ Zoom</button>
+                    <button id="atl-btn-zoom-out" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" aria-label="Zoom out">− Zoom</button>
+                    <button id="atl-btn-reset-map" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reset View</button>
+                    <button id="atl-btn-cur-loc" type="button" class="hud-btn hud-btn--primary hud-btn--sm">My Location</button>
+                    <button id="atl-btn-stop-loc" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Stop Updates</button>
+                    <button id="atl-btn-pick-mode" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Tap Map for Coords</button>
+                    <button id="atl-btn-fullscreen" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Fullscreen</button>
+                  </div>
+                </div>
+
+                <div class="atl-status-bar" style="margin-top: 8px;">
+                  <span id="atl-map-coords" class="camera-privacy-note">Drag/pan or pinch-zoom · Tap a marker to inspect</span>
+                  <span id="atl-tile-status-note" class="camera-privacy-note">Tiles load on demand when online; offline coordinate grid activates automatically when offline.</span>
+                </div>
+
+                <!-- Map Layer & Overlay Controls -->
+                <div class="settings-grid" style="margin-top: 12px;">
+                  <div class="setting-row">
+                    <label for="atl-base-layer" class="setting-row__title">Base Map Layer</label>
+                    <select id="atl-base-layer" class="hud-select">
+                      <option value="standard">Standard Map (OpenStreetMap)</option>
+                      <option value="terrain">Terrain (OpenTopoMap)</option>
+                      <option value="satellite">Aerial Imagery (Esri World Imagery)</option>
+                      <option value="offline-grid">ARCANIS Offline Coordinate Grid</option>
+                    </select>
+                    <p id="atl-layer-provider-note" class="camera-privacy-note" style="margin-top: 4px;"></p>
+                  </div>
+
+                  <div class="setting-row">
+                    <label for="atl-mission-filter" class="setting-row__title">Mission Layer Filter</label>
+                    <select id="atl-mission-filter" class="hud-select">
+                      <option value="all">All Missions</option>
+                    </select>
+                    <div class="atl-overlay-checks" style="margin-top: 8px;">
+                      <label><input id="atl-ov-saved" type="checkbox" checked> Saved Locations</label>
+                      <label><input id="atl-ov-markers" type="checkbox" checked> Custom Markers</label>
+                      <label><input id="atl-ov-missions" type="checkbox" checked> Mission Layer</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Geographical Search Interface -->
+            <section class="hud-panel" aria-labelledby="atl-search-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 11 · Local &amp; Rate-Limited Place Search</p>
+                  <h2 id="atl-search-heading" class="hud-section-title">Geographical Search</h2>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="storage-clear-row">
+                  <input id="atl-search-input" type="search" class="hud-input" placeholder="Search saved places, markers, coordinates (3.139, 101.687), or place name…" aria-label="Geographical search">
+                  <button id="atl-btn-search-local" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Search Local</button>
+                  <button id="atl-btn-search-external" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Search Nominatim</button>
+                </div>
+                <p id="atl-search-status" class="camera-privacy-note" style="margin-top: 8px;"></p>
+                <ul id="atl-search-results" class="da-history-list" style="margin-top: 8px;" hidden></ul>
+              </div>
+            </section>
+
+            <!-- 3. Geographical Information Detail Panel -->
+            <section class="hud-panel" aria-labelledby="atl-detail-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 07 · Provenance-Tagged Inspector</p>
+                  <h2 id="atl-detail-heading" class="hud-section-title">Geographical Information Panel</h2>
+                </div>
+                <div class="intel-actions-row">
+                  <button id="atl-btn-focus-selected" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Center Map</button>
+                  <button id="atl-btn-share-selected" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Share Location</button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <p id="atl-detail-empty" class="camera-privacy-note">Select any saved location or custom marker on the map or below to inspect its coordinates, provenance, mission association, and related markers.</p>
+                <div id="atl-detail-card" hidden>
+                  <div class="ovr-profile-card__head">
+                    <h3 id="atl-detail-name" class="hud-section-title" style="font-size: 1rem;"></h3>
+                    <span id="atl-detail-provenance" class="hud-status hud-status--warn">User-Entered Information</span>
+                  </div>
+                  <dl class="diag-list" style="margin-top: 10px;">
+                    <div class="diag-row"><dt>Coordinates</dt><dd id="atl-detail-coords">—</dd></div>
+                    <div class="diag-row"><dt>Address</dt><dd id="atl-detail-address">Unavailable Information</dd></div>
+                    <div class="diag-row"><dt>Category</dt><dd id="atl-detail-category">—</dd></div>
+                    <div class="diag-row"><dt>Associated Mission</dt><dd id="atl-detail-mission">None associated</dd></div>
+                    <div class="diag-row"><dt>Saved Notes</dt><dd id="atl-detail-notes">—</dd></div>
+                    <div class="diag-row"><dt>Related Markers</dt><dd id="atl-detail-related">—</dd></div>
+                    <div class="diag-row"><dt>Metadata</dt><dd id="atl-detail-meta">—</dd></div>
+                  </dl>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Saved Location Management (Shared Phase 05 Location Engine) -->
+            <section class="hud-panel" aria-labelledby="atl-locations-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 04 · Shared Location Records</p>
+                  <h2 id="atl-locations-heading" class="hud-section-title">Saved Locations</h2>
+                </div>
+                <div class="intel-actions-row">
+                  <button id="atl-btn-export-all" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export Atlas JSON</button>
+                  <button id="atl-btn-import-all" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Import JSON</button>
+                  <input id="atl-input-import-all" type="file" accept="application/json,.json" hidden>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <form id="atl-loc-form">
+                  <input id="atl-loc-edit-id" type="hidden">
+                  <div class="settings-grid">
+                    <input id="atl-loc-name" type="text" class="hud-input" maxlength="100" placeholder="Location Name *" required>
+                    <input id="atl-loc-lat" type="number" step="any" min="-90" max="90" class="hud-input" placeholder="Latitude (-90 to 90) *" required>
+                    <input id="atl-loc-lon" type="number" step="any" min="-180" max="180" class="hud-input" placeholder="Longitude (-180 to 180) *" required>
+                    <select id="atl-loc-category" class="hud-select" aria-label="Location Category"></select>
+                    <select id="atl-loc-mission" class="hud-select" aria-label="Associated Mission"></select>
+                    <input id="atl-loc-address" type="text" class="hud-input" maxlength="200" placeholder="Address (optional)">
+                    <input id="atl-loc-tags" type="text" class="hud-input" maxlength="140" placeholder="Tags (comma-separated)">
+                    <input id="atl-loc-desc" type="text" class="hud-input" maxlength="300" placeholder="Short description">
+                    <input id="atl-loc-notes" type="text" class="hud-input" maxlength="400" placeholder="Notes">
+                  </div>
+                  <div class="intel-actions-row" style="margin-top: 10px;">
+                    <button id="atl-loc-btn-submit" type="submit" class="hud-btn hud-btn--primary hud-btn--sm">Save Location</button>
+                    <button id="atl-loc-btn-cancel" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" hidden>Cancel Edit</button>
+                  </div>
+                </form>
+
+                <div class="settings-grid" style="margin-top: 14px;">
+                  <input id="atl-loc-filter-search" type="search" class="hud-input" placeholder="Filter saved locations…">
+                  <select id="atl-loc-filter-cat" class="hud-select" aria-label="Filter locations by category"></select>
+                  <select id="atl-loc-sort" class="hud-select" aria-label="Sort saved locations">
+                    <option value="date-desc">Newest First</option>
+                    <option value="date-asc">Oldest First</option>
+                    <option value="name-asc">Name (A → Z)</option>
+                    <option value="name-desc">Name (Z → A)</option>
+                  </select>
+                </div>
+
+                <ul id="atl-loc-list" class="da-history-list" style="margin-top: 12px;" hidden></ul>
+                <p id="atl-loc-empty" class="camera-privacy-note" style="margin-top: 8px;">No saved locations yet. Enter coordinates manually, tap the map, or save a search result.</p>
+              </div>
+            </section>
+
+            <!-- 5. Custom Map Marker Engine -->
+            <section class="hud-panel" aria-labelledby="atl-markers-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 06 · Map Marker Engine</p>
+                  <h2 id="atl-markers-heading" class="hud-section-title">Custom Map Markers</h2>
+                </div>
+                <select id="atl-mk-filter-cat" class="hud-select" aria-label="Filter markers by category" style="max-width: 185px;"></select>
+              </header>
+
+              <div class="hud-panel__body">
+                <form id="atl-mk-form">
+                  <input id="atl-mk-edit-id" type="hidden">
+                  <div class="settings-grid">
+                    <input id="atl-mk-name" type="text" class="hud-input" maxlength="100" placeholder="Marker Name *" required>
+                    <input id="atl-mk-lat" type="number" step="any" min="-90" max="90" class="hud-input" placeholder="Latitude *" required>
+                    <input id="atl-mk-lon" type="number" step="any" min="-180" max="180" class="hud-input" placeholder="Longitude *" required>
+                    <select id="atl-mk-category" class="hud-select" aria-label="Marker Category"></select>
+                    <select id="atl-mk-icon" class="hud-select" aria-label="Marker Icon"></select>
+                    <select id="atl-mk-color" class="hud-select" aria-label="Marker Color"></select>
+                    <select id="atl-mk-mission" class="hud-select" aria-label="Marker Associated Mission"></select>
+                    <input id="atl-mk-desc" type="text" class="hud-input" maxlength="300" placeholder="Marker description">
+                    <input id="atl-mk-notes" type="text" class="hud-input" maxlength="400" placeholder="Marker notes">
+                  </div>
+                  <div class="intel-actions-row" style="margin-top: 10px;">
+                    <button id="atl-mk-btn-submit" type="submit" class="hud-btn hud-btn--primary hud-btn--sm">Create Marker</button>
+                    <button id="atl-mk-btn-cancel" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" hidden>Cancel Edit</button>
+                  </div>
+                </form>
+
+                <div class="storage-clear-row" style="margin-top: 12px;">
+                  <input id="atl-custom-cat-input" type="text" class="hud-input" maxlength="40" placeholder="Add custom category (e.g. Lab Sites)">
+                  <button id="atl-btn-add-custom-cat" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Category</button>
+                </div>
+
+                <ul id="atl-mk-list" class="da-history-list" style="margin-top: 12px;" hidden></ul>
+                <p id="atl-mk-empty" class="camera-privacy-note" style="margin-top: 8px;">No custom map markers created yet.</p>
+              </div>
+            </section>
+
+            <!-- 6. Location Collections -->
+            <section class="hud-panel" aria-labelledby="atl-collections-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 10 · Grouped Places</p>
+                  <h2 id="atl-collections-heading" class="hud-section-title">Location Collections</h2>
+                </div>
+                <span class="hud-status hud-status--ready">SAFE DELETE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <form id="atl-col-form">
+                  <div class="settings-grid">
+                    <input id="atl-col-name" type="text" class="hud-input" maxlength="80" placeholder="Collection Name *" required>
+                    <select id="atl-col-category" class="hud-select" aria-label="Collection Category">
+                      <option value="University Locations">University Locations</option>
+                      <option value="Research Places">Research Places</option>
+                      <option value="Personal Favorites">Personal Favorites</option>
+                      <option value="Development Projects">Development Projects</option>
+                      <option value="Mission Locations">Mission Locations</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                    <input id="atl-col-desc" type="text" class="hud-input" maxlength="240" placeholder="Collection description">
+                  </div>
+                  <div class="intel-actions-row" style="margin-top: 10px;">
+                    <button id="atl-col-btn-create" type="submit" class="hud-btn hud-btn--primary hud-btn--sm">Create Collection</button>
+                  </div>
+                </form>
+
+                <ul id="atl-col-list" class="da-history-list" style="margin-top: 12px;" hidden></ul>
+                <p id="atl-col-empty" class="camera-privacy-note" style="margin-top: 8px;">No location collections created yet. Deleting a collection never deletes saved locations.</p>
+              </div>
+            </section>
+
+            <!-- 7. Opt-In Location History & Recent Updates -->
+            <section class="hud-panel" aria-labelledby="atl-history-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 12 · Strict Opt-In Privacy</p>
+                  <h2 id="atl-history-heading" class="hud-section-title">Location History &amp; Activity</h2>
+                </div>
+                <div class="intel-actions-row">
+                  <button id="atl-btn-export-hist" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export History</button>
+                  <button id="atl-btn-clear-hist" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Clear History</button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="settings-grid">
+                  <label class="setting-checkbox" style="display: inline-flex; align-items: center; gap: 8px;">
+                    <input id="atl-hist-toggle" type="checkbox">
+                    <span>Enable Opt-In Personal Location History (OFF by default)</span>
+                  </label>
+                  <div class="setting-row">
+                    <label for="atl-hist-retention" class="setting-row__title">History Retention Limit</label>
+                    <select id="atl-hist-retention" class="hud-select">
+                      <option value="20">20 entries</option>
+                      <option value="50" selected>50 entries</option>
+                      <option value="100">100 entries</option>
+                      <option value="200">200 entries</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-grid" style="margin-top: 12px;">
+                  <div>
+                    <h3 class="hud-section-eyebrow">Recorded Location Fixes</h3>
+                    <ul id="atl-hist-list" class="da-history-list" hidden></ul>
+                    <p id="atl-hist-empty" class="camera-privacy-note">No personal location history stored.</p>
+                  </div>
+                  <div>
+                    <h3 class="hud-section-eyebrow">Recent Atlas Updates</h3>
+                    <ul id="atl-recent-list" class="da-history-list" hidden></ul>
+                    <p id="atl-recent-empty" class="camera-privacy-note">No Atlas activity recorded in this session yet.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
           <div class="view-section" data-view="placeholder" hidden>
             <section class="hud-panel" aria-labelledby="placeholder-title">
@@ -5238,6 +5552,7 @@
                       <option value="communication">Communication (Agent Hub)</option>
                       <option value="missions">Missions (Mission Manager)</option>
                       <option value="override">Override Mode (System Control)</option>
+                      <option value="atlas">ARCANIS Atlas (Geographical Intelligence)</option>
                       <option value="settings">Settings</option>
                     </select>
                   </div>
@@ -5530,7 +5845,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v17</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v18</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -5595,6 +5910,8 @@
                       <option value="situation_assessments">Situation Assessments (situation_assessments)</option>
                       <option value="mission_status_history">Mission Status History (mission_status_history)</option>
                       <option value="override_logs">Override Event Logs (override_logs)</option>
+                      <option value="atlas_markers">Atlas Map Markers (atlas_markers)</option>
+                      <option value="atlas_collections">Atlas Collections (atlas_collections)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -5634,7 +5951,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.26.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.27.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>
