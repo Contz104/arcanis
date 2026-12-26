@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v21';
+const CACHE_VERSION = 'v22';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -118,6 +118,9 @@ const STATIC_ASSETS = [
   './js/missions/agent-identification-engine.js',
   './js/missions/situation-assessment-engine.js',
   './js/missions/mission-awareness-manager.js',
+  './js/override/override-catalog.js',
+  './js/override/override-diagnostics.js',
+  './js/override/override-engine.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -169,6 +172,7 @@ const STATIC_ASSETS = [
   './js/ui/objectives-view.js',
   './js/ui/tactical-info-view.js',
   './js/ui/mission-awareness-view.js',
+  './js/ui/override-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',

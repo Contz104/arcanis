@@ -261,6 +261,15 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.OVERRIDE_LOGS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_type', keyPath: 'eventType', unique: false },
+      { name: 'by_module', keyPath: 'relatedModule', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.USER_PROFILES,
     keyPath: 'id',
     indexes: [

@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.25.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.26.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -4883,6 +4883,292 @@
             </section>
           </div>
 
+          <!-- VIEW 2E: PHASE 06 MILESTONE 01 — OVERRIDE MODE (ADVANCED SYSTEM CONTROL) -->
+          <div class="view-section" data-view="override" hidden>
+            <!-- 1. Override Dashboard & Explicit Activation Panel -->
+            <section class="hud-panel" aria-labelledby="ovr-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 06 · Milestone 01 · Advanced System Control</p>
+                  <h2 id="ovr-dashboard-heading" class="hud-section-title">ARCANIS Override Mode</h2>
+                </div>
+                <span id="ovr-mode-badge" class="hud-status hud-status--ready">NORMAL MODE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note">
+                  Override Mode operates strictly inside ARCANIS application boundaries. It never bypasses Android, browser, or OS permissions, never silently activates camera/microphone/location, and preserves saved IndexedDB data during safe controls.
+                </p>
+
+                <div class="overview-grid" style="margin-top: 12px;">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Override State</span>
+                    <span id="ovr-current-state" class="overview-metric__value overview-metric__value--cyan">Normal Mode</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Profile</span>
+                    <span id="ovr-active-profile" class="overview-metric__value overview-metric__value--cyan">Normal Profile</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">System Health</span>
+                    <span id="ovr-system-health" class="overview-metric__value overview-metric__value--muted">Not Tested</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Enabled Modules</span>
+                    <span id="ovr-active-modules-count" class="overview-metric__value overview-metric__value--cyan">0/0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active Tasks</span>
+                    <span id="ovr-active-tasks-count" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Activated</span>
+                    <span id="ovr-activated-at" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Deactivated</span>
+                    <span id="ovr-deactivated-at" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row" style="margin-top: 14px;">
+                  <button id="ovr-btn-activate" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Activate Override Mode</button>
+                  <button id="ovr-btn-deactivate" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" disabled>Restore Normal Mode</button>
+                  <button id="ovr-btn-set-ready" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Set Override Ready</button>
+                  <button id="ovr-btn-set-restricted" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Set Restricted Mode</button>
+                </div>
+
+                <div class="settings-grid" style="margin-top: 14px;">
+                  <div>
+                    <h3 class="hud-section-eyebrow">Active Processing Tasks</h3>
+                    <ul id="ovr-tasks-list" class="da-history-list" hidden></ul>
+                    <p id="ovr-tasks-empty" class="camera-privacy-note">No live hardware or background processing tasks currently active.</p>
+                  </div>
+                  <div>
+                    <h3 class="hud-section-eyebrow">Activation History</h3>
+                    <ul id="ovr-history-list" class="da-history-list" hidden></ul>
+                    <p id="ovr-history-empty" class="camera-privacy-note">No Override Mode activations recorded yet.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Operational Profiles (5 Official + Custom Profiles) -->
+            <section class="hud-panel" aria-labelledby="ovr-profiles-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 04 · Operational Profiles</p>
+                  <h2 id="ovr-profiles-heading" class="hud-section-title">Operational Profiles</h2>
+                </div>
+                <button id="ovr-btn-restore-prev-profile" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Restore Previous</button>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note">
+                  Profiles adapt interface focus and optional module defaults only. Selecting Vision or Mission never activates camera, microphone, or geolocation without explicit user action.
+                </p>
+
+                <div id="ovr-profiles-grid" class="ovr-profiles-grid" style="margin-top: 12px;"></div>
+
+                <form id="ovr-custom-profile-form" class="ovr-custom-form" style="margin-top: 16px;">
+                  <h3 class="hud-section-eyebrow">Create Custom Operational Profile</h3>
+                  <div class="settings-grid" style="margin-top: 8px;">
+                    <div class="setting-row">
+                      <label for="ovr-cp-name" class="setting-row__title">Profile Name</label>
+                      <input id="ovr-cp-name" type="text" class="hud-input" maxlength="60" placeholder="e.g. Low-Power Research" required>
+                    </div>
+                    <div class="setting-row">
+                      <label for="ovr-cp-target" class="setting-row__title">Focus View</label>
+                      <select id="ovr-cp-target" class="hud-select">
+                        <option value="dashboard">Dashboard</option>
+                        <option value="intelligence">Intelligence</option>
+                        <option value="vision">Vision</option>
+                        <option value="communication">Communication</option>
+                        <option value="missions">Missions</option>
+                        <option value="override">Override Control</option>
+                      </select>
+                    </div>
+                    <div class="setting-row">
+                      <label for="ovr-cp-hud-density" class="setting-row__title">HUD Density</label>
+                      <select id="ovr-cp-hud-density" class="hud-select">
+                        <option value="compact">Compact</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="detailed">Detailed</option>
+                      </select>
+                    </div>
+                    <div class="setting-row">
+                      <label for="ovr-cp-desc" class="setting-row__title">Description</label>
+                      <input id="ovr-cp-desc" type="text" class="hud-input" maxlength="200" placeholder="Purpose of this custom operational profile">
+                    </div>
+                  </div>
+                  <label class="setting-checkbox" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;">
+                    <input id="ovr-cp-hud-visible" type="checkbox" checked>
+                    <span>Show Dynamic HUD bar when this profile is active</span>
+                  </label>
+                  <div class="intel-actions-row" style="margin-top: 10px;">
+                    <button id="ovr-cp-btn-save" type="submit" class="hud-btn hud-btn--primary hud-btn--sm">Save Custom Profile</button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            <!-- 3. Module Control Center (Grouped by Phase 01–06) -->
+            <section class="hud-panel" aria-labelledby="ovr-modules-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 05 · Runtime Module Registry</p>
+                  <h2 id="ovr-modules-heading" class="hud-section-title">Module Control Center</h2>
+                </div>
+                <select id="ovr-module-phase-filter" class="hud-select" aria-label="Filter modules by phase" style="max-width: 190px;">
+                  <option value="all">All Phases (01–06)</option>
+                  <option value="Phase 01">Phase 01 — Core</option>
+                  <option value="Phase 02">Phase 02 — Intelligence</option>
+                  <option value="Phase 03">Phase 03 — Vision</option>
+                  <option value="Phase 04">Phase 04 — Communication</option>
+                  <option value="Phase 05">Phase 05 — Missions</option>
+                  <option value="Phase 06">Phase 06 — Advanced</option>
+                </select>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="ovr-modules-container" class="ovr-modules-container"></div>
+              </div>
+            </section>
+
+            <!-- 4. Safe Emergency Control Panel (Application-Level Only) -->
+            <section class="hud-panel" aria-labelledby="ovr-emergency-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 06 · Safe Application Controls</p>
+                  <h2 id="ovr-emergency-heading" class="hud-section-title">Safe Emergency Control Panel</h2>
+                </div>
+                <span class="hud-status hud-status--warn">DATA PRESERVED</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note">
+                  <strong>Application-level control only (not physical emergency services):</strong> Each action requires confirmation, safely stops active local resources or resets UI state, and <strong>never deletes persistent IndexedDB user data</strong>.
+                </p>
+
+                <div class="ovr-action-grid" style="margin-top: 12px;">
+                  <button id="ovr-emg-stop-vision" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Stop Vision &amp; Camera</button>
+                  <button id="ovr-emg-stop-location" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Stop Location Updates</button>
+                  <button id="ovr-emg-stop-background" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Stop Background Loops</button>
+                  <button id="ovr-emg-disconnect-remote" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Disconnect Remote Devices</button>
+                  <button id="ovr-emg-pause-optional" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Pause Optional Modules</button>
+                  <button id="ovr-emg-disable-animations" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Disable Animations</button>
+                  <button id="ovr-emg-restore-interface" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Restore Default Interface</button>
+                  <button id="ovr-emg-reset-session" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Reset Temporary Session</button>
+                </div>
+
+                <div class="intel-actions-row" style="margin-top: 14px;">
+                  <button id="ovr-btn-open-full-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Need Full Data Wipe? Open Settings → Storage</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. 13-Point System Diagnostics -->
+            <section class="hud-panel" aria-labelledby="ovr-diag-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 07 · Application-Level Checks</p>
+                  <h2 id="ovr-diag-heading" class="hud-section-title">13-Point System Diagnostics</h2>
+                </div>
+                <span id="ovr-diag-overall" class="hud-status hud-status--muted">NOT TESTED</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Last Run</span>
+                    <span id="ovr-diag-last-run" class="overview-metric__value overview-metric__value--muted">—</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Healthy</span>
+                    <span id="ovr-diag-healthy-count" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Warnings</span>
+                    <span id="ovr-diag-warn-count" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Errors</span>
+                    <span id="ovr-diag-err-count" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+
+                <div class="intel-actions-row" style="margin-top: 12px;">
+                  <button id="ovr-btn-run-diagnostics" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Run Full Diagnostics</button>
+                </div>
+
+                <ul id="ovr-diag-list" class="ovr-diag-list" style="margin-top: 12px;" hidden></ul>
+                <p id="ovr-diag-empty" class="camera-privacy-note" style="margin-top: 10px;">Run diagnostics to inspect real browser storage, permissions, service worker, and module health.</p>
+              </div>
+            </section>
+
+            <!-- 6. Recovery & Restoration Panel -->
+            <section class="hud-panel" aria-labelledby="ovr-recovery-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 08 · Safe Recovery</p>
+                  <h2 id="ovr-recovery-heading" class="hud-section-title">Recovery &amp; Restoration</h2>
+                </div>
+                <span class="hud-status hud-status--ready">NON-DESTRUCTIVE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note">
+                  Recovery operations repair settings, layouts, and runtime module states while keeping all persistent Missions, Objectives, Tactical Records, and User Profiles intact.
+                </p>
+                <div class="ovr-action-grid" style="margin-top: 12px;">
+                  <button id="ovr-rec-default-profile" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Restore Default Profile</button>
+                  <button id="ovr-rec-default-dashboard" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Restore Dashboard Layout</button>
+                  <button id="ovr-rec-module-config" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Restore Module Config</button>
+                  <button id="ovr-rec-restart-modules" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Restart Supported Modules</button>
+                  <button id="ovr-rec-clear-temp" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Clear Temp Session</button>
+                  <button id="ovr-rec-recover-config" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Recover Invalid Config</button>
+                  <button id="ovr-rec-validate-settings" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Validate Stored Settings</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. Override Event Log -->
+            <section class="hud-panel" aria-labelledby="ovr-logs-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Section 09 · Audit Trail</p>
+                  <h2 id="ovr-logs-heading" class="hud-section-title">Override Event Log</h2>
+                </div>
+                <div class="intel-actions-row">
+                  <button id="ovr-btn-export-logs" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export JSON</button>
+                  <button id="ovr-btn-clear-logs" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Clear Logs</button>
+                </div>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="settings-grid">
+                  <input id="ovr-log-search" type="search" class="hud-input" placeholder="Search Override logs…" aria-label="Search Override logs">
+                  <select id="ovr-log-type" class="hud-select" aria-label="Filter Override logs by type">
+                    <option value="all">All Event Types</option>
+                    <option value="Override Activated">Override Activated</option>
+                    <option value="Override Deactivated">Override Deactivated</option>
+                    <option value="Profile Changed">Profile Changed</option>
+                    <option value="Module Enabled">Module Enabled</option>
+                    <option value="Module Disabled">Module Disabled</option>
+                    <option value="Diagnostic Executed">Diagnostic Executed</option>
+                    <option value="Recovery Operation">Recovery Operation</option>
+                    <option value="Configuration Updated">Configuration Updated</option>
+                    <option value="Operation Failed">Operation Failed</option>
+                  </select>
+                  <input id="ovr-log-date" type="date" class="hud-input" aria-label="Filter Override logs by date">
+                </div>
+
+                <ul id="ovr-log-list" class="da-history-list" style="margin-top: 12px;" hidden></ul>
+                <p id="ovr-log-empty" class="camera-privacy-note" style="margin-top: 10px;">No Override Mode events recorded yet.</p>
+              </div>
+            </section>
+          </div>
+
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
           <div class="view-section" data-view="placeholder" hidden>
             <section class="hud-panel" aria-labelledby="placeholder-title">
@@ -4951,6 +5237,7 @@
                       <option value="vision">Vision (Camera HUD)</option>
                       <option value="communication">Communication (Agent Hub)</option>
                       <option value="missions">Missions (Mission Manager)</option>
+                      <option value="override">Override Mode (System Control)</option>
                       <option value="settings">Settings</option>
                     </select>
                   </div>
@@ -5243,7 +5530,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v16</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v17</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -5307,6 +5594,7 @@
                       <option value="location_records">Location Records (location_records)</option>
                       <option value="situation_assessments">Situation Assessments (situation_assessments)</option>
                       <option value="mission_status_history">Mission Status History (mission_status_history)</option>
+                      <option value="override_logs">Override Event Logs (override_logs)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -5346,7 +5634,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.25.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.26.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

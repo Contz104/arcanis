@@ -1408,6 +1408,65 @@ export class NotificationEngine {
         silentToast: true,
       });
     });
+
+    // === OVERRIDE MODE & SAFE RECOVERY (Phase 06 Milestone 01) ===
+    on(SYSTEM_EVENTS.OVERRIDE_ACTIVATED, ({ profileId }) => {
+      this.createNotification({
+        title: 'Override Mode Activated',
+        message: `Application-level system control active (Profile: ${profileId || 'normal'}).`,
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'OverrideControlEngine',
+      });
+    });
+
+    on(SYSTEM_EVENTS.OVERRIDE_DEACTIVATED, () => {
+      this.createNotification({
+        title: 'Override Mode Deactivated',
+        message: 'Restored Normal Mode operation cleanly.',
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'OverrideControlEngine',
+        silentToast: true,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OVERRIDE_PROFILE_CHANGED, ({ profile }) => {
+      if (!profile) return;
+      this.createNotification({
+        title: `Operational Profile: ${profile.name}`,
+        message: profile.description || `Switched active operational profile to ${profile.name}.`,
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'OverrideControlEngine',
+        silentToast: true,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OVERRIDE_EMERGENCY_EXECUTED, ({ actionId, summary }) => {
+      this.createNotification({
+        title: `Safe Control Executed (${actionId || 'action'})`,
+        message: summary || 'Application resources released safely; persistent user data preserved.',
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.WARNING,
+        sourceModule: 'OverrideControlEngine',
+      });
+    });
+
+    on(SYSTEM_EVENTS.OVERRIDE_RECOVERY_EXECUTED, ({ opId, summary }) => {
+      this.createNotification({
+        title: `Recovery Completed (${opId || 'recovery'})`,
+        message: summary || 'Safe application recovery finished without altering saved records.',
+        category: NOTIFICATION_CATEGORIES.SYSTEM,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'OverrideControlEngine',
+      });
+    });
   }
 
   async _persistNotification(record) {

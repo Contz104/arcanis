@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.25.0-dev',
-  PHASE: 'Phase 05 — Mission Assistance',
-  MILESTONE: 'Milestone 04 — Mission Awareness System',
+  VERSION: '0.26.0-dev',
+  PHASE: 'Phase 06 — Advanced System Features',
+  MILESTONE: 'Milestone 01 — Override Mode',
 });
 
 export const PATHS = Object.freeze({
@@ -252,6 +252,15 @@ export const SYSTEM_EVENTS = Object.freeze({
   AGENT_PROFILE_REMOVED: 'awareness:agent-profile-removed',
   ASSESSMENT_GENERATED: 'awareness:assessment-generated',
   ASSESSMENT_DELETED: 'awareness:assessment-deleted',
+  OVERRIDE_STATE_CHANGED: 'override:state-changed',
+  OVERRIDE_ACTIVATED: 'override:activated',
+  OVERRIDE_DEACTIVATED: 'override:deactivated',
+  OVERRIDE_PROFILE_CHANGED: 'override:profile-changed',
+  OVERRIDE_MODULE_CHANGED: 'override:module-changed',
+  OVERRIDE_DIAGNOSTICS_COMPLETED: 'override:diagnostics-completed',
+  OVERRIDE_EMERGENCY_EXECUTED: 'override:emergency-executed',
+  OVERRIDE_RECOVERY_EXECUTED: 'override:recovery-executed',
+  OVERRIDE_LOG_UPDATED: 'override:log-updated',
 });
 
 export const NOTIFICATION_PRIORITIES = Object.freeze({
@@ -464,6 +473,54 @@ export const LOCATION_PERMISSION_STATES = Object.freeze({
   DENIED: 'denied',
   UNSUPPORTED: 'unsupported',
   UNKNOWN: 'unknown',
+});
+
+export const OVERRIDE_STATES = Object.freeze({
+  NORMAL: 'Normal Mode',
+  READY: 'Override Ready',
+  ACTIVE: 'Override Active',
+  RESTRICTED: 'Restricted Mode',
+  RECOVERY: 'Recovery Mode',
+  ERROR: 'Error State',
+});
+
+export const OPERATIONAL_PROFILES = Object.freeze({
+  NORMAL: 'normal',
+  INTELLIGENCE: 'intelligence',
+  VISION: 'vision',
+  MISSION: 'mission',
+  DIAGNOSTIC: 'diagnostic',
+  CUSTOM: 'custom',
+});
+
+export const OVERRIDE_MODULE_STATES = Object.freeze({
+  ENABLED: 'Enabled',
+  DISABLED: 'Disabled',
+  INITIALIZING: 'Initializing',
+  RUNNING: 'Running',
+  WARNING: 'Warning',
+  ERROR: 'Error',
+  UNAVAILABLE: 'Unavailable',
+});
+
+export const DIAGNOSTIC_HEALTH_STATES = Object.freeze({
+  HEALTHY: 'Healthy',
+  WARNING: 'Warning',
+  ERROR: 'Error',
+  UNAVAILABLE: 'Unavailable',
+  NOT_TESTED: 'Not Tested',
+});
+
+export const OVERRIDE_EVENT_TYPES = Object.freeze({
+  ACTIVATED: 'Override Activated',
+  DEACTIVATED: 'Override Deactivated',
+  PROFILE_CHANGED: 'Profile Changed',
+  MODULE_ENABLED: 'Module Enabled',
+  MODULE_DISABLED: 'Module Disabled',
+  DIAGNOSTIC_EXECUTED: 'Diagnostic Executed',
+  RECOVERY_OPERATION: 'Recovery Operation',
+  CONFIG_UPDATED: 'Configuration Updated',
+  OPERATION_FAILED: 'Operation Failed',
 });
 
 export const MISSION_ACTIVITY_CATEGORIES = Object.freeze({
@@ -1586,6 +1643,7 @@ export const APP_MODES = Object.freeze({
   VISION: 'vision',
   COMMUNICATION: 'communication',
   MISSIONS: 'missions',
+  OVERRIDE: 'override',
   ATLAS: 'atlas',
   SETTINGS: 'settings',
   // Preserved sub-mode identifiers for Stage 03 Vision Engine
@@ -1675,6 +1733,22 @@ export const NAV_ITEMS = Object.freeze([
       'Objective Tracking, Sub-Objectives, Checklists, Dependencies & Deadlines (M02 — Implemented)',
       'Tactical Info, Resources, Decision Support, Relationships & Reports (M03 — Implemented)',
       'Mission Awareness, Location, Non-Biometric Agents & Situation Assessment (M04 — Implemented)',
+    ],
+  }),
+  Object.freeze({
+    id: APP_MODES.OVERRIDE,
+    label: 'Override',
+    shortLabel: 'Override',
+    icon: '⏣',
+    status: SERVICE_STATUS.READY,
+    available: true,
+    mobilePrimary: false,
+    stage: 'Phase 06 — Milestone 01 (Override Mode)',
+    description: 'Advanced application-level system control: operational profiles, module control center, safe emergency resource stop, 13-point diagnostics, recovery, and event logs.',
+    plannedFeatures: [
+      'Override Control Engine & 6 Operational Profiles (M01 — Implemented)',
+      'Module Control Center with Dependency Guards (M01 — Implemented)',
+      'Safe Emergency Controls, 13-Point Diagnostics & Recovery Manager (M01 — Implemented)',
     ],
   }),
   Object.freeze({
@@ -1839,8 +1913,10 @@ export const STORAGE_KEYS = Object.freeze({
   TACTICAL_INFO_CUSTOM_CATEGORIES: 'tactical_info_custom_categories_v1',
   TACTICAL_PANELS_CONFIG: 'tactical_panels_config_v1',
   LOCATION_PREFS: 'location_prefs_v1',
+  OVERRIDE_CONFIG: 'override_config_v1',
+  OVERRIDE_CUSTOM_PROFILES: 'override_custom_profiles_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 16,
+  INDEXED_DB_VERSION: 17,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1873,6 +1949,7 @@ export const STORAGE_STORES = Object.freeze({
   LOCATION_RECORDS: 'location_records',
   SITUATION_ASSESSMENTS: 'situation_assessments',
   MISSION_STATUS_HISTORY: 'mission_status_history',
+  OVERRIDE_LOGS: 'override_logs',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
 });

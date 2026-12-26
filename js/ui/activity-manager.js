@@ -412,6 +412,26 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.AGENT_PROFILE_REGISTERED, ({ profile }) => {
       if (profile) this.record('Agent', `Registered non-biometric agent profile "${profile.name}".`, 'info');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_ACTIVATED, ({ profileId }) => {
+      this.record('Override', `Override Mode activated (Profile: ${profileId || 'normal'}).`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_DEACTIVATED, () => {
+      this.record('Override', 'Override Mode deactivated; restored Normal Mode.', 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_PROFILE_CHANGED, ({ profile }) => {
+      if (profile) this.record('Override', `Operational profile switched to "${profile.name}".`, 'purple');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_EMERGENCY_EXECUTED, ({ actionId }) => {
+      this.record('Override', `Safe emergency control executed (${actionId || 'action'}).`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OVERRIDE_RECOVERY_EXECUTED, ({ opId }) => {
+      this.record('Override', `Recovery operation completed (${opId || 'recovery'}).`, 'info');
+    });
   }
 
   /**

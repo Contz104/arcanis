@@ -221,6 +221,14 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.MISSION_REPORT_GENERATED, source: 'TacticalInfo', category: 'System' },
   { event: SYSTEM_EVENTS.ASSESSMENT_GENERATED, source: 'MissionAwareness', category: 'System' },
   { event: SYSTEM_EVENTS.AGENT_PROFILE_REGISTERED, source: 'MissionAwareness', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_ACTIVATED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_DEACTIVATED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_STATE_CHANGED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_PROFILE_CHANGED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_MODULE_CHANGED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_DIAGNOSTICS_COMPLETED, source: 'OverrideControl', category: 'System' },
+  { event: SYSTEM_EVENTS.OVERRIDE_EMERGENCY_EXECUTED, source: 'OverrideControl', category: 'Warning' },
+  { event: SYSTEM_EVENTS.OVERRIDE_RECOVERY_EXECUTED, source: 'OverrideControl', category: 'System' },
 ]);
 
 export class RealTimeDataEngine {
@@ -698,6 +706,12 @@ export class RealTimeDataEngine {
         status: `${state.awareness?.assessments?.length || 0} ASSM · ${state.awareness?.dashboard?.delayedMissions || 0} DELAYED`,
         lastEvent: this._moduleActivity.get('MissionAwareness')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('MissionAwareness')?.updatedAt || '—',
+      },
+      {
+        module: 'Override Mode',
+        status: `${state.override?.state || 'Normal Mode'} · ${state.override?.activeProfileId || 'normal'}`,
+        lastEvent: this._moduleActivity.get('OverrideControl')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('OverrideControl')?.updatedAt || '—',
       },
       {
         module: 'Notification Engine',

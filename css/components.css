@@ -839,6 +839,79 @@
   background: #0B0B16;
 }
 
+/* Phase 06 Milestone 01: Override Mode UI */
+.ovr-profiles-grid,
+.ovr-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.ovr-profile-card,
+.ovr-module-card {
+  background: rgba(11, 11, 22, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ovr-profile-card--active {
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.3);
+}
+
+.ovr-profile-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ovr-modules-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ovr-module-group__title {
+  margin-bottom: 8px;
+}
+
+.ovr-action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.ovr-diag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ovr-diag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.58);
+}
+
+.ovr-custom-form {
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+}
+
 .hud-toast__close {
   border: none;
   background: transparent;
