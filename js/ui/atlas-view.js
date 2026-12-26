@@ -602,9 +602,13 @@ export class AtlasView {
     fillCats(this.el.mkFilterCat, true);
 
     // Populate Mission selectors from Phase 05 Mission Engine
-    const missions = state?.missions?.items || [];
+    const missions = state?.missions?.records || [];
+    const missionSig = missions.map((m) => `${m.id}:${m.name}:${m.status}`).join('|');
     const fillMissions = (selectEl, noneLabel, noneVal) => {
       if (!selectEl) return;
+      // Only rebuild when the mission list actually changed (avoids closing open dropdowns on mobile)
+      if (selectEl.dataset.missionSig === missionSig && selectEl.options.length > 0) return;
+      selectEl.dataset.missionSig = missionSig;
       const prev = selectEl.value;
       selectEl.replaceChildren();
       const def = document.createElement('option');
