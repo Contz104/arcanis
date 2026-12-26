@@ -1,0 +1,38 @@
+/* ==========================================================================
+   ARCANIS — Official Visual Identity Design Tokens
+   Primary: Almost Black (#0B0B16) & Arcane Gold (#D4AF37)
+   Supporting: Mystic Purple (#8B5CF6), Electric Cyan (#00E5FF), Dark Panel (#1A1A2E)
+   ========================================================================== */
+
+:root {
+  --bg-primary: #0B0B16;
+  --bg-elevated: #111122;
+  --surface-panel: #1A1A2E;
+  --surface-card: rgba(16, 16, 34, 0.88);
+
+  --accent-gold: #D4AF37;
+  --accent-gold-soft: rgba(212, 175, 55, 0.14);
+  --accent-purple: #8B5CF6;
+  --accent-purple-soft: rgba(139, 92, 246, 0.15);
+  --accent-cyan: #00E5FF;
+  --accent-cyan-soft: rgba(0, 229, 255, 0.14);
+
+  --text-main: #E6E6F0;
+  --text-muted: #9FA3C0;
+  --text-dim: #737796;
+
+  --status-ok: #10F5A0;
+  --status-warn: #F59E0B;
+  --status-alert: #FF4D6D;
+
+  --border-subtle: rgba(212, 175, 55, 0.22);
+  --border-hairline: rgba(230, 230, 240, 0.08);
+  --border-gold: rgba(212, 175, 55, 0.52);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}

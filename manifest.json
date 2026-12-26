@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ARCANIS — The Arcane Vision Engine",
   "short_name": "ARCANIS",
-  "description": "Personal Intelligence & Computer Vision Platform.",
+  "description": "AI Computer Vision & Detection Analytics Platform for Desktop and Android.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
