@@ -130,6 +130,7 @@ export class AgentRegistry {
     }
 
     const previousStatus = rec.status;
+    const previousNote = rec.statusNote;
     rec.status = status;
     if (note !== undefined && note !== null) {
       rec.statusNote = sanitizeText(note, 120);
@@ -140,6 +141,7 @@ export class AgentRegistry {
 
     return {
       changed: previousStatus !== status,
+      noteChanged: previousNote !== rec.statusNote,
       previousStatus,
       agent: this.getAgent(id),
     };

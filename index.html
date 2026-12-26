@@ -2515,6 +2515,10 @@
                     <span id="comm-stat-delivered-msgs" class="overview-metric__value overview-metric__value--ready">0</span>
                   </div>
                   <div class="overview-metric">
+                    <span class="overview-metric__label">Acknowledged Msgs</span>
+                    <span id="comm-stat-ack-msgs" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
                     <span class="overview-metric__label">Failed / Rejected Msgs</span>
                     <span id="comm-stat-failed-msgs" class="overview-metric__value overview-metric__value--muted">0</span>
                   </div>
@@ -2844,6 +2848,7 @@
                       <option value="dashboard">Dashboard</option>
                       <option value="intelligence">Intelligence</option>
                       <option value="vision">Vision (Camera HUD)</option>
+                      <option value="communication">Communication (Agent Hub)</option>
                       <option value="settings">Settings</option>
                     </select>
                   </div>
@@ -3037,7 +3042,7 @@
                     <p class="setting-row__desc">No API keys are ever stored in browser storage; unconfigured providers fall back locally.</p>
                     <select id="setting-intel-provider" class="hud-select">
                       <option value="local-engine">ARCANIS Local Processing Engine</option>
-                      <option value="mediapipe-local">MediaPipe On-Device Vision (Staged)</option>
+                      <option value="mediapipe-local">MediaPipe On-Device Vision (EfficientDet-Lite0)</option>
                       <option value="gemini-free-tier">Google Gemini Free Tier (Unconfigured)</option>
                     </select>
                   </div>

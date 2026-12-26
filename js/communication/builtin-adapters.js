@@ -328,6 +328,8 @@ export function registerBuiltinAgents(protocol, app) {
   };
 
   const syncEvents = [
+    SYSTEM_EVENTS.APP_READY,
+    SYSTEM_EVENTS.SYSTEM_STATUS_UPDATED,
     SYSTEM_EVENTS.CAMERA_STARTED,
     SYSTEM_EVENTS.CAMERA_STOPPED,
     SYSTEM_EVENTS.CAMERA_ERROR,

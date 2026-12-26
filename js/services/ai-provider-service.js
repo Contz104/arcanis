@@ -69,10 +69,10 @@ export class AIProviderManager {
         : null,
     });
 
-    // 2. Open-Source MediaPipe On-Device Vision Adapter (Staged for Vision Milestone)
+    // 2. Open-Source MediaPipe On-Device Vision Adapter (EfficientDet-Lite0 Object Detection)
     this.registerProvider({
       id: 'mediapipe-local',
-      name: 'MediaPipe On-Device Vision',
+      name: 'MediaPipe On-Device Vision (EfficientDet-Lite0)',
       type: 'open-source-local',
       isExternal: false,
       isPaid: false,
@@ -81,10 +81,10 @@ export class AIProviderManager {
       capabilities: ['vision-processing'],
       status: PROVIDER_STATUSES.UNAVAILABLE,
       initialized: false,
-      description: 'Open-source on-device MediaPipe Tasks Vision adapter (staged for future Face/Iris milestone; not loaded yet).',
+      description: 'Open-source MediaPipe Tasks Vision adapter (EfficientDet-Lite0 loads on demand in Vision tab; Face/Iris staged).',
       checkAvailability: async () => ({
         status: PROVIDER_STATUSES.UNAVAILABLE,
-        error: 'MediaPipe vision model is not loaded in Milestone 04.',
+        error: 'Load Detection Model on demand in Vision tab to activate EfficientDet-Lite0.',
       }),
       execute: null,
     });

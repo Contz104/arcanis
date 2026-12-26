@@ -1189,7 +1189,7 @@ export const NAV_ITEMS = Object.freeze([
     icon: '◇',
     status: SERVICE_STATUS.READY,
     available: true,
-    mobilePrimary: false,
+    mobilePrimary: true,
     stage: 'Phase 04 — Milestone 01 (Agent Communication)',
     description: 'Centralized local Agent Communication backbone: Agent Registry, Internal Message Engine, Protocol Routing, IndexedDB Logs, and Diagnostics.',
     plannedFeatures: [
@@ -1206,7 +1206,7 @@ export const NAV_ITEMS = Object.freeze([
     icon: '⌖',
     status: SERVICE_STATUS.NOT_AVAILABLE,
     available: false,
-    mobilePrimary: true,
+    mobilePrimary: false,
     stage: 'Stage 05 — Mission Assistance',
     description: 'Personal productivity & simulation mission cards, objective tracking, non-biometric agent profiles, and situation assessment.',
     plannedFeatures: [

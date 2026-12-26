@@ -30,7 +30,13 @@ export const MODULE_META = Object.freeze({
 
 const ALLOWED = Object.freeze({
   languages: ['en', 'ms'],
-  defaultPages: [APP_MODES.DASHBOARD, APP_MODES.INTELLIGENCE, APP_MODES.VISION, APP_MODES.SETTINGS],
+  defaultPages: [
+    APP_MODES.DASHBOARD,
+    APP_MODES.INTELLIGENCE,
+    APP_MODES.VISION,
+    APP_MODES.COMMUNICATION,
+    APP_MODES.SETTINGS,
+  ],
   startupBehaviors: ['default-page', 'resume-last'],
   densities: ['comfortable', 'compact'],
   darkThemes: ['arcane-dark', 'obsidian-contrast'],

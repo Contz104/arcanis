@@ -108,45 +108,30 @@ import { MODULE_META as visionDashboardViewMeta } from '../ui/vision-dashboard-v
 import { MODULE_META as communicationViewMeta } from '../ui/communication-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
-// Staged architectural modules (verified for valid imports; NOT activated early)
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
-import { MODULE_META as statisticsUiMeta } from '../ui/statistics-ui.js';
-import { MODULE_META as faceLandmarkerMeta } from '../ai/face-landmarker.js';
-import { MODULE_META as faceProcessorMeta } from '../ai/face-processor.js';
-import { MODULE_META as irisTrackerMeta } from '../ai/iris-tracker.js';
-import { MODULE_META as blinkDetectorMeta } from '../ai/blink-detector.js';
-import { MODULE_META as gazeEstimatorMeta } from '../ai/gaze-estimator.js';
-import { MODULE_META as canvasRendererMeta } from '../rendering/canvas-renderer.js';
-import { MODULE_META as faceOverlayMeta } from '../rendering/face-overlay.js';
-import { MODULE_META as irisOverlayMeta } from '../rendering/iris-overlay.js';
-import { MODULE_META as hudRendererMeta } from '../rendering/hud-renderer.js';
-import { MODULE_META as scanRendererMeta } from '../rendering/scan-renderer.js';
-import { MODULE_META as filterRendererMeta } from '../rendering/filter-renderer.js';
-import { MODULE_META as faceScanMeta } from '../features/face-scan.js';
-import { MODULE_META as eyeChallengeMeta } from '../features/eye-challenge.js';
-import { MODULE_META as visionStatisticsMeta } from '../features/vision-statistics.js';
-import { MODULE_META as arFilterMeta } from '../features/ar-filter-manager.js';
 
+// Staged architectural modules registered via lightweight metadata descriptors
+// (avoids 16 unnecessary cold-boot HTTP module fetches on GitHub Pages)
 const STAGED_MODULES = Object.freeze([
   cameraManagerMeta,
   cameraControlsMeta,
-  faceLandmarkerMeta,
-  faceProcessorMeta,
-  irisTrackerMeta,
-  blinkDetectorMeta,
-  gazeEstimatorMeta,
-  canvasRendererMeta,
-  faceOverlayMeta,
-  irisOverlayMeta,
-  hudRendererMeta,
-  scanRendererMeta,
-  filterRendererMeta,
-  faceScanMeta,
-  eyeChallengeMeta,
-  visionStatisticsMeta,
-  arFilterMeta,
   settingsMeta,
-  statisticsUiMeta,
+  Object.freeze({ name: 'FaceLandmarker', milestone: 'Staged — Vision AI', implemented: false }),
+  Object.freeze({ name: 'FaceProcessor', milestone: 'Staged — Vision AI', implemented: false }),
+  Object.freeze({ name: 'IrisTracker', milestone: 'Staged — Vision AI', implemented: false }),
+  Object.freeze({ name: 'BlinkDetector', milestone: 'Staged — Vision AI', implemented: false }),
+  Object.freeze({ name: 'GazeEstimator', milestone: 'Staged — Vision AI', implemented: false }),
+  Object.freeze({ name: 'CanvasRenderer', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'FaceOverlay', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'IrisOverlay', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'HudRenderer', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'ScanRenderer', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'FilterRenderer', milestone: 'Staged — Rendering', implemented: false }),
+  Object.freeze({ name: 'FaceScan', milestone: 'Staged — Creative Features', implemented: false }),
+  Object.freeze({ name: 'EyeChallenge', milestone: 'Staged — Creative Features', implemented: false }),
+  Object.freeze({ name: 'VisionStatistics', milestone: 'Staged — Creative Features', implemented: false }),
+  Object.freeze({ name: 'ARFilterManager', milestone: 'Staged — Creative Features', implemented: false }),
+  Object.freeze({ name: 'StatisticsUI', milestone: 'Staged — Creative Features', implemented: false }),
 ]);
 
 export class ArcanisApp {

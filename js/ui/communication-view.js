@@ -79,6 +79,7 @@ export class CommunicationView {
       statBusy: document.getElementById('comm-stat-busy'),
       statActiveMsgs: document.getElementById('comm-stat-active-msgs'),
       statDeliveredMsgs: document.getElementById('comm-stat-delivered-msgs'),
+      statAckMsgs: document.getElementById('comm-stat-ack-msgs'),
       statFailedMsgs: document.getElementById('comm-stat-failed-msgs'),
 
       // Agent Registry & Details
@@ -287,6 +288,7 @@ export class CommunicationView {
     if (e.statBusy) e.statBusy.textContent = String(stats.busyAgents ?? 0);
     if (e.statActiveMsgs) e.statActiveMsgs.textContent = String(stats.activeMessages ?? 0);
     if (e.statDeliveredMsgs) e.statDeliveredMsgs.textContent = String(stats.deliveredMessages ?? 0);
+    if (e.statAckMsgs) e.statAckMsgs.textContent = String(stats.acknowledgedMessages ?? 0);
     if (e.statFailedMsgs) e.statFailedMsgs.textContent = String(stats.failedMessages ?? 0);
 
     if (e.composerFeedback && this._composerStatus) {

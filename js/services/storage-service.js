@@ -219,6 +219,7 @@ export class StorageService {
         await this.idbAdapter.delete(storeName, all[i].id);
       }
     }
+    await this.syncDiagnosticsToState();
   }
 
   /**

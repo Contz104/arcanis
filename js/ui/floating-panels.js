@@ -12,7 +12,7 @@
  * close/reopen, source attribution, and live timestamps.
  */
 
-import { FLOATING_PANEL_TYPES } from '../utils/constants.js';
+import { CAMERA_STATES, FLOATING_PANEL_TYPES } from '../utils/constants.js';
 
 export const MODULE_META = Object.freeze({
   name: 'FloatingPanelSystem',
@@ -131,7 +131,11 @@ export class FloatingPanelSystem {
     if (!this.containerEl) return;
     const overlay = state.overlay;
     const settings = overlay?.settings;
-    if (!settings || !settings.visible || !settings.showPanels) {
+    const cameraActive = state.camera?.status === CAMERA_STATES.ACTIVE;
+    const arActive = Boolean(state.ar?.sessionActive);
+
+    // Keep Camera Standby & Error overlays completely unobstructed on mobile & desktop
+    if (!settings || !settings.visible || !settings.showPanels || (!cameraActive && !arActive)) {
       this.containerEl.hidden = true;
       return;
     }

@@ -102,8 +102,10 @@ export class AgentCommunicationProtocol {
   updateAgentStatus(agentId, status, note = '') {
     if (!this.registry.hasAgent(agentId)) return null;
     const result = this.registry.setAgentStatus(agentId, status, note);
-    if (result.changed) {
+    if (result.changed || result.noteChanged) {
       this._syncState();
+    }
+    if (result.changed) {
       this.eventManager.emit(SYSTEM_EVENTS.COMM_AGENT_STATUS_CHANGED, {
         agentId: result.agent.id,
         previousStatus: result.previousStatus,

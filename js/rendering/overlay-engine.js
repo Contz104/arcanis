@@ -287,8 +287,9 @@ export class OverlayRenderingEngine {
     }
     ctx.globalAlpha = baseAlpha;
 
-    // 3. Optional Bottom Telemetry Strip inside Canvas (non-obstructive)
-    if (settings.showHudOverlay && settings.showBottomBar && cssW >= 240) {
+    // 3. Optional Bottom Telemetry Strip inside Canvas (only when camera live or objects drawn; never overlaps Camera Standby UI)
+    const cameraIsLive = String(telemetry?.cameraStatus || '').toUpperCase() === 'LIVE';
+    if (settings.showHudOverlay && settings.showBottomBar && cssW >= 240 && (cameraIsLive || drawnCount > 0)) {
       this._drawBottomTelemetryBar(ctx, cssW, cssH, telemetry, settings);
     }
 
@@ -403,15 +404,24 @@ export class OverlayRenderingEngine {
   _drawBottomTelemetryBar(ctx, w, h, telemetry, settings) {
     const barH = 22;
     const y = h - barH - 6;
-    const text =
-      settings.density === 'compact'
-        ? `OBJ: ${telemetry.objectCount} · ${telemetry.recognitionStatus}`
+    const isNarrow = w < 480;
+    let text =
+      settings.density === 'compact' || isNarrow
+        ? `CAM: ${telemetry.cameraStatus} · AI: ${telemetry.recognitionStatus} · OBJ: ${telemetry.objectCount}`
         : `CAM: ${telemetry.cameraStatus} · AI: ${telemetry.recognitionStatus} · PROC: ${telemetry.processingStatus} · OBJ: ${telemetry.objectCount}`;
 
     ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textBaseline = 'middle';
-    const textW = typeof ctx.measureText === 'function' ? ctx.measureText(text).width : text.length * 6;
-    const pillW = Math.min(w - 24, textW + 18);
+    const maxPillW = Math.max(80, w - 24);
+    const maxTextW = Math.max(40, maxPillW - 18);
+    const measure = (str) => (typeof ctx.measureText === 'function' ? ctx.measureText(str).width : str.length * 6);
+
+    while (text.length > 6 && measure(text) > maxTextW) {
+      text = `${text.slice(0, -2)}…`;
+    }
+
+    const textW = measure(text);
+    const pillW = Math.min(maxPillW, textW + 18);
     const x = Math.max(12, w - pillW - 12);
 
     ctx.fillStyle = 'rgba(11, 11, 22, 0.78)';
@@ -421,6 +431,6 @@ export class OverlayRenderingEngine {
     ctx.strokeRect(x, y, pillW, barH);
 
     ctx.fillStyle = '#E6E6F0';
-    ctx.fillText(text, x + 9, y + barH / 2);
+    ctx.fillText(text, x + 9, y + barH / 2, maxTextW);
   }
 }

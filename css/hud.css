@@ -332,14 +332,14 @@
 
 .hud-notif-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -2px;
+  right: -2px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--color-accent-gold);
-  color: var(--color-bg-deep);
+  color: var(--color-bg-primary, #0B0B16);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 700;
