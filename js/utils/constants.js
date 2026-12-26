@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.21.0-dev',
-  PHASE: 'Phase 04 — Communication',
-  MILESTONE: 'Milestone 04 — Mission Updates & System Notifications',
+  VERSION: '0.22.0-dev',
+  PHASE: 'Phase 05 — Mission Assistance',
+  MILESTONE: 'Milestone 01 — Mission Information Management System',
 });
 
 export const PATHS = Object.freeze({
@@ -207,7 +207,9 @@ export const SYSTEM_EVENTS = Object.freeze({
   MISSION_PROGRESS_CHANGED: 'mission:progress-changed',
   MISSION_COMPLETED: 'mission:completed',
   MISSION_CANCELLED: 'mission:cancelled',
+  MISSION_DUPLICATED: 'mission:duplicated',
   MISSION_DELETED: 'mission:deleted',
+  MISSION_CATEGORIES_UPDATED: 'mission:categories-updated',
   MISSION_TIMELINE_UPDATED: 'mission:timeline-updated',
 });
 
@@ -227,10 +229,36 @@ export const MISSION_STATUSES = Object.freeze({
 });
 
 export const MISSION_PRIORITIES = Object.freeze({
-  LOW: 'LOW',
-  NORMAL: 'NORMAL',
-  HIGH: 'HIGH',
-  CRITICAL: 'CRITICAL',
+  LOW: 'Low',
+  NORMAL: 'Normal',
+  HIGH: 'High',
+  CRITICAL: 'Critical',
+});
+
+export const DEFAULT_MISSION_CATEGORIES = Object.freeze([
+  'Personal',
+  'Academic',
+  'Research',
+  'Exploration',
+  'Development',
+  'Investigation',
+  'Simulation',
+  'Custom',
+]);
+
+export const MISSION_STATUS_TRANSITIONS = Object.freeze({
+  Draft: Object.freeze(['Active', 'Paused', 'Cancelled']),
+  Active: Object.freeze(['Draft', 'Paused', 'Completed', 'Cancelled']),
+  Paused: Object.freeze(['Draft', 'Active', 'Cancelled']),
+  Completed: Object.freeze(['Active']),
+  Cancelled: Object.freeze(['Draft', 'Active']),
+});
+
+export const MISSION_SORT_OPTIONS = Object.freeze({
+  RECENTLY_UPDATED: 'updated-desc',
+  CREATED_DESC: 'created-desc',
+  DUE_DATE_ASC: 'due-asc',
+  PRIORITY_DESC: 'priority-desc',
 });
 
 export const OBJECTIVE_STATUSES = Object.freeze({
@@ -1439,16 +1467,16 @@ export const NAV_ITEMS = Object.freeze([
     label: 'Missions',
     shortLabel: 'Missions',
     icon: '⌖',
-    status: SERVICE_STATUS.NOT_AVAILABLE,
-    available: false,
+    status: SERVICE_STATUS.READY,
+    available: true,
     mobilePrimary: false,
-    stage: 'Stage 05 — Mission Assistance',
-    description: 'Personal productivity & simulation mission cards, objective tracking, non-biometric agent profiles, and situation assessment.',
+    stage: 'Phase 05 — Milestone 01 (Mission Information Management)',
+    description: 'General-purpose personal productivity & simulation Mission Dashboard, record CRUD, custom categories, status transitions, search/filter/sort, and IndexedDB persistence.',
     plannedFeatures: [
-      'Mission Cards & Six Official Status States',
-      'Objective Creation, Progress Bars & Completion Tracking',
-      'Explicit-Consent Geolocation & Situation Assessment',
-      'User-Created Non-Biometric Agent Profiles',
+      'Mission Information Engine, Categories, Priorities & Status Guard (M01 — Implemented)',
+      'Mission Dashboard, Search/Filter/Sort & Detail Panel (M01 — Implemented)',
+      'Full Objective Tracking System (Phase 05 — Milestone 02)',
+      'Explicit-Consent Location & Situation Assessment (Phase 05 — Upcoming)',
     ],
   }),
   Object.freeze({
@@ -1514,8 +1542,8 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     title: 'Mission Assistance',
     icon: '⌖',
     accent: 'gold',
-    status: SERVICE_STATUS.NOT_AVAILABLE,
-    description: 'Personal mission cards, objective tracking, non-biometric profiles, and assessments.',
+    status: SERVICE_STATUS.READY,
+    description: 'Mission Information Management: create, edit, duplicate, filter, sort, and track personal productivity & simulation missions locally.',
     actionLabel: 'Open Missions',
   }),
 ]);
@@ -1607,8 +1635,10 @@ export const STORAGE_KEYS = Object.freeze({
   REMOTE_CONFIG: 'remote_comm_config_v1',
   DEVICE_IDENTITY: 'arcanis_device_identity_v1',
   SHARING_CONFIG: 'info_sharing_config_v1',
+  MISSION_CUSTOM_CATEGORIES: 'mission_custom_categories_v1',
+  MISSION_VIEW_PREFS: 'mission_view_prefs_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 12,
+  INDEXED_DB_VERSION: 13,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,

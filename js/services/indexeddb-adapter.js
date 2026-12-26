@@ -159,6 +159,9 @@ export const STORE_DEFINITIONS = Object.freeze([
     keyPath: 'id',
     indexes: [
       { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_priority', keyPath: 'priority', unique: false },
+      { name: 'by_dueDate', keyPath: 'dueDate', unique: false },
       { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
     ],
   }),

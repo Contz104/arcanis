@@ -35,6 +35,7 @@ const ALLOWED = Object.freeze({
     APP_MODES.INTELLIGENCE,
     APP_MODES.VISION,
     APP_MODES.COMMUNICATION,
+    APP_MODES.MISSIONS,
     APP_MODES.SETTINGS,
   ],
   startupBehaviors: ['default-page', 'resume-last'],

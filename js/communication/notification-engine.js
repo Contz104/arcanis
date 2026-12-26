@@ -1161,13 +1161,14 @@ export class NotificationEngine {
     // === F. MISSION NOTIFICATIONS ===
     on(SYSTEM_EVENTS.MISSION_CREATED, ({ mission }) => {
       if (!mission) return;
+      const isCrit = String(mission.priority || '').toUpperCase() === 'CRITICAL';
       this.createNotification({
         title: `Mission Created: ${mission.name}`,
-        message: `Status: ${mission.status} · Priority: ${mission.priority}.`,
+        message: `Category: ${mission.category || 'Personal'} · Status: ${mission.status} · Priority: ${mission.priority}.`,
         category: NOTIFICATION_CATEGORIES.MISSION,
-        priority: mission.priority === 'CRITICAL' ? NOTIFICATION_PRIORITIES.HIGH : NOTIFICATION_PRIORITIES.NORMAL,
+        priority: isCrit ? NOTIFICATION_PRIORITIES.HIGH : NOTIFICATION_PRIORITIES.NORMAL,
         severity: NOTIFICATION_SEVERITIES.INFO,
-        sourceModule: 'MissionUpdateManager',
+        sourceModule: 'MissionInformationEngine',
         relatedRecordId: mission.id,
       });
     });
@@ -1235,8 +1236,22 @@ export class NotificationEngine {
         category: NOTIFICATION_CATEGORIES.MISSION,
         priority: NOTIFICATION_PRIORITIES.NORMAL,
         severity: NOTIFICATION_SEVERITIES.WARNING,
-        sourceModule: 'MissionUpdateManager',
+        sourceModule: 'MissionInformationEngine',
         relatedRecordId: mission.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.MISSION_DELETED, ({ missionId, missionName }) => {
+      if (!missionName) return;
+      this.createNotification({
+        title: `Mission Deleted: ${missionName}`,
+        message: `Removed mission record (${missionId || 'local'}) from local IndexedDB.`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'MissionInformationEngine',
+        relatedRecordId: missionId || null,
+        silentToast: true,
       });
     });
   }

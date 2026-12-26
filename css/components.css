@@ -648,6 +648,85 @@
   min-height: 32px;
 }
 
+/* Phase 05 Milestone 01 — Mission Information Management System */
+.m5-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.m5-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  color: var(--color-text-main);
+}
+
+.m5-tag-chip__remove {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.72rem;
+}
+
+.m5-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.m5-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.m5-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m5-field__label {
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.m5-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: rgba(11, 11, 22, 0.75);
+  color: var(--color-text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.m5-notes-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 11, 22, 0.55);
+  border: 1px solid var(--border-hairline);
+  color: var(--color-text-main);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
 .hud-toast__close {
   border: none;
   background: transparent;

@@ -78,6 +78,8 @@ import { MODULE_META as infoSyncMeta } from '../communication/info-sync-engine.j
 import { MODULE_META as browserNotifMeta } from '../communication/browser-notification-adapter.js';
 import { MODULE_META as notificationEngineMeta } from '../communication/notification-engine.js';
 import { MissionUpdateManager, MODULE_META as missionUpdateMeta } from '../communication/mission-update-manager.js';
+import { MODULE_META as missionSchemaMeta } from '../missions/mission-schema.js';
+import { MODULE_META as missionInfoEngineMeta } from '../missions/mission-info-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -121,6 +123,7 @@ import { MODULE_META as communicationViewMeta } from '../ui/communication-view.j
 import { MODULE_META as remoteCommViewMeta } from '../ui/remote-comm-view.js';
 import { MODULE_META as infoSharingViewMeta } from '../ui/info-sharing-view.js';
 import { MODULE_META as notificationMissionViewMeta } from '../ui/notification-mission-view.js';
+import { MODULE_META as missionsViewMeta } from '../ui/missions-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -327,6 +330,7 @@ export class ArcanisApp {
       storageService: this.storageService,
       communicationProtocol: this.communicationProtocol,
     });
+    this.missionInfoEngine = this.missionUpdateManager;
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -469,6 +473,8 @@ export class ArcanisApp {
       browserNotifMeta,
       notificationEngineMeta,
       missionUpdateMeta,
+      missionSchemaMeta,
+      missionInfoEngineMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -506,6 +512,7 @@ export class ArcanisApp {
       remoteCommViewMeta,
       infoSharingViewMeta,
       notificationMissionViewMeta,
+      missionsViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },

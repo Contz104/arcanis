@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.21.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.22.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3559,6 +3559,329 @@
             </section>
           </div>
 
+          <!-- VIEW 2C: MISSIONS — MISSION INFORMATION MANAGEMENT SYSTEM (PHASE 05 MILESTONE 01) -->
+          <div class="view-section" data-view="missions" hidden>
+            <div id="m5-loading-banner" class="camera-privacy-note" style="margin-bottom:10px;" hidden>Loading local mission records from IndexedDB…</div>
+            <div id="m5-error-banner" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+            <!-- 1. Mission Dashboard -->
+            <section class="hud-panel" aria-labelledby="m5-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 05 · Milestone 01 · Personal Productivity &amp; Simulation</p>
+                  <h2 id="m5-dashboard-heading" class="hud-section-title">Mission Information Dashboard</h2>
+                </div>
+                <span class="hud-status hud-status--ready">LOCAL INDEXEDDB</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:12px;">
+                  General-purpose personal productivity and simulation mission manager. All records stay locally on your device in IndexedDB and are never transmitted automatically.
+                </p>
+
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Total Missions</span>
+                    <span id="m5-kpi-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Active</span>
+                    <span id="m5-kpi-active" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Completed</span>
+                    <span id="m5-kpi-completed" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Paused</span>
+                    <span id="m5-kpi-paused" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Cancelled</span>
+                    <span id="m5-kpi-cancelled" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Upcoming (≤7 Days)</span>
+                    <span id="m5-kpi-upcoming" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">High / Critical</span>
+                    <span id="m5-kpi-high-prio" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Drafts</span>
+                    <span id="m5-kpi-draft" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                </div>
+
+                <div class="m5-highlights-grid">
+                  <div class="widget-customizer-panel">
+                    <h3 class="viz-title" style="margin-top:0;">Upcoming Deadlines</h3>
+                    <ul id="m5-upcoming-list" class="da-history-list" hidden></ul>
+                    <p id="m5-upcoming-empty" class="camera-privacy-note">No open missions due within 7 days.</p>
+                  </div>
+                  <div class="widget-customizer-panel">
+                    <h3 class="viz-title" style="margin-top:0;">Recently Updated</h3>
+                    <ul id="m5-recent-list" class="da-history-list" hidden></ul>
+                    <p id="m5-recent-empty" class="camera-privacy-note">No missions stored yet.</p>
+                  </div>
+                  <div class="widget-customizer-panel">
+                    <h3 class="viz-title" style="margin-top:0;">High-Priority Missions</h3>
+                    <ul id="m5-highprio-list" class="da-history-list" hidden></ul>
+                    <p id="m5-highprio-empty" class="camera-privacy-note">No open High or Critical missions.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Create / Edit Mission Form -->
+            <section class="hud-panel" aria-labelledby="m5-form-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Mission Record Authoring</p>
+                  <h2 id="m5-form-heading" class="hud-section-title">Create New Mission</h2>
+                </div>
+                <span id="m5-form-badge" class="hud-status hud-status--cyan">NEW RECORD</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="m5-form-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                <div class="m5-form-grid">
+                  <label class="m5-field">
+                    <span class="m5-field__label">Mission Name *</span>
+                    <input id="m5-input-name" type="text" class="hud-input" placeholder="e.g. Semester Research Sprint" maxlength="100">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Category</span>
+                    <select id="m5-select-category" class="hud-select">
+                      <option value="Personal">Personal</option>
+                      <option value="Academic">Academic</option>
+                      <option value="Research">Research</option>
+                      <option value="Exploration">Exploration</option>
+                      <option value="Development">Development</option>
+                      <option value="Investigation">Investigation</option>
+                      <option value="Simulation">Simulation</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Priority</span>
+                    <select id="m5-select-priority" class="hud-select">
+                      <option value="Low">Low</option>
+                      <option value="Normal" selected>Normal</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Status</span>
+                    <select id="m5-select-status" class="hud-select">
+                      <option value="Draft">Draft</option>
+                      <option value="Active" selected>Active</option>
+                      <option value="Paused">Paused</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Start Date</span>
+                    <input id="m5-input-start-date" type="date" class="hud-input">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Due Date</span>
+                    <input id="m5-input-due-date" type="date" class="hud-input">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Location (Optional)</span>
+                    <input id="m5-input-location" type="text" class="hud-input" placeholder="e.g. Library Lab / Home Desk" maxlength="120">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Tags (Comma-Separated)</span>
+                    <input id="m5-input-tags" type="text" class="hud-input" placeholder="e.g. sprint, study, prototype" maxlength="160">
+                  </label>
+                </div>
+
+                <label class="m5-field" style="margin-top:10px;">
+                  <span class="m5-field__label">Mission Description</span>
+                  <textarea id="m5-input-desc" class="m5-textarea" placeholder="Summary of mission scope and goals…" maxlength="500"></textarea>
+                </label>
+
+                <label class="m5-field" style="margin-top:10px;">
+                  <span class="m5-field__label">Mission Notes</span>
+                  <textarea id="m5-input-notes" class="m5-textarea" placeholder="Private notes stored locally only…" maxlength="1500"></textarea>
+                </label>
+
+                <div class="intel-actions-row" style="margin-top:12px;">
+                  <button id="btn-m5-save" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Create Mission</button>
+                  <button id="btn-m5-cancel-edit" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" hidden>Cancel Edit</button>
+                  <button id="btn-m5-reset-form" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reset Form</button>
+                </div>
+
+                <!-- Custom Category Creator -->
+                <div class="widget-customizer-panel" style="margin-top:14px;">
+                  <p class="hud-section-eyebrow" style="margin-top:0;">Custom Categories</p>
+                  <div class="da-history-filters" style="margin-top:6px;">
+                    <input id="m5-input-custom-cat" type="text" class="hud-input" placeholder="New custom category (e.g. Fitness, Study)…" maxlength="40">
+                    <button id="btn-m5-add-cat" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Category</button>
+                  </div>
+                  <div id="m5-custom-cats-list" class="m5-tag-row" hidden></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Mission Directory (Search, Filter, Sort) -->
+            <section class="hud-panel" aria-labelledby="m5-directory-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Search, Filter &amp; Sort</p>
+                  <h2 id="m5-directory-heading" class="hud-section-title">Mission Directory</h2>
+                </div>
+                <span id="m5-results-count" class="hud-status hud-status--purple">0 mission(s)</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="m5-search-input" type="search" class="hud-input" placeholder="Search name, tags, notes, location, or ID…" aria-label="Search missions">
+                  <select id="m5-filter-category" class="hud-select" aria-label="Filter by category">
+                    <option value="all">All Categories</option>
+                  </select>
+                  <select id="m5-filter-priority" class="hud-select" aria-label="Filter by priority">
+                    <option value="all">All Priorities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Normal">Normal</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <select id="m5-filter-status" class="hud-select" aria-label="Filter by status">
+                    <option value="all">All Statuses</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Active">Active</option>
+                    <option value="Paused">Paused</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                  <select id="m5-sort-select" class="hud-select" aria-label="Sort missions">
+                    <option value="updated-desc">Sort: Recently Updated</option>
+                    <option value="created-desc">Sort: Date Created</option>
+                    <option value="due-asc">Sort: Due Date (Soonest)</option>
+                    <option value="priority-desc">Sort: Priority (Highest)</option>
+                  </select>
+                  <button id="btn-m5-clear-filters" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Filters</button>
+                </div>
+
+                <ul id="m5-directory-list" class="da-history-list" style="margin-top:12px;" hidden></ul>
+                <div id="m5-directory-empty" class="hud-empty-state" style="margin-top:12px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">⌖</span>
+                  <h3 class="hud-empty-state__title">No Matching Missions</h3>
+                  <p class="hud-empty-state__desc">Create a mission above or clear your search/filter criteria to inspect stored missions.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Mission Detail Panel (Prepared for Milestone 02 Integration) -->
+            <section id="m5-detail-section" class="hud-panel" aria-labelledby="m5-detail-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Selected Mission Inspector</p>
+                  <h2 id="m5-detail-heading" class="hud-section-title">Mission Detail Panel</h2>
+                </div>
+                <span id="m5-detail-cat-badge" class="hud-status hud-status--purple">—</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="m5-detail-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◈</span>
+                  <h3 class="hud-empty-state__title">No Mission Selected</h3>
+                  <p class="hud-empty-state__desc">Press <strong>Details</strong> on any mission card to view its full metadata, timeline, notes, progress overview, and Milestone 02 objectives preview.</p>
+                </div>
+
+                <div id="m5-detail-body" hidden>
+                  <div class="hud-panel__header" style="padding:0 0 10px;border-bottom:1px solid var(--border-hairline);">
+                    <div class="notif-card__head">
+                      <span id="m5-detail-prio-badge" class="prio-badge prio-badge--normal">Normal</span>
+                      <h3 id="m5-detail-title" class="hud-section-title" style="font-size:1.05rem;">Mission</h3>
+                    </div>
+                    <span id="m5-detail-status-badge" class="hud-status hud-status--ready">ACTIVE</span>
+                  </div>
+
+                  <div id="m5-detail-error" class="camera-error-box" role="alert" style="margin-top:10px;" hidden></div>
+
+                  <div class="overview-grid" style="margin-top:12px;">
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Mission ID</span>
+                      <span id="m5-detail-id" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Created</span>
+                      <span id="m5-detail-created" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Last Updated</span>
+                      <span id="m5-detail-updated" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Start Date</span>
+                      <span id="m5-detail-start" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Due Date</span>
+                      <span id="m5-detail-due" class="overview-metric__value overview-metric__value--warn">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Location</span>
+                      <span id="m5-detail-location" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:12px;">
+                    <p class="m5-field__label">Mission Tags</p>
+                    <div id="m5-detail-tags" class="m5-tag-row"></div>
+                  </div>
+
+                  <div style="margin-top:12px;">
+                    <p class="m5-field__label">Description</p>
+                    <p id="m5-detail-desc" class="m5-notes-box" style="margin:4px 0 0;">—</p>
+                  </div>
+
+                  <div style="margin-top:12px;">
+                    <p class="m5-field__label">Mission Notes (Local Private)</p>
+                    <p id="m5-detail-notes" class="m5-notes-box" style="margin:4px 0 0;">—</p>
+                  </div>
+
+                  <div class="da-history-filters" style="margin-top:12px;">
+                    <select id="m5-detail-status-select" class="hud-select" aria-label="Update mission status"></select>
+                    <button id="btn-m5-detail-edit" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Edit Mission</button>
+                    <button id="btn-m5-detail-duplicate" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Duplicate</button>
+                    <button id="btn-m5-detail-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Package for Sharing</button>
+                    <button id="btn-m5-detail-delete" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Delete</button>
+                  </div>
+
+                  <!-- Progress Overview & Objectives Preview -->
+                  <div class="widget-customizer-panel" style="margin-top:14px;">
+                    <div class="hud-panel__header" style="padding:0 0 6px;border:none;">
+                      <h4 class="viz-title" style="margin:0;">Progress Overview &amp; Objectives Preview</h4>
+                      <span class="hud-status hud-status--muted">M02 READY</span>
+                    </div>
+                    <div class="msn-progress-track"><div id="m5-detail-progress-fill" class="msn-progress-fill"></div></div>
+                    <p id="m5-detail-progress-label" class="camera-privacy-note" style="margin-top:2px;">0%</p>
+                    <ul id="m5-detail-obj-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                    <p id="m5-detail-obj-empty" class="camera-privacy-note" style="margin-top:6px;">
+                      No objectives linked yet. Full Objective Tracking System is scheduled for Phase 05 — Milestone 02.
+                    </p>
+                  </div>
+
+                  <!-- Scoped Mission Timeline -->
+                  <div style="margin-top:14px;">
+                    <h4 class="viz-title" style="margin:0 0 8px;">Mission Timeline</h4>
+                    <ul id="m5-detail-timeline-list" class="da-history-list" hidden></ul>
+                    <p id="m5-detail-timeline-empty" class="camera-privacy-note">No timeline events recorded for this mission yet.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
           <div class="view-section" data-view="placeholder" hidden>
             <section class="hud-panel" aria-labelledby="placeholder-title">
@@ -3626,6 +3949,7 @@
                       <option value="intelligence">Intelligence</option>
                       <option value="vision">Vision (Camera HUD)</option>
                       <option value="communication">Communication (Agent Hub)</option>
+                      <option value="missions">Missions (Mission Manager)</option>
                       <option value="settings">Settings</option>
                     </select>
                   </div>
@@ -3918,7 +4242,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v12</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v13</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -4012,7 +4336,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.21.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.22.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

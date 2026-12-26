@@ -437,14 +437,19 @@ export function buildSourceDataFromApp(state, packageType) {
       return {
         ok: true,
         name: `Mission: ${target.name}`,
-        summary: `Status: ${target.status} · Priority: ${target.priority} · Progress: ${target.progress?.progressPct ?? 0}%`,
-        source: 'MissionUpdateManager',
+        summary: `Category: ${target.category || 'Personal'} · Status: ${target.status} · Priority: ${target.priority} · Progress: ${target.progress?.progressPct ?? 0}%`,
+        source: 'MissionInformationEngine',
         content: {
           missionId: target.id,
           name: target.name,
           description: target.description,
+          category: target.category || 'Personal',
           status: target.status,
           priority: target.priority,
+          startDate: target.startDate || null,
+          dueDate: target.dueDate || null,
+          location: target.location || '',
+          tags: Array.isArray(target.tags) ? target.tags : [],
           progress: target.progress,
           objectives: (target.objectives || []).map((o) => ({
             id: o.id,

@@ -29,6 +29,7 @@ import { CommunicationView } from './communication-view.js';
 import { RemoteCommunicationView } from './remote-comm-view.js';
 import { InformationSharingView } from './info-sharing-view.js';
 import { NotificationMissionView } from './notification-mission-view.js';
+import { MissionsView } from './missions-view.js';
 
 export class UIManager {
   /**
@@ -212,6 +213,15 @@ export class UIManager {
       modalManager: this.modalManager,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.missionsView = new MissionsView({
+      missionEngine: missionUpdateManager,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      infoSharingManager,
+      onNavigate: (mode) => this.navigationManager.navigate(mode),
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -266,6 +276,7 @@ export class UIManager {
     this.remoteCommView.init();
     this.infoSharingView.init();
     this.notificationMissionView.init();
+    this.missionsView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -305,6 +316,7 @@ export class UIManager {
     this.remoteCommView.render(state);
     this.infoSharingView.render(state);
     this.notificationMissionView.render(state);
+    this.missionsView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -328,6 +340,7 @@ export class UIManager {
     this.remoteCommView.destroy();
     this.infoSharingView.destroy();
     this.notificationMissionView.destroy();
+    this.missionsView.destroy();
   }
 
   /**

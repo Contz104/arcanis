@@ -368,6 +368,14 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.MISSION_CANCELLED, ({ mission }) => {
       if (mission) this.record('Mission', `Cancelled mission "${mission.name}".`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_DUPLICATED, ({ mission }) => {
+      if (mission) this.record('Mission', `Duplicated mission as "${mission.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_DELETED, ({ missionName }) => {
+      if (missionName) this.record('Mission', `Deleted mission "${missionName}".`, 'warn');
+    });
   }
 
   /**

@@ -13,7 +13,7 @@
  *   never interrupting active camera streams unexpectedly and never touching LocalStorage/IndexedDB.
  */
 
-const CACHE_VERSION = 'v17';
+const CACHE_VERSION = 'v18';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -108,6 +108,8 @@ const STATIC_ASSETS = [
   './js/communication/browser-notification-adapter.js',
   './js/communication/notification-engine.js',
   './js/communication/mission-update-manager.js',
+  './js/missions/mission-schema.js',
+  './js/missions/mission-info-engine.js',
   './js/ai/face-landmarker.js',
   './js/ai/face-processor.js',
   './js/ai/iris-tracker.js',
@@ -155,6 +157,7 @@ const STATIC_ASSETS = [
   './js/ui/remote-comm-view.js',
   './js/ui/info-sharing-view.js',
   './js/ui/notification-mission-view.js',
+  './js/ui/missions-view.js',
   './js/ui/visualizations.js',
   './js/ui/activity-manager.js',
   './js/ui/modal-manager.js',
