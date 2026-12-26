@@ -80,6 +80,8 @@ import { MODULE_META as notificationEngineMeta } from '../communication/notifica
 import { MissionUpdateManager, MODULE_META as missionUpdateMeta } from '../communication/mission-update-manager.js';
 import { MODULE_META as missionSchemaMeta } from '../missions/mission-schema.js';
 import { MODULE_META as missionInfoEngineMeta } from '../missions/mission-info-engine.js';
+import { MODULE_META as objectiveSchemaMeta } from '../missions/objective-schema.js';
+import { ObjectiveTrackingEngine, MODULE_META as objectiveEngineMeta } from '../missions/objective-engine.js';
 import { MODULE_META as categoryFilterMeta } from '../vision/category-filter.js';
 import { MODULE_META as trackingIdMeta } from '../vision/tracking-id-manager.js';
 import { MODULE_META as detectionAssocMeta } from '../vision/detection-association.js';
@@ -124,6 +126,7 @@ import { MODULE_META as remoteCommViewMeta } from '../ui/remote-comm-view.js';
 import { MODULE_META as infoSharingViewMeta } from '../ui/info-sharing-view.js';
 import { MODULE_META as notificationMissionViewMeta } from '../ui/notification-mission-view.js';
 import { MODULE_META as missionsViewMeta } from '../ui/missions-view.js';
+import { MODULE_META as objectivesViewMeta } from '../ui/objectives-view.js';
 import { MODULE_META as visualizationsMeta } from '../ui/visualizations.js';
 
 import { MODULE_META as settingsMeta } from '../ui/settings.js';
@@ -331,6 +334,13 @@ export class ArcanisApp {
       communicationProtocol: this.communicationProtocol,
     });
     this.missionInfoEngine = this.missionUpdateManager;
+    this.objectiveTrackingEngine = new ObjectiveTrackingEngine({
+      missionEngine: this.missionInfoEngine,
+      stateManager: this.stateManager,
+      eventManager: this.eventManager,
+      storageService: this.storageService,
+      communicationProtocol: this.communicationProtocol,
+    });
     this._builtinAgentsHandle = null;
     this.activityManager = new ActivityManager({
       stateManager: this.stateManager,
@@ -475,6 +485,8 @@ export class ArcanisApp {
       missionUpdateMeta,
       missionSchemaMeta,
       missionInfoEngineMeta,
+      objectiveSchemaMeta,
+      objectiveEngineMeta,
       categoryFilterMeta,
       trackingIdMeta,
       detectionAssocMeta,
@@ -513,6 +525,7 @@ export class ArcanisApp {
       infoSharingViewMeta,
       notificationMissionViewMeta,
       missionsViewMeta,
+      objectivesViewMeta,
       visualizationsMeta,
       { name: 'ActivityManager', implemented: true },
       { name: 'NavigationManager', implemented: true },
@@ -578,6 +591,7 @@ export class ArcanisApp {
       await this.remoteCommManager.init();
       await this.infoSharingManager.init();
       await this.missionUpdateManager.init();
+      await this.objectiveTrackingEngine.init();
       this.realtimeDataEngine.init();
 
       this.stateManager.updateSlice('system', {
@@ -700,6 +714,7 @@ export class ArcanisApp {
       remoteCommManager: this.remoteCommManager,
       infoSharingManager: this.infoSharingManager,
       missionUpdateManager: this.missionUpdateManager,
+      objectiveTrackingEngine: this.objectiveTrackingEngine,
       pwaService: this.pwaService,
       onRefreshDiagnostics: () => this.refreshIntelligenceDiagnostics({ silent: false }),
     });

@@ -210,6 +210,10 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.MISSION_OBJECTIVE_UPDATED, source: 'MissionUpdates', category: 'System' },
   { event: SYSTEM_EVENTS.MISSION_COMPLETED, source: 'MissionUpdates', category: 'System' },
   { event: SYSTEM_EVENTS.MISSION_CANCELLED, source: 'MissionUpdates', category: 'Warning' },
+  { event: SYSTEM_EVENTS.OBJECTIVE_CREATED, source: 'ObjectiveTracker', category: 'System' },
+  { event: SYSTEM_EVENTS.OBJECTIVE_COMPLETED, source: 'ObjectiveTracker', category: 'System' },
+  { event: SYSTEM_EVENTS.OBJECTIVE_OVERDUE, source: 'ObjectiveTracker', category: 'Warning' },
+  { event: SYSTEM_EVENTS.OBJECTIVE_BLOCKED, source: 'ObjectiveTracker', category: 'Warning' },
 ]);
 
 export class RealTimeDataEngine {
@@ -669,6 +673,12 @@ export class RealTimeDataEngine {
         status: `${state.missions?.stats?.active || 0} ACTIVE / ${state.missions?.stats?.total || 0} TOTAL`,
         lastEvent: this._moduleActivity.get('MissionUpdates')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('MissionUpdates')?.updatedAt || '—',
+      },
+      {
+        module: 'Objective Tracker',
+        status: `${state.objectives?.stats?.completed || 0}/${state.objectives?.stats?.total || 0} DONE · ${state.objectives?.stats?.overallCompletionPct || 0}%`,
+        lastEvent: this._moduleActivity.get('ObjectiveTracker')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('ObjectiveTracker')?.updatedAt || '—',
       },
       {
         module: 'Notification Engine',

@@ -88,6 +88,7 @@ export class MissionsView {
     storageService = null,
     infoSharingManager = null,
     onNavigate = null,
+    onSelectObjective = null,
     onConfirmAction = null,
   }) {
     this.missionEngine = missionEngine;
@@ -96,6 +97,7 @@ export class MissionsView {
     this.storageService = storageService;
     this.infoSharingManager = infoSharingManager;
     this.onNavigate = onNavigate;
+    this.onSelectObjective = onSelectObjective;
     this.onConfirmAction = onConfirmAction;
 
     this._els = {};
@@ -634,14 +636,19 @@ export class MissionsView {
       }
     }
 
-    // Progress Overview & Objectives Preview (read-only preview — full system in Milestone 02)
+    // Progress Overview & Tracked Objectives Integration (Milestone 02)
     const pct = selected.progress?.progressPct ?? 0;
+    const totalObj = selected.progress?.totalObjectives ?? 0;
+    const doneObj = selected.progress?.completedObjectives ?? 0;
+    const remObj = selected.progress?.remainingObjectives ?? Math.max(0, totalObj - doneObj);
+    const blockedObj = selected.progress?.blockedObjectives ?? 0;
+
     if (this._els.detailProgressFill) this._els.detailProgressFill.style.width = `${pct}%`;
     if (this._els.detailProgressLabel) {
       this._els.detailProgressLabel.textContent =
-        selected.objectives?.length > 0
-          ? `${pct}% complete (${selected.progress.completedObjectives}/${selected.progress.totalObjectives} objectives)`
-          : '0% · No objectives linked yet (Full Objective Tracking arrives in Phase 05 — Milestone 02)';
+        totalObj > 0
+          ? `${pct}% overall · ${doneObj}/${totalObj} completed · ${remObj} remaining${blockedObj > 0 ? ` · ${blockedObj} blocked` : ''}`
+          : '0% · No objectives associated with this mission yet. Create objectives below.';
     }
 
     if (this._els.detailObjList) {
@@ -655,11 +662,21 @@ export class MissionsView {
         const info = document.createElement('div');
         info.className = 'da-history-item__info';
         const title = document.createElement('strong');
-        title.textContent = obj.title;
+        title.textContent = `${obj.title}${obj.isBlocked ? ' [BLOCKED]' : ''}`;
         const meta = document.createElement('span');
-        meta.textContent = `${obj.status} · Updated ${formatDateTime(obj.updatedAt)}`;
+        const pTxt = typeof obj.progressPct === 'number' ? ` · ${obj.progressPct}%` : '';
+        meta.textContent = `${obj.status}${pTxt}${obj.dueDate ? ` · Due ${obj.dueDate}` : ''}`;
         info.append(title, meta);
+
         li.appendChild(info);
+        if (typeof this.onSelectObjective === 'function') {
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'hud-btn hud-btn--ghost hud-btn--sm';
+          openBtn.textContent = 'Track';
+          openBtn.addEventListener('click', () => this.onSelectObjective(obj.id));
+          li.appendChild(openBtn);
+        }
         this._els.detailObjList.appendChild(li);
       }
     }

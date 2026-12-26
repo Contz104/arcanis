@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.22.0-dev',
+  VERSION: '0.23.0-dev',
   PHASE: 'Phase 05 — Mission Assistance',
-  MILESTONE: 'Milestone 01 — Mission Information Management System',
+  MILESTONE: 'Milestone 02 — Objective Tracking System',
 });
 
 export const PATHS = Object.freeze({
@@ -211,6 +211,20 @@ export const SYSTEM_EVENTS = Object.freeze({
   MISSION_DELETED: 'mission:deleted',
   MISSION_CATEGORIES_UPDATED: 'mission:categories-updated',
   MISSION_TIMELINE_UPDATED: 'mission:timeline-updated',
+  OBJECTIVE_CREATED: 'objective:created',
+  OBJECTIVE_UPDATED: 'objective:updated',
+  OBJECTIVE_STATUS_CHANGED: 'objective:status-changed',
+  OBJECTIVE_PROGRESS_UPDATED: 'objective:progress-updated',
+  OBJECTIVE_COMPLETED: 'objective:completed',
+  OBJECTIVE_CANCELLED: 'objective:cancelled',
+  OBJECTIVE_DELETED: 'objective:deleted',
+  OBJECTIVE_BLOCKED: 'objective:blocked',
+  OBJECTIVE_OVERDUE: 'objective:overdue',
+  OBJECTIVE_UPCOMING_DEADLINE: 'objective:upcoming-deadline',
+  OBJECTIVE_SUBOBJECTIVE_UPDATED: 'objective:subobjective-updated',
+  OBJECTIVE_CHECKLIST_UPDATED: 'objective:checklist-updated',
+  OBJECTIVE_DEPENDENCY_UPDATED: 'objective:dependency-updated',
+  OBJECTIVE_TIMELINE_UPDATED: 'objective:timeline-updated',
 });
 
 export const NOTIFICATION_PRIORITIES = Object.freeze({
@@ -263,9 +277,56 @@ export const MISSION_SORT_OPTIONS = Object.freeze({
 
 export const OBJECTIVE_STATUSES = Object.freeze({
   PENDING: 'Pending',
+  NOT_STARTED: 'Not Started',
   IN_PROGRESS: 'In Progress',
+  ON_HOLD: 'On Hold',
   COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
   BLOCKED: 'Blocked',
+});
+
+export const OBJECTIVE_TRACKING_STATUSES = Object.freeze({
+  NOT_STARTED: 'Not Started',
+  IN_PROGRESS: 'In Progress',
+  ON_HOLD: 'On Hold',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+});
+
+export const OBJECTIVE_STATUS_TRANSITIONS = Object.freeze({
+  'Not Started': Object.freeze(['In Progress', 'On Hold', 'Completed', 'Cancelled']),
+  'In Progress': Object.freeze(['Not Started', 'On Hold', 'Completed', 'Cancelled']),
+  'On Hold': Object.freeze(['Not Started', 'In Progress', 'Cancelled']),
+  Completed: Object.freeze(['In Progress']),
+  Cancelled: Object.freeze(['Not Started', 'In Progress']),
+});
+
+export const PROGRESS_CALC_MODES = Object.freeze({
+  MANUAL: 'manual',
+  AUTOMATIC: 'automatic',
+  HYBRID: 'hybrid',
+});
+
+export const DEFAULT_OBJECTIVE_CATEGORIES = Object.freeze([
+  'General',
+  'Milestone',
+  'Research',
+  'Development',
+  'Analysis',
+  'Planning',
+  'Review',
+  'Simulation',
+]);
+
+export const OBJECTIVE_TIMELINE_CATEGORIES = Object.freeze({
+  CREATED: 'Objective Created',
+  STATUS_CHANGED: 'Status Changed',
+  PROGRESS_UPDATED: 'Progress Updated',
+  CHECKLIST_UPDATED: 'Checklist Updated',
+  SUBOBJECTIVE_UPDATED: 'Sub-Objective Updated',
+  DEADLINE_CHANGED: 'Deadline Changed',
+  DEPENDENCY_UPDATED: 'Dependency Updated',
+  COMPLETED: 'Objective Completed',
 });
 
 export const MISSION_ACTIVITY_CATEGORIES = Object.freeze({
@@ -1470,13 +1531,13 @@ export const NAV_ITEMS = Object.freeze([
     status: SERVICE_STATUS.READY,
     available: true,
     mobilePrimary: false,
-    stage: 'Phase 05 — Milestone 01 (Mission Information Management)',
-    description: 'General-purpose personal productivity & simulation Mission Dashboard, record CRUD, custom categories, status transitions, search/filter/sort, and IndexedDB persistence.',
+    stage: 'Phase 05 — Milestones 01–02 (Missions & Objective Tracking)',
+    description: 'General-purpose personal productivity & simulation Mission Manager + Objective Tracking System (sub-objectives, checklists, progress policies, dependencies, deadlines & timelines).',
     plannedFeatures: [
       'Mission Information Engine, Categories, Priorities & Status Guard (M01 — Implemented)',
-      'Mission Dashboard, Search/Filter/Sort & Detail Panel (M01 — Implemented)',
-      'Full Objective Tracking System (Phase 05 — Milestone 02)',
+      'Objective Tracking, Sub-Objectives, Checklists, Dependencies & Deadlines (M02 — Implemented)',
       'Explicit-Consent Location & Situation Assessment (Phase 05 — Upcoming)',
+      'User-Created Non-Biometric Agent Profiles (Phase 05 — Upcoming)',
     ],
   }),
   Object.freeze({
@@ -1543,7 +1604,7 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     icon: '⌖',
     accent: 'gold',
     status: SERVICE_STATUS.READY,
-    description: 'Mission Information Management: create, edit, duplicate, filter, sort, and track personal productivity & simulation missions locally.',
+    description: 'Mission Information Management & Objective Tracking: sub-objectives, checklists, progress policies, dependencies, and deadlines.',
     actionLabel: 'Open Missions',
   }),
 ]);
@@ -1637,8 +1698,9 @@ export const STORAGE_KEYS = Object.freeze({
   SHARING_CONFIG: 'info_sharing_config_v1',
   MISSION_CUSTOM_CATEGORIES: 'mission_custom_categories_v1',
   MISSION_VIEW_PREFS: 'mission_view_prefs_v1',
+  OBJECTIVE_VIEW_PREFS: 'objective_view_prefs_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 13,
+  INDEXED_DB_VERSION: 14,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1662,6 +1724,8 @@ export const STORAGE_STORES = Object.freeze({
   NOTIFICATIONS: 'notifications',
   MISSION_RECORDS: 'mission_records',
   MISSION_TIMELINE: 'mission_timeline',
+  OBJECTIVES: 'objectives',
+  OBJECTIVE_TIMELINE: 'objective_timeline',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
 });

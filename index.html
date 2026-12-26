@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.22.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.23.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3867,7 +3867,7 @@
                     <p id="m5-detail-progress-label" class="camera-privacy-note" style="margin-top:2px;">0%</p>
                     <ul id="m5-detail-obj-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
                     <p id="m5-detail-obj-empty" class="camera-privacy-note" style="margin-top:6px;">
-                      No objectives linked yet. Full Objective Tracking System is scheduled for Phase 05 — Milestone 02.
+                      No objectives linked yet. Create objectives in the Objective Tracking System below.
                     </p>
                   </div>
 
@@ -3877,6 +3877,398 @@
                     <ul id="m5-detail-timeline-list" class="da-history-list" hidden></ul>
                     <p id="m5-detail-timeline-empty" class="camera-privacy-note">No timeline events recorded for this mission yet.</p>
                   </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. PHASE 05 MILESTONE 02: OBJECTIVE TRACKING DASHBOARD -->
+            <section class="hud-panel" aria-labelledby="obj-dashboard-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 05 · Milestone 02 · Productivity &amp; Simulation</p>
+                  <h2 id="obj-dashboard-heading" class="hud-section-title">Objective Tracking Dashboard</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">AUTO-SYNCED TO MISSIONS</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Total Objectives</span>
+                    <span id="obj-kpi-total" class="overview-metric__value overview-metric__value--cyan">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Not Started</span>
+                    <span id="obj-kpi-not-started" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">In Progress</span>
+                    <span id="obj-kpi-in-progress" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">On Hold</span>
+                    <span id="obj-kpi-on-hold" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Completed</span>
+                    <span id="obj-kpi-completed" class="overview-metric__value overview-metric__value--ready">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Cancelled</span>
+                    <span id="obj-kpi-cancelled" class="overview-metric__value overview-metric__value--muted">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Overdue</span>
+                    <span id="obj-kpi-overdue" class="overview-metric__value overview-metric__value--error">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Upcoming (≤7d)</span>
+                    <span id="obj-kpi-upcoming" class="overview-metric__value overview-metric__value--warn">0</span>
+                  </div>
+                  <div class="overview-metric">
+                    <span class="overview-metric__label">Overall Completion</span>
+                    <span id="obj-kpi-overall-pct" class="overview-metric__value overview-metric__value--cyan">0%</span>
+                  </div>
+                </div>
+                <div id="obj-status-chart" class="obj-status-chart" aria-label="Objective status breakdown chart"></div>
+              </div>
+            </section>
+
+            <!-- 6. Create / Edit Objective Panel -->
+            <section class="hud-panel" aria-labelledby="obj-form-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Objective Authoring</p>
+                  <h2 id="obj-form-heading" class="hud-section-title">Create Objective</h2>
+                </div>
+                <span id="obj-form-badge" class="hud-status hud-status--cyan">NEW OBJECTIVE</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="obj-no-mission-notice" class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;" hidden>
+                  Create at least one Mission above first — every objective must belong to an existing mission.
+                </div>
+                <div id="obj-form-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                <div class="m5-form-grid">
+                  <label class="m5-field">
+                    <span class="m5-field__label">Associated Mission *</span>
+                    <select id="obj-select-mission" class="hud-select"></select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Objective Name *</span>
+                    <input id="obj-input-name" type="text" class="hud-input" placeholder="e.g. Draft Prototype Specs" maxlength="120">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Category</span>
+                    <select id="obj-select-category" class="hud-select">
+                      <option value="General">General</option>
+                      <option value="Milestone">Milestone</option>
+                      <option value="Research">Research</option>
+                      <option value="Development">Development</option>
+                      <option value="Analysis">Analysis</option>
+                      <option value="Planning">Planning</option>
+                      <option value="Review">Review</option>
+                      <option value="Simulation">Simulation</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Priority</span>
+                    <select id="obj-select-priority" class="hud-select">
+                      <option value="Low">Low</option>
+                      <option value="Normal" selected>Normal</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Status</span>
+                    <select id="obj-select-status" class="hud-select">
+                      <option value="Not Started" selected>Not Started</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="On Hold">On Hold</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Progress Calculation Policy</span>
+                    <select id="obj-select-progress-mode" class="hud-select">
+                      <option value="automatic" selected>Automatic (Checklist &amp; Sub-Objectives)</option>
+                      <option value="manual">Manual (User Controlled)</option>
+                      <option value="hybrid">Hybrid (Weighted Rules)</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Start Date</span>
+                    <input id="obj-input-start-date" type="date" class="hud-input">
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Due Date (Local TZ)</span>
+                    <input id="obj-input-due-date" type="date" class="hud-input">
+                  </label>
+                </div>
+
+                <label class="m5-field" style="margin-top:10px;">
+                  <span class="m5-field__label">Tags (Comma-Separated)</span>
+                  <input id="obj-input-tags" type="text" class="hud-input" placeholder="e.g. design, milestone, checklist" maxlength="160">
+                </label>
+
+                <label class="m5-field" style="margin-top:10px;">
+                  <span class="m5-field__label">Description</span>
+                  <textarea id="obj-input-desc" class="m5-textarea" placeholder="Objective deliverables and acceptance criteria…" maxlength="500"></textarea>
+                </label>
+
+                <label class="m5-field" style="margin-top:10px;">
+                  <span class="m5-field__label">Objective Notes (Local Private)</span>
+                  <textarea id="obj-input-notes" class="m5-textarea" placeholder="Local notes…" maxlength="1500"></textarea>
+                </label>
+
+                <div class="intel-actions-row" style="margin-top:12px;">
+                  <button id="btn-obj-save" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Create Objective</button>
+                  <button id="btn-obj-cancel-edit" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" hidden>Cancel Edit</button>
+                  <button id="btn-obj-reset-form" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Reset</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. Objective Directory & Inspector -->
+            <section class="hud-panel" aria-labelledby="obj-directory-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Filter, Sort &amp; Track</p>
+                  <h2 id="obj-directory-heading" class="hud-section-title">Objective Directory</h2>
+                </div>
+                <span id="obj-results-count" class="hud-status hud-status--purple">0 objective(s)</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="obj-search-input" type="search" class="hud-input" placeholder="Search objectives, tags, or notes…">
+                  <select id="obj-filter-mission" class="hud-select" aria-label="Filter objectives by mission"><option value="all">All Missions</option></select>
+                  <select id="obj-filter-status" class="hud-select" aria-label="Filter objectives by status">
+                    <option value="all">All Statuses</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                  <select id="obj-filter-priority" class="hud-select" aria-label="Filter objectives by priority">
+                    <option value="all">All Priorities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Normal">Normal</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <select id="obj-filter-category" class="hud-select" aria-label="Filter objectives by category">
+                    <option value="all">All Categories</option>
+                    <option value="General">General</option>
+                    <option value="Milestone">Milestone</option>
+                    <option value="Research">Research</option>
+                    <option value="Development">Development</option>
+                    <option value="Analysis">Analysis</option>
+                    <option value="Planning">Planning</option>
+                    <option value="Review">Review</option>
+                    <option value="Simulation">Simulation</option>
+                  </select>
+                  <select id="obj-filter-due" class="hud-select" aria-label="Filter objectives by deadline">
+                    <option value="all">All Deadlines</option>
+                    <option value="overdue">Overdue Only</option>
+                    <option value="today">Due Today</option>
+                    <option value="upcoming">Upcoming (≤7d)</option>
+                    <option value="no-date">No Due Date</option>
+                  </select>
+                  <select id="obj-sort-select" class="hud-select" aria-label="Sort objectives">
+                    <option value="due-asc">Sort: Deadline (Soonest)</option>
+                    <option value="priority-desc">Sort: Priority (Highest)</option>
+                    <option value="progress-desc">Sort: Progress (%)</option>
+                    <option value="updated-desc">Sort: Recently Updated</option>
+                  </select>
+                  <button id="btn-obj-clear-filters" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Filters</button>
+                </div>
+
+                <ul id="obj-directory-list" class="da-history-list" style="margin-top:12px;" hidden></ul>
+                <div id="obj-directory-empty" class="hud-empty-state" style="margin-top:12px;">
+                  <span class="hud-empty-state__icon" aria-hidden="true">◎</span>
+                  <h3 class="hud-empty-state__title">No Matching Objectives</h3>
+                  <p class="hud-empty-state__desc">Create an objective for any mission above or adjust your filters.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 8. Selected Objective Inspector (Progress, Sub-Objectives, Checklist, Dependencies) -->
+            <section id="obj-inspector-section" class="hud-panel" aria-labelledby="obj-inspector-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Sub-Objectives · Checklist · Dependencies · Progress Policy</p>
+                  <h2 id="obj-inspector-heading" class="hud-section-title">Objective Workspace</h2>
+                </div>
+                <span id="obj-detail-status-badge" class="hud-status hud-status--cyan">—</span>
+              </header>
+
+              <div class="hud-panel__body">
+                <div id="obj-inspector-empty" class="hud-empty-state">
+                  <span class="hud-empty-state__icon" aria-hidden="true">✦</span>
+                  <h3 class="hud-empty-state__title">No Objective Selected</h3>
+                  <p class="hud-empty-state__desc">Press <strong>Track</strong> on any objective to manage progress policies, sub-objectives, checklist items, and prerequisite dependencies.</p>
+                </div>
+
+                <div id="obj-inspector-body" hidden>
+                  <div class="notif-card__head" style="margin-bottom:8px;">
+                    <span id="obj-detail-prio-badge" class="prio-badge prio-badge--normal">Normal</span>
+                    <h3 id="obj-detail-title" class="hud-section-title" style="font-size:1.05rem;">Objective</h3>
+                    <span id="obj-detail-deadline-badge" class="m5-dl-badge">—</span>
+                    <span id="obj-detail-blocked-badge" class="m5-dl-badge m5-dl-badge--blocked" hidden>BLOCKED</span>
+                  </div>
+
+                  <div id="obj-detail-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                  <div class="overview-grid">
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Mission</span>
+                      <span id="obj-detail-mission-name" class="overview-metric__value overview-metric__value--cyan">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Dates (Local TZ)</span>
+                      <span id="obj-detail-dates" class="overview-metric__value overview-metric__value--muted">—</span>
+                    </div>
+                    <div class="overview-metric">
+                      <span class="overview-metric__label">Completed At</span>
+                      <span id="obj-detail-completed-at" class="overview-metric__value overview-metric__value--ready">—</span>
+                    </div>
+                  </div>
+
+                  <p id="obj-detail-desc" class="m5-notes-box" style="margin-top:10px;">—</p>
+                  <p id="obj-detail-notes" class="camera-privacy-note" style="margin-top:6px;">—</p>
+
+                  <div class="da-history-filters" style="margin-top:10px;">
+                    <select id="obj-detail-status-select" class="hud-select" aria-label="Change objective status"></select>
+                    <select id="obj-detail-priority-select" class="hud-select" aria-label="Change objective priority">
+                      <option value="Low">Low</option>
+                      <option value="Normal">Normal</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                    <button id="btn-obj-detail-edit" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Edit</button>
+                    <button id="btn-obj-detail-complete" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Mark Completed</button>
+                    <button id="btn-obj-detail-delete" type="button" class="hud-btn camera-btn--danger hud-btn--sm">Delete</button>
+                  </div>
+
+                  <!-- Progress Tracking Engine Panel -->
+                  <div class="widget-customizer-panel" style="margin-top:14px;">
+                    <div class="hud-panel__header" style="padding:0 0 6px;border:none;">
+                      <h4 class="viz-title" style="margin:0;">Progress Tracking Engine</h4>
+                      <strong id="obj-progress-pct" class="overview-metric__value--cyan">0%</strong>
+                    </div>
+                    <div class="msn-progress-track"><div id="obj-progress-fill" class="msn-progress-fill"></div></div>
+                    <p id="obj-progress-policy-label" class="camera-privacy-note" style="margin-top:4px;">—</p>
+
+                    <div class="da-history-filters" style="margin-top:8px;">
+                      <select id="obj-policy-mode-select" class="hud-select" aria-label="Progress calculation mode">
+                        <option value="automatic">Automatic Mode</option>
+                        <option value="manual">Manual Mode</option>
+                        <option value="hybrid">Hybrid Mode (Weighted)</option>
+                      </select>
+                      <label class="hud-check-pill"><input id="obj-chk-contrib-checklist" type="checkbox" checked><span>Checklist Contributes</span></label>
+                      <label class="hud-check-pill"><input id="obj-chk-contrib-sub" type="checkbox" checked><span>Sub-Objectives Contribute</span></label>
+                    </div>
+
+                    <div id="obj-manual-slider-wrap" class="perc-slider-row" style="margin-top:8px;" hidden>
+                      <span class="perc-slider-row__head"><span>Manual Progress</span><strong id="obj-manual-slider-val">0%</strong></span>
+                      <input id="obj-manual-slider" type="range" min="0" max="100" step="5" value="0">
+                    </div>
+
+                    <div id="obj-weight-controls" class="da-history-filters" style="margin-top:8px;" hidden>
+                      <label class="m5-field"><span class="m5-field__label">Checklist Weight</span><input id="obj-weight-checklist" type="number" class="hud-input" min="0" max="100" value="50"></label>
+                      <label class="m5-field"><span class="m5-field__label">Sub-Objectives Weight</span><input id="obj-weight-sub" type="number" class="hud-input" min="0" max="100" value="50"></label>
+                    </div>
+
+                    <ul id="obj-progress-history-list" style="margin:8px 0 0;padding-left:16px;"></ul>
+                  </div>
+
+                  <!-- Sub-Objectives Manager -->
+                  <div class="widget-customizer-panel" style="margin-top:14px;">
+                    <div class="hud-panel__header" style="padding:0 0 6px;border:none;">
+                      <h4 class="viz-title" style="margin:0;">Sub-Objectives</h4>
+                      <span id="obj-sub-summary" class="camera-privacy-note" style="margin:0;">0/0 completed</span>
+                    </div>
+                    <div class="da-history-filters" style="margin-top:6px;">
+                      <input id="obj-sub-name-input" type="text" class="hud-input" placeholder="New sub-objective name…" maxlength="120">
+                      <select id="obj-sub-priority-select" class="hud-select">
+                        <option value="Low">Low</option>
+                        <option value="Normal" selected>Normal</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                      </select>
+                      <input id="obj-sub-due-input" type="date" class="hud-input" aria-label="Sub-objective due date">
+                      <button id="btn-obj-sub-add" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Sub-Objective</button>
+                    </div>
+                    <ul id="obj-sub-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                    <p id="obj-sub-empty" class="camera-privacy-note" style="margin-top:6px;">No sub-objectives added yet.</p>
+                  </div>
+
+                  <!-- Checklist Manager -->
+                  <div class="widget-customizer-panel" style="margin-top:14px;">
+                    <div class="hud-panel__header" style="padding:0 0 6px;border:none;">
+                      <h4 class="viz-title" style="margin:0;">Checklist</h4>
+                      <span id="obj-chk-summary" class="camera-privacy-note" style="margin:0;">0/0 done</span>
+                    </div>
+                    <div class="da-history-filters" style="margin-top:6px;">
+                      <input id="obj-chk-text-input" type="text" class="hud-input" placeholder="Add checklist item…" maxlength="160">
+                      <button id="btn-obj-chk-add" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Item</button>
+                    </div>
+                    <ul id="obj-chk-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                    <p id="obj-chk-empty" class="camera-privacy-note" style="margin-top:6px;">No checklist items added yet.</p>
+                  </div>
+
+                  <!-- Dependency Manager -->
+                  <div class="widget-customizer-panel" style="margin-top:14px;">
+                    <div class="hud-panel__header" style="padding:0 0 6px;border:none;">
+                      <h4 class="viz-title" style="margin:0;">Objective Dependencies</h4>
+                      <label class="hud-check-pill"><input id="obj-dep-enforce-check" type="checkbox"><span>Strict Completion Guard</span></label>
+                    </div>
+                    <p id="obj-dep-status-banner" class="camera-privacy-note" style="margin-top:4px;">No prerequisite dependencies configured.</p>
+                    <div class="da-history-filters" style="margin-top:6px;">
+                      <select id="obj-dep-select" class="hud-select" aria-label="Select prerequisite objective"></select>
+                      <button id="btn-obj-dep-add" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Dependency</button>
+                    </div>
+                    <ul id="obj-dep-list" class="da-history-list" style="margin-top:8px;" hidden></ul>
+                    <p id="obj-dep-empty" class="camera-privacy-note" style="margin-top:6px;">No prerequisites linked. Circular dependencies are automatically prevented.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 9. Objective Activity Timeline -->
+            <section class="hud-panel" aria-labelledby="otl-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · objective_timeline (Metadata Only)</p>
+                  <h2 id="otl-heading" class="hud-section-title">Objective Timeline</h2>
+                </div>
+                <button id="btn-otl-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Timeline</button>
+              </header>
+
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <select id="otl-mission-filter" class="hud-select" aria-label="Filter objective timeline by mission"><option value="all">All Missions</option></select>
+                  <select id="otl-category-filter" class="hud-select" aria-label="Filter objective timeline by event type">
+                    <option value="all">All Event Types</option>
+                    <option value="Objective Created">Objective Created</option>
+                    <option value="Status Changed">Status Changed</option>
+                    <option value="Progress Updated">Progress Updated</option>
+                    <option value="Checklist Updated">Checklist Updated</option>
+                    <option value="Sub-Objective Updated">Sub-Objective Updated</option>
+                    <option value="Deadline Changed">Deadline Changed</option>
+                    <option value="Dependency Updated">Dependency Updated</option>
+                    <option value="Objective Completed">Objective Completed</option>
+                  </select>
+                  <input id="otl-search-input" type="search" class="hud-input" placeholder="Search objective timeline…">
+                </div>
+                <ul id="otl-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="otl-empty" class="hud-empty-state" style="margin-top:10px;">
+                  <p class="hud-empty-state__desc">No objective timeline events recorded yet.</p>
                 </div>
               </div>
             </section>
@@ -4242,7 +4634,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v13</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v14</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -4297,6 +4689,8 @@
                       <option value="notifications">System Notifications (notifications)</option>
                       <option value="mission_records">Mission Records (mission_records)</option>
                       <option value="mission_timeline">Mission Timeline (mission_timeline)</option>
+                      <option value="objectives">Objectives (objectives)</option>
+                      <option value="objective_timeline">Objective Timeline (objective_timeline)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -4336,7 +4730,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.22.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.23.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>

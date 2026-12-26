@@ -1254,6 +1254,75 @@ export class NotificationEngine {
         silentToast: true,
       });
     });
+
+    // === OBJECTIVE TRACKING NOTIFICATIONS (Phase 05 Milestone 02) ===
+    on(SYSTEM_EVENTS.OBJECTIVE_COMPLETED, ({ objective }) => {
+      if (!objective) return;
+      this.createNotification({
+        title: `Objective Completed: ${objective.name}`,
+        message: `Marked Completed (${objective.progressPct ?? 100}% · Priority: ${objective.priority}).`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'ObjectiveTrackingEngine',
+        relatedRecordId: objective.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OBJECTIVE_OVERDUE, ({ objective, deadline }) => {
+      if (!objective) return;
+      this.createNotification({
+        title: `Objective Overdue: ${objective.name}`,
+        message: `${deadline?.label || `Due ${objective.dueDate}`} · Status: ${objective.status}.`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.HIGH,
+        severity: NOTIFICATION_SEVERITIES.WARNING,
+        sourceModule: 'ObjectiveTrackingEngine',
+        relatedRecordId: objective.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OBJECTIVE_UPCOMING_DEADLINE, ({ objective, deadline }) => {
+      if (!objective) return;
+      this.createNotification({
+        title: `Upcoming Deadline: ${objective.name}`,
+        message: `${deadline?.label || `Due ${objective.dueDate}`} · Progress: ${objective.progressPct ?? 0}%.`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'ObjectiveTrackingEngine',
+        relatedRecordId: objective.id,
+        silentToast: true,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OBJECTIVE_BLOCKED, ({ objective, unmetPrerequisites }) => {
+      if (!objective) return;
+      const count = Array.isArray(unmetPrerequisites) ? unmetPrerequisites.length : 1;
+      this.createNotification({
+        title: `Objective Blocked: ${objective.name}`,
+        message: `Waiting on ${count} incomplete prerequisite objective(s).`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.HIGH,
+        severity: NOTIFICATION_SEVERITIES.WARNING,
+        sourceModule: 'ObjectiveTrackingEngine',
+        relatedRecordId: objective.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.OBJECTIVE_PROGRESS_UPDATED, ({ objective, previousPct, progressPct, significant }) => {
+      if (!objective || !significant || progressPct === previousPct) return;
+      this.createNotification({
+        title: `Objective Progress: ${objective.name} (${progressPct}%)`,
+        message: `Progress moved from ${previousPct}% to ${progressPct}% (${objective.progressPolicy?.mode || 'auto'} mode).`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'ObjectiveTrackingEngine',
+        relatedRecordId: objective.id,
+        silentToast: true,
+      });
+    });
   }
 
   async _persistNotification(record) {

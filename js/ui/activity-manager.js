@@ -376,6 +376,22 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.MISSION_DELETED, ({ missionName }) => {
       if (missionName) this.record('Mission', `Deleted mission "${missionName}".`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.OBJECTIVE_CREATED, ({ objective }) => {
+      if (objective) this.record('Objective', `Created objective "${objective.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OBJECTIVE_COMPLETED, ({ objective }) => {
+      if (objective) this.record('Objective', `Completed objective "${objective.name}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OBJECTIVE_BLOCKED, ({ objective }) => {
+      if (objective) this.record('Objective', `Objective "${objective.name}" is blocked by prerequisites.`, 'warn');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.OBJECTIVE_OVERDUE, ({ objective }) => {
+      if (objective) this.record('Objective', `Objective "${objective.name}" is overdue.`, 'warn');
+    });
   }
 
   /**

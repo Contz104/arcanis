@@ -175,6 +175,27 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.OBJECTIVES,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_priority', keyPath: 'priority', unique: false },
+      { name: 'by_dueDate', keyPath: 'dueDate', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.OBJECTIVE_TIMELINE,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+      { name: 'by_objectiveId', keyPath: 'objectiveId', unique: false },
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.USER_PROFILES,
     keyPath: 'id',
     indexes: [

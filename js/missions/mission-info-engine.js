@@ -401,6 +401,60 @@ export class MissionInformationEngine {
     return { ok: true, deletedId: missionId };
   }
 
+  /**
+   * Synchronize a mission's objective summary & overall progress from Milestone 02's
+   * ObjectiveTrackingEngine without overwriting manually maintained mission fields.
+   * Empty objectives cleanly yield 0% (never false 100%).
+   * @param {string} missionId
+   * @param {Array<{ id: string, title: string, status: string, progressPct: number, isBlocked?: boolean }>} trackedObjectives
+   */
+  async syncObjectivesFromTracker(missionId, trackedObjectives = []) {
+    const mission = this._missions.find((m) => m.id === missionId);
+    if (!mission) return null;
+
+    const list = Array.isArray(trackedObjectives) ? trackedObjectives : [];
+    const active = list.filter((o) => o.status !== 'Cancelled');
+    const total = active.length;
+    let completed = 0;
+    let inProgress = 0;
+    let blocked = 0;
+    let pctSum = 0;
+
+    for (const o of active) {
+      if (o.status === 'Completed') completed += 1;
+      else if (o.status === 'In Progress') inProgress += 1;
+      if (o.isBlocked) blocked += 1;
+      pctSum += Number(o.progressPct || 0);
+    }
+
+    const prevPct = mission.progress?.progressPct ?? 0;
+    const progressPct = total > 0 ? Math.round(pctSum / total) : 0;
+
+    mission.objectives = list.map((o) => ({ ...o }));
+    mission.progress = {
+      totalObjectives: total,
+      completedObjectives: completed,
+      inProgressObjectives: inProgress,
+      blockedObjectives: blocked,
+      remainingObjectives: Math.max(0, total - completed),
+      progressPct,
+      source: 'objective-tracker',
+    };
+    mission.updatedAt = new Date().toISOString();
+
+    await this._persistMission(mission);
+    this._syncState();
+
+    if (progressPct !== prevPct) {
+      this.eventManager.emit(SYSTEM_EVENTS.MISSION_PROGRESS_CHANGED, {
+        mission,
+        previousPct: prevPct,
+        progressPct,
+      });
+    }
+    return mission;
+  }
+
   // ---- Objectives Support (Preserved for Phase 04 & Ready for Phase 05 Milestone 02) ----
 
   async addObjective(missionId, spec = {}) {
