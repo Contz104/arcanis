@@ -392,6 +392,18 @@ export class ActivityManager {
     this.eventManager.on(SYSTEM_EVENTS.OBJECTIVE_OVERDUE, ({ objective }) => {
       if (objective) this.record('Objective', `Objective "${objective.name}" is overdue.`, 'warn');
     });
+
+    this.eventManager.on(SYSTEM_EVENTS.TACTICAL_INFO_VERIFIED, ({ record }) => {
+      if (record) this.record('TacticalInfo', `Verified info record "${record.title}".`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.DECISION_STATUS_CHANGED, ({ decision, currentStatus }) => {
+      if (decision) this.record('Decision', `Decision "${decision.title}" → ${currentStatus}.`, 'info');
+    });
+
+    this.eventManager.on(SYSTEM_EVENTS.MISSION_REPORT_GENERATED, ({ report }) => {
+      if (report) this.record('Report', `Generated Mission Intelligence Report ${report.reportId}.`, 'info');
+    });
   }
 
   /**

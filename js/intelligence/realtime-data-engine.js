@@ -214,6 +214,11 @@ const SUBSCRIBED_SOURCES = Object.freeze([
   { event: SYSTEM_EVENTS.OBJECTIVE_COMPLETED, source: 'ObjectiveTracker', category: 'System' },
   { event: SYSTEM_EVENTS.OBJECTIVE_OVERDUE, source: 'ObjectiveTracker', category: 'Warning' },
   { event: SYSTEM_EVENTS.OBJECTIVE_BLOCKED, source: 'ObjectiveTracker', category: 'Warning' },
+  { event: SYSTEM_EVENTS.TACTICAL_INFO_CREATED, source: 'TacticalInfo', category: 'System' },
+  { event: SYSTEM_EVENTS.TACTICAL_INFO_VERIFIED, source: 'TacticalInfo', category: 'System' },
+  { event: SYSTEM_EVENTS.RESOURCE_UPDATED, source: 'TacticalInfo', category: 'System' },
+  { event: SYSTEM_EVENTS.DECISION_STATUS_CHANGED, source: 'TacticalInfo', category: 'System' },
+  { event: SYSTEM_EVENTS.MISSION_REPORT_GENERATED, source: 'TacticalInfo', category: 'System' },
 ]);
 
 export class RealTimeDataEngine {
@@ -679,6 +684,12 @@ export class RealTimeDataEngine {
         status: `${state.objectives?.stats?.completed || 0}/${state.objectives?.stats?.total || 0} DONE · ${state.objectives?.stats?.overallCompletionPct || 0}%`,
         lastEvent: this._moduleActivity.get('ObjectiveTracker')?.lastEvent || 'ready',
         updatedAt: this._moduleActivity.get('ObjectiveTracker')?.updatedAt || '—',
+      },
+      {
+        module: 'Tactical Info & Decisions',
+        status: `${state.tacticalInfo?.stats?.totalInfo || 0} INFO · ${state.tacticalInfo?.stats?.totalResources || 0} RES · ${state.tacticalInfo?.stats?.totalDecisions || 0} DEC`,
+        lastEvent: this._moduleActivity.get('TacticalInfo')?.lastEvent || 'ready',
+        updatedAt: this._moduleActivity.get('TacticalInfo')?.updatedAt || '—',
       },
       {
         module: 'Notification Engine',

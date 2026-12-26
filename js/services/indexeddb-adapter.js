@@ -196,6 +196,47 @@ export const STORE_DEFINITIONS = Object.freeze([
     ],
   }),
   Object.freeze({
+    name: STORAGE_STORES.TACTICAL_INFO,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_priority', keyPath: 'priority', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.MISSION_RESOURCES,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_category', keyPath: 'category', unique: false },
+      { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.MISSION_DECISIONS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_missionId', keyPath: 'missionId', unique: false },
+      { name: 'by_status', keyPath: 'status', unique: false },
+      { name: 'by_priority', keyPath: 'priority', unique: false },
+      { name: 'by_updatedAt', keyPath: 'updatedAt', unique: false },
+    ],
+  }),
+  Object.freeze({
+    name: STORAGE_STORES.INFO_RELATIONSHIPS,
+    keyPath: 'id',
+    indexes: [
+      { name: 'by_sourceId', keyPath: 'sourceId', unique: false },
+      { name: 'by_targetId', keyPath: 'targetId', unique: false },
+      { name: 'by_type', keyPath: 'type', unique: false },
+      { name: 'by_createdAt', keyPath: 'createdAt', unique: false },
+    ],
+  }),
+  Object.freeze({
     name: STORAGE_STORES.USER_PROFILES,
     keyPath: 'id',
     indexes: [

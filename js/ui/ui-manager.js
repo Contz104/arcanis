@@ -31,6 +31,7 @@ import { InformationSharingView } from './info-sharing-view.js';
 import { NotificationMissionView } from './notification-mission-view.js';
 import { MissionsView } from './missions-view.js';
 import { ObjectivesView } from './objectives-view.js';
+import { TacticalInfoView } from './tactical-info-view.js';
 
 export class UIManager {
   /**
@@ -72,6 +73,7 @@ export class UIManager {
     infoSharingManager,
     missionUpdateManager,
     objectiveTrackingEngine,
+    tacticalInfoEngine,
     pwaService,
     onRefreshDiagnostics,
   }) {
@@ -236,6 +238,19 @@ export class UIManager {
       storageService: this.storageService,
       onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
     });
+    this.tacticalInfoView = new TacticalInfoView({
+      tacticalEngine: tacticalInfoEngine,
+      missionEngine: missionUpdateManager,
+      objectiveEngine: objectiveTrackingEngine,
+      stateManager: this.appState,
+      eventManager: this.eventManager,
+      onNavigate: (mode) => this.navigationManager.navigate(mode),
+      onFocusObjective: (id) => {
+        objectiveTrackingEngine?.selectObjective(id);
+        this.objectivesView?.focusObjectiveInspector();
+      },
+      onConfirmAction: (cfg) => this.openConfirmationModal(cfg),
+    });
     this.dashboardView = new DashboardView({
       stateManager: this.appState,
       eventManager: this.eventManager,
@@ -292,6 +307,7 @@ export class UIManager {
     this.notificationMissionView.init();
     this.missionsView.init();
     this.objectivesView.init();
+    this.tacticalInfoView.init();
     this.recognitionView.init();
     this.settingsManager.init();
     this.activityManager.mount();
@@ -333,6 +349,7 @@ export class UIManager {
     this.notificationMissionView.render(state);
     this.missionsView.render(state);
     this.objectivesView.render(state);
+    this.tacticalInfoView.render(state);
     this.recognitionView.render(state);
     this.settingsManager.render(state);
     this.activityManager.render(state);
@@ -358,6 +375,7 @@ export class UIManager {
     this.notificationMissionView.destroy();
     this.missionsView.destroy();
     this.objectivesView.destroy();
+    this.tacticalInfoView.destroy();
   }
 
   /**

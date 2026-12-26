@@ -1323,6 +1323,63 @@ export class NotificationEngine {
         silentToast: true,
       });
     });
+
+    // === TACTICAL INFO, RESOURCES & DECISIONS (Phase 05 Milestone 03) ===
+    on(SYSTEM_EVENTS.TACTICAL_INFO_VERIFIED, ({ record }) => {
+      if (!record) return;
+      this.createNotification({
+        title: `Information Verified: ${record.title}`,
+        message: `Explicitly verified by user (${record.category}).`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'TacticalInformationEngine',
+        relatedRecordId: record.id,
+        silentToast: true,
+      });
+    });
+
+    on(SYSTEM_EVENTS.RESOURCE_UPDATED, ({ resource, previousStatus }) => {
+      if (!resource || resource.status === previousStatus) return;
+      if (resource.status === 'Unavailable' || resource.status === 'Limited') {
+        this.createNotification({
+          title: `Resource ${resource.status}: ${resource.name}`,
+          message: `Availability changed from ${previousStatus} to ${resource.status}.`,
+          category: NOTIFICATION_CATEGORIES.MISSION,
+          priority: resource.status === 'Unavailable' ? NOTIFICATION_PRIORITIES.HIGH : NOTIFICATION_PRIORITIES.NORMAL,
+          severity: NOTIFICATION_SEVERITIES.WARNING,
+          sourceModule: 'TacticalInformationEngine',
+          relatedRecordId: resource.id,
+        });
+      }
+    });
+
+    on(SYSTEM_EVENTS.DECISION_STATUS_CHANGED, ({ decision, currentStatus }) => {
+      if (!decision) return;
+      this.createNotification({
+        title: `Decision ${currentStatus}: ${decision.title}`,
+        message: `Decision status updated manually to ${currentStatus}.`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.NORMAL,
+        severity: currentStatus === 'Approved' ? NOTIFICATION_SEVERITIES.SUCCESS : NOTIFICATION_SEVERITIES.INFO,
+        sourceModule: 'TacticalInformationEngine',
+        relatedRecordId: decision.id,
+      });
+    });
+
+    on(SYSTEM_EVENTS.MISSION_REPORT_GENERATED, ({ report }) => {
+      if (!report) return;
+      this.createNotification({
+        title: `Mission Report Generated (${report.reportId})`,
+        message: `Compiled report for "${report.mission?.name || 'Mission'}".`,
+        category: NOTIFICATION_CATEGORIES.MISSION,
+        priority: NOTIFICATION_PRIORITIES.LOW,
+        severity: NOTIFICATION_SEVERITIES.SUCCESS,
+        sourceModule: 'TacticalInformationEngine',
+        relatedRecordId: report.reportId,
+        silentToast: true,
+      });
+    });
   }
 
   async _persistNotification(record) {

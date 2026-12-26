@@ -9,9 +9,9 @@ export const APP_CONFIG = Object.freeze({
   SUBTITLE: 'THE ARCANE VISION ENGINE',
   TAGLINE: 'See Beyond the Visible.',
   DEVELOPER: 'Starless Studio',
-  VERSION: '0.23.0-dev',
+  VERSION: '0.24.0-dev',
   PHASE: 'Phase 05 — Mission Assistance',
-  MILESTONE: 'Milestone 02 — Objective Tracking System',
+  MILESTONE: 'Milestone 03 — Tactical Information & Decision Support System',
 });
 
 export const PATHS = Object.freeze({
@@ -225,6 +225,21 @@ export const SYSTEM_EVENTS = Object.freeze({
   OBJECTIVE_CHECKLIST_UPDATED: 'objective:checklist-updated',
   OBJECTIVE_DEPENDENCY_UPDATED: 'objective:dependency-updated',
   OBJECTIVE_TIMELINE_UPDATED: 'objective:timeline-updated',
+  TACTICAL_INFO_CREATED: 'tactical-info:created',
+  TACTICAL_INFO_UPDATED: 'tactical-info:updated',
+  TACTICAL_INFO_VERIFIED: 'tactical-info:verified',
+  TACTICAL_INFO_DELETED: 'tactical-info:deleted',
+  TACTICAL_PANELS_UPDATED: 'tactical-info:panels-updated',
+  RESOURCE_CREATED: 'resource:created',
+  RESOURCE_UPDATED: 'resource:updated',
+  RESOURCE_DELETED: 'resource:deleted',
+  DECISION_CREATED: 'decision:created',
+  DECISION_UPDATED: 'decision:updated',
+  DECISION_STATUS_CHANGED: 'decision:status-changed',
+  DECISION_DELETED: 'decision:deleted',
+  RELATIONSHIP_CREATED: 'relationship:created',
+  RELATIONSHIP_DELETED: 'relationship:deleted',
+  MISSION_REPORT_GENERATED: 'mission-report:generated',
 });
 
 export const NOTIFICATION_PRIORITIES = Object.freeze({
@@ -327,6 +342,84 @@ export const OBJECTIVE_TIMELINE_CATEGORIES = Object.freeze({
   DEADLINE_CHANGED: 'Deadline Changed',
   DEPENDENCY_UPDATED: 'Dependency Updated',
   COMPLETED: 'Objective Completed',
+});
+
+export const DEFAULT_TACTICAL_INFO_CATEGORIES = Object.freeze([
+  'General Information',
+  'Mission Information',
+  'Research Data',
+  'Environmental Information',
+  'Location Information',
+  'Resource Information',
+  'Agent Information',
+  'Objective Information',
+  'System Information',
+  'Diagnostic Information',
+  'Custom',
+]);
+
+export const TACTICAL_INFO_STATUSES = Object.freeze({
+  NEW: 'New',
+  UNREVIEWED: 'Unreviewed',
+  REVIEWED: 'Reviewed',
+  VERIFIED: 'Verified',
+  UNVERIFIED: 'Unverified',
+  ARCHIVED: 'Archived',
+});
+
+export const TACTICAL_PANEL_TYPES = Object.freeze({
+  MISSION_OVERVIEW: 'mission-overview',
+  OBJECTIVE_OVERVIEW: 'objective-overview',
+  RESOURCE_OVERVIEW: 'resource-overview',
+  LOCATION_OVERVIEW: 'location-overview',
+  AGENT_OVERVIEW: 'agent-overview',
+  INFO_SUMMARY: 'info-summary',
+  SYSTEM_DIAGNOSTICS: 'system-diagnostics',
+  CUSTOM_PANEL: 'custom-panel',
+});
+
+export const DEFAULT_RESOURCE_CATEGORIES = Object.freeze([
+  'Time Allocation',
+  'Available Budget',
+  'Equipment Inventory',
+  'Digital Files',
+  'Research Materials',
+  'Software Tools',
+  'Team Availability',
+  'Custom',
+]);
+
+export const RESOURCE_STATUSES = Object.freeze({
+  AVAILABLE: 'Available',
+  IN_USE: 'In Use',
+  LIMITED: 'Limited',
+  UNAVAILABLE: 'Unavailable',
+  ARCHIVED: 'Archived',
+});
+
+export const DECISION_STATUSES = Object.freeze({
+  PENDING: 'Pending',
+  UNDER_REVIEW: 'Under Review',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  DEFERRED: 'Deferred',
+});
+
+export const RELATIONSHIP_ENTITY_TYPES = Object.freeze({
+  MISSION: 'mission',
+  OBJECTIVE: 'objective',
+  INFO: 'info',
+  RESOURCE: 'resource',
+  DECISION: 'decision',
+  AGENT: 'agent',
+});
+
+export const RELATIONSHIP_TYPES = Object.freeze({
+  RELATED_TO: 'Related To',
+  DEPENDS_ON: 'Depends On',
+  SUPPORTS: 'Supports',
+  REFERENCES: 'References',
+  ASSOCIATED_WITH: 'Associated With',
 });
 
 export const MISSION_ACTIVITY_CATEGORIES = Object.freeze({
@@ -1531,13 +1624,13 @@ export const NAV_ITEMS = Object.freeze([
     status: SERVICE_STATUS.READY,
     available: true,
     mobilePrimary: false,
-    stage: 'Phase 05 — Milestones 01–02 (Missions & Objective Tracking)',
-    description: 'General-purpose personal productivity & simulation Mission Manager + Objective Tracking System (sub-objectives, checklists, progress policies, dependencies, deadlines & timelines).',
+    stage: 'Phase 05 — Milestones 01–03 (Missions, Objectives & Tactical Info)',
+    description: 'General-purpose personal productivity, research & simulation workspace: Mission Manager, Objective Tracking, Tactical Information, Resources, Decision Support, Relationships & Mission Reports.',
     plannedFeatures: [
       'Mission Information Engine, Categories, Priorities & Status Guard (M01 — Implemented)',
       'Objective Tracking, Sub-Objectives, Checklists, Dependencies & Deadlines (M02 — Implemented)',
-      'Explicit-Consent Location & Situation Assessment (Phase 05 — Upcoming)',
-      'User-Created Non-Biometric Agent Profiles (Phase 05 — Upcoming)',
+      'Tactical Info, Resources, Decision Support, Relationships & Reports (M03 — Implemented)',
+      'Explicit-Consent Location & Non-Biometric Profiles (Phase 05 — Upcoming)',
     ],
   }),
   Object.freeze({
@@ -1604,7 +1697,7 @@ export const DASHBOARD_DOMAIN_CARDS = Object.freeze([
     icon: '⌖',
     accent: 'gold',
     status: SERVICE_STATUS.READY,
-    description: 'Mission Information Management & Objective Tracking: sub-objectives, checklists, progress policies, dependencies, and deadlines.',
+    description: 'Mission Management, Objective Tracking, Tactical Info, Resources, Decision Support & Reports.',
     actionLabel: 'Open Missions',
   }),
 ]);
@@ -1699,8 +1792,10 @@ export const STORAGE_KEYS = Object.freeze({
   MISSION_CUSTOM_CATEGORIES: 'mission_custom_categories_v1',
   MISSION_VIEW_PREFS: 'mission_view_prefs_v1',
   OBJECTIVE_VIEW_PREFS: 'objective_view_prefs_v1',
+  TACTICAL_INFO_CUSTOM_CATEGORIES: 'tactical_info_custom_categories_v1',
+  TACTICAL_PANELS_CONFIG: 'tactical_panels_config_v1',
   INDEXED_DB_NAME: 'arcanis_local_db',
-  INDEXED_DB_VERSION: 14,
+  INDEXED_DB_VERSION: 15,
   BACKUP_FORMAT: 'ARCANIS_BACKUP',
   BACKUP_SCHEMA_VERSION: 1,
   SETTINGS_SCHEMA_VERSION: 1,
@@ -1726,6 +1821,10 @@ export const STORAGE_STORES = Object.freeze({
   MISSION_TIMELINE: 'mission_timeline',
   OBJECTIVES: 'objectives',
   OBJECTIVE_TIMELINE: 'objective_timeline',
+  TACTICAL_INFO: 'tactical_info',
+  MISSION_RESOURCES: 'mission_resources',
+  MISSION_DECISIONS: 'mission_decisions',
+  INFO_RELATIONSHIPS: 'info_relationships',
   USER_PROFILES: 'user_profiles',
   APP_METADATA: 'app_metadata',
 });

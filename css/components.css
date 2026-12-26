@@ -797,6 +797,29 @@
   color: var(--color-text-muted);
 }
 
+/* Phase 05 Milestone 03 — Tactical Information, Panels & Decision Support */
+.ti-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ti-panels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ti-panel--wide {
+  grid-column: 1 / -1;
+}
+
+.ti-panel--hidden {
+  opacity: 0.65;
+}
+
 .hud-toast__close {
   border: none;
   background: transparent;

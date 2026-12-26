@@ -191,7 +191,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.23.0-dev</span>
+                    <span id="overview-app-version" class="overview-metric__value overview-metric__value--warn">v0.24.0-dev</span>
                   </div>
                 </div>
               </div>
@@ -3559,8 +3559,18 @@
             </section>
           </div>
 
-          <!-- VIEW 2C: MISSIONS — MISSION INFORMATION MANAGEMENT SYSTEM (PHASE 05 MILESTONE 01) -->
+          <!-- VIEW 2C: MISSIONS — MISSION INFORMATION MANAGEMENT SYSTEM (PHASE 05 MILESTONE 01-03) -->
           <div class="view-section" data-view="missions" hidden>
+            <nav class="ti-jump-bar" aria-label="Mission Workspace Sections">
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="m5-dashboard-heading">Missions</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="obj-dashboard-heading">Objectives</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-search-section">Unified Search</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-panels-section">Intel Panels</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-info-section">Tactical Info</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-resources-section">Resources</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-decisions-section">Decisions</button>
+              <button type="button" class="hud-btn hud-btn--secondary hud-btn--sm" data-mission-jump="ti-reports-section">Reports</button>
+            </nav>
             <div id="m5-loading-banner" class="camera-privacy-note" style="margin-bottom:10px;" hidden>Loading local mission records from IndexedDB…</div>
             <div id="m5-error-banner" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
 
@@ -4272,6 +4282,364 @@
                 </div>
               </div>
             </section>
+
+            <!-- 10. PHASE 05 MILESTONE 03: UNIFIED 6-DOMAIN SEARCH -->
+            <section id="ti-search-section" class="hud-panel" aria-labelledby="ti-search-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Phase 05 · Milestone 03 · Cross-Entity Discovery</p>
+                  <h2 id="ti-search-heading" class="hud-section-title">Unified Tactical Search</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">6 DOMAINS</span>
+              </header>
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <input id="ti-u-search" type="search" class="hud-input" placeholder="Search info, resources, decisions, missions, objectives, agents…">
+                  <select id="ti-u-domain" class="hud-select" aria-label="Search domain">
+                    <option value="all">All Domains</option>
+                    <option value="info">Information Records</option>
+                    <option value="resource">Resources</option>
+                    <option value="decision">Decisions</option>
+                    <option value="mission">Missions</option>
+                    <option value="objective">Objectives</option>
+                    <option value="agent">Agents</option>
+                  </select>
+                  <select id="ti-u-mission" class="hud-select" aria-label="Filter by mission"><option value="all">All Missions</option></select>
+                  <select id="ti-u-priority" class="hud-select" aria-label="Filter by priority">
+                    <option value="all">All Priorities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Normal">Normal</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <input id="ti-u-tag" type="text" class="hud-input" placeholder="Tag filter…">
+                  <input id="ti-u-date-from" type="date" class="hud-input" aria-label="Date from">
+                  <input id="ti-u-date-to" type="date" class="hud-input" aria-label="Date to">
+                  <button id="btn-ti-u-search" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Search</button>
+                  <button id="btn-ti-u-clear" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear</button>
+                </div>
+                <ul id="ti-u-results" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="ti-u-empty" class="camera-privacy-note" style="margin-top:8px;">No matching records found across active ARCANIS stores.</p>
+              </div>
+            </section>
+
+            <!-- 11. CONFIGURABLE INFORMATION INTELLIGENCE PANELS & VISUALIZATIONS -->
+            <section id="ti-panels-section" class="hud-panel" aria-labelledby="ti-panels-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Configurable Intelligence Workspace</p>
+                  <h2 id="ti-panels-heading" class="hud-section-title">Information Intelligence Panels &amp; Visuals</h2>
+                </div>
+                <button id="btn-ti-panel-reset" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Restore Defaults</button>
+              </header>
+              <div class="hud-panel__body">
+                <div id="ti-visual-summaries" class="overview-grid"></div>
+
+                <div class="da-history-filters" style="margin-top:14px;">
+                  <input id="ti-panel-name" type="text" class="hud-input" placeholder="New panel name…" maxlength="64">
+                  <select id="ti-panel-type" class="hud-select" aria-label="Panel type">
+                    <option value="mission-overview">Mission Overview</option>
+                    <option value="objective-overview">Objective Overview</option>
+                    <option value="resource-overview">Resource Overview</option>
+                    <option value="location-overview">Location Overview</option>
+                    <option value="agent-overview">Agent Overview</option>
+                    <option value="info-summary">Information Summary</option>
+                    <option value="system-diagnostics">System Diagnostics</option>
+                    <option value="custom-panel">Custom Information Panel</option>
+                  </select>
+                  <select id="ti-panel-mission" class="hud-select" aria-label="Panel mission scope"><option value="all">All Missions</option></select>
+                  <select id="ti-panel-size" class="hud-select" aria-label="Panel size">
+                    <option value="compact">Compact</option>
+                    <option value="standard" selected>Standard</option>
+                    <option value="wide">Wide (Full Row)</option>
+                  </select>
+                  <button id="btn-ti-panel-add" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Panel</button>
+                </div>
+
+                <div id="ti-panels-grid" class="ti-panels-grid"></div>
+              </div>
+            </section>
+
+            <!-- 12. TACTICAL INFORMATION RECORDS -->
+            <section id="ti-info-section" class="hud-panel" aria-labelledby="ti-info-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · tactical_info · Explicit Verification</p>
+                  <h2 id="ti-info-heading" class="hud-section-title">Tactical Information Records</h2>
+                </div>
+                <span class="hud-status hud-status--purple">USER-VERIFIED GUARD</span>
+              </header>
+              <div class="hud-panel__body">
+                <p class="camera-privacy-note" style="margin-top:0;margin-bottom:10px;">
+                  Organize general-purpose research, project, and simulation information locally. Records are never marked Verified without your explicit confirmation.
+                </p>
+                <div id="ti-info-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+
+                <div class="m5-form-grid">
+                  <label class="m5-field"><span class="m5-field__label">Mission</span><select id="ti-info-mission" class="hud-select"></select></label>
+                  <label class="m5-field"><span class="m5-field__label">Title *</span><input id="ti-info-title" type="text" class="hud-input" placeholder="Information title…" maxlength="120"></label>
+                  <label class="m5-field"><span class="m5-field__label">Category</span><select id="ti-info-category" class="hud-select"></select></label>
+                  <label class="m5-field"><span class="m5-field__label">Source Description</span><input id="ti-info-source" type="text" class="hud-input" placeholder="e.g. Lab notes / Official doc" maxlength="160"></label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Initial Status (Verify Separately)</span>
+                    <select id="ti-info-status" class="hud-select">
+                      <option value="New" selected>New</option>
+                      <option value="Unreviewed">Unreviewed</option>
+                      <option value="Reviewed">Reviewed</option>
+                      <option value="Unverified">Unverified</option>
+                      <option value="Archived">Archived</option>
+                    </select>
+                  </label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Priority</span>
+                    <select id="ti-info-priority" class="hud-select">
+                      <option value="Low">Low</option>
+                      <option value="Normal" selected>Normal</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </label>
+                  <label class="m5-field"><span class="m5-field__label">Tags</span><input id="ti-info-tags" type="text" class="hud-input" placeholder="research, reference…"></label>
+                </div>
+                <label class="m5-field" style="margin-top:8px;"><span class="m5-field__label">Description</span><textarea id="ti-info-desc" class="m5-textarea" placeholder="Details…"></textarea></label>
+                <div class="intel-actions-row" style="margin-top:10px;">
+                  <label class="hud-check-pill"><input id="ti-info-simulated" type="checkbox"><span>Tag as Simulated Data</span></label>
+                  <button id="btn-ti-info-save" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Add Information</button>
+                  <button id="btn-ti-info-cancel" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" hidden>Cancel Edit</button>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="ti-info-custom-cat" type="text" class="hud-input" placeholder="New custom info category…" maxlength="48">
+                  <button id="btn-ti-info-add-cat" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Category</button>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="ti-info-filter-search" type="search" class="hud-input" placeholder="Filter info records…">
+                  <select id="ti-info-filter-mission" class="hud-select"><option value="all">All Missions</option></select>
+                  <select id="ti-info-filter-status" class="hud-select">
+                    <option value="all">All Statuses</option>
+                    <option value="New">New</option>
+                    <option value="Unreviewed">Unreviewed</option>
+                    <option value="Reviewed">Reviewed</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Unverified">Unverified</option>
+                    <option value="Archived">Archived</option>
+                  </select>
+                </div>
+
+                <ul id="ti-info-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="ti-info-empty" class="hud-empty-state" style="margin-top:10px;"><p class="hud-empty-state__desc">No tactical information records stored yet.</p></div>
+              </div>
+            </section>
+
+            <!-- 13. RESOURCE OVERVIEW SYSTEM -->
+            <section id="ti-resources-section" class="hud-panel" aria-labelledby="ti-res-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · mission_resources · Productivity Inventory</p>
+                  <h2 id="ti-res-heading" class="hud-section-title">Resource Overview System</h2>
+                </div>
+                <span class="hud-status hud-status--ready">LOCAL INVENTORY</span>
+              </header>
+              <div class="hud-panel__body">
+                <div class="overview-grid">
+                  <div class="overview-metric"><span class="overview-metric__label">Total Resources</span><span id="ti-res-kpi-total" class="overview-metric__value overview-metric__value--cyan">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Available</span><span id="ti-res-kpi-avail" class="overview-metric__value overview-metric__value--ready">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Limited</span><span id="ti-res-kpi-limited" class="overview-metric__value overview-metric__value--warn">0</span></div>
+                  <div class="overview-metric"><span class="overview-metric__label">Unavailable</span><span id="ti-res-kpi-unavail" class="overview-metric__value overview-metric__value--error">0</span></div>
+                </div>
+
+                <div id="ti-res-error" class="camera-error-box" role="alert" style="margin-top:10px;" hidden></div>
+
+                <div class="m5-form-grid" style="margin-top:12px;">
+                  <label class="m5-field"><span class="m5-field__label">Mission</span><select id="ti-res-mission" class="hud-select"></select></label>
+                  <label class="m5-field"><span class="m5-field__label">Resource Name *</span><input id="ti-res-name" type="text" class="hud-input" placeholder="e.g. Lab Workstation / Sprint Hours" maxlength="120"></label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Category</span>
+                    <select id="ti-res-category" class="hud-select">
+                      <option value="Time Allocation">Time Allocation</option>
+                      <option value="Available Budget">Available Budget</option>
+                      <option value="Equipment Inventory">Equipment Inventory</option>
+                      <option value="Digital Files">Digital Files</option>
+                      <option value="Research Materials">Research Materials</option>
+                      <option value="Software Tools">Software Tools</option>
+                      <option value="Team Availability">Team Availability</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </label>
+                  <label class="m5-field"><span class="m5-field__label">Quantity</span><input id="ti-res-qty" type="number" class="hud-input" min="0" step="any" placeholder="Optional"></label>
+                  <label class="m5-field"><span class="m5-field__label">Unit</span><input id="ti-res-unit" type="text" class="hud-input" placeholder="hrs, USD, units…" maxlength="32"></label>
+                  <label class="m5-field">
+                    <span class="m5-field__label">Availability</span>
+                    <select id="ti-res-status" class="hud-select">
+                      <option value="Available" selected>Available</option>
+                      <option value="In Use">In Use</option>
+                      <option value="Limited">Limited</option>
+                      <option value="Unavailable">Unavailable</option>
+                      <option value="Archived">Archived</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="da-history-filters" style="margin-top:8px;">
+                  <input id="ti-res-desc" type="text" class="hud-input" placeholder="Description (optional)…">
+                  <input id="ti-res-notes" type="text" class="hud-input" placeholder="Notes (optional)…">
+                  <button id="btn-ti-res-save" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Add Resource</button>
+                  <button id="btn-ti-res-cancel" type="button" class="hud-btn hud-btn--secondary hud-btn--sm" hidden>Cancel</button>
+                </div>
+
+                <div class="da-history-filters" style="margin-top:12px;">
+                  <input id="ti-res-filter-search" type="search" class="hud-input" placeholder="Search resources…">
+                  <select id="ti-res-filter-status" class="hud-select">
+                    <option value="all">All Availability</option>
+                    <option value="Available">Available</option>
+                    <option value="In Use">In Use</option>
+                    <option value="Limited">Limited</option>
+                    <option value="Unavailable">Unavailable</option>
+                    <option value="Archived">Archived</option>
+                  </select>
+                </div>
+                <ul id="ti-res-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="ti-res-empty" class="hud-empty-state" style="margin-top:10px;"><p class="hud-empty-state__desc">No project resources recorded yet.</p></div>
+              </div>
+            </section>
+
+            <!-- 14. DECISION SUPPORT & OPTION COMPARISON -->
+            <section id="ti-decisions-section" class="hud-panel" aria-labelledby="ti-dec-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · mission_decisions · User-Controlled Aid</p>
+                  <h2 id="ti-dec-heading" class="hud-section-title">Decision Support System</h2>
+                </div>
+                <span class="hud-status hud-status--warn">MANUAL DECISION ONLY</span>
+              </header>
+              <div class="hud-panel__body">
+                <div id="ti-dec-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+                <div class="da-history-filters">
+                  <select id="ti-dec-mission" class="hud-select"></select>
+                  <input id="ti-dec-title" type="text" class="hud-input" placeholder="Decision title (e.g. Select Study Schedule)…" maxlength="120">
+                  <select id="ti-dec-priority" class="hud-select">
+                    <option value="Low">Low</option>
+                    <option value="Normal" selected>Normal</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                  <button id="btn-ti-dec-create" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Create Decision</button>
+                </div>
+                <input id="ti-dec-desc" type="text" class="hud-input" style="margin-top:8px;width:100%;" placeholder="Context & decision question…">
+
+                <ul id="ti-dec-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <div id="ti-dec-empty" class="hud-empty-state" style="margin-top:10px;"><p class="hud-empty-state__desc">No decision records created yet.</p></div>
+
+                <div class="widget-customizer-panel" style="margin-top:14px;">
+                  <div id="ti-dec-detail-empty" class="hud-empty-state"><p class="hud-empty-state__desc">Select <strong>Compare</strong> on a decision to configure criteria weights, add options, and inspect weighted comparison scores.</p></div>
+                  <div id="ti-dec-detail-body" hidden>
+                    <div class="hud-panel__header" style="padding:0 0 8px;">
+                      <h3 id="ti-dec-detail-title" class="hud-section-title" style="font-size:1rem;">Decision</h3>
+                      <select id="ti-dec-detail-status" class="hud-select hud-select--compact">
+                        <option value="Pending">Pending</option>
+                        <option value="Under Review">Under Review</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Deferred">Deferred</option>
+                      </select>
+                    </div>
+                    <p id="ti-dec-disclaimer" class="camera-privacy-note" style="margin-top:6px;"></p>
+
+                    <div class="da-history-filters" style="margin-top:8px;">
+                      <input id="ti-dec-crit-name" type="text" class="hud-input" placeholder="Evaluation criterion (e.g. Cost, Speed)…">
+                      <input id="ti-dec-crit-weight" type="number" class="hud-input" min="0" max="100" value="50" aria-label="Criterion weight">
+                      <button id="btn-ti-dec-add-crit" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Criterion</button>
+                    </div>
+                    <div id="ti-dec-crit-list" class="m5-tag-row"></div>
+
+                    <div class="m5-form-grid" style="margin-top:10px;">
+                      <input id="ti-dec-opt-name" type="text" class="hud-input" placeholder="Option name…">
+                      <input id="ti-dec-opt-adv" type="text" class="hud-input" placeholder="Advantages (comma-separated)…">
+                      <input id="ti-dec-opt-disadv" type="text" class="hud-input" placeholder="Disadvantages (comma-separated)…">
+                      <input id="ti-dec-opt-cons" type="text" class="hud-input" placeholder="Potential consequences…">
+                    </div>
+                    <div class="intel-actions-row" style="margin-top:8px;">
+                      <button id="btn-ti-dec-add-opt" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Add Option</button>
+                    </div>
+
+                    <div id="ti-dec-compare-wrap" style="margin-top:10px;"></div>
+
+                    <div class="da-history-filters" style="margin-top:10px;">
+                      <input id="ti-dec-detail-notes" type="text" class="hud-input" placeholder="Final decision rationale / notes…">
+                      <button id="btn-ti-dec-save-notes" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Save Final Notes</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 15. INFORMATION RELATIONSHIP MAPPING -->
+            <section id="ti-relations-section" class="hud-panel" aria-labelledby="ti-rel-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">IndexedDB · info_relationships · Cycle-Safe Graph</p>
+                  <h2 id="ti-rel-heading" class="hud-section-title">Information Relationship Mapper</h2>
+                </div>
+                <span class="hud-status hud-status--cyan">VALID IDs ONLY</span>
+              </header>
+              <div class="hud-panel__body">
+                <div id="ti-rel-error" class="camera-error-box" role="alert" style="margin-bottom:10px;" hidden></div>
+                <div class="da-history-filters">
+                  <select id="ti-rel-src-type" class="hud-select" aria-label="Source entity type">
+                    <option value="mission">Mission</option>
+                    <option value="objective">Objective</option>
+                    <option value="info">Information</option>
+                    <option value="resource">Resource</option>
+                    <option value="decision">Decision</option>
+                    <option value="agent">Agent</option>
+                  </select>
+                  <select id="ti-rel-src-id" class="hud-select" aria-label="Source entity"></select>
+                  <select id="ti-rel-type" class="hud-select" aria-label="Relationship type">
+                    <option value="Related To">Related To</option>
+                    <option value="Depends On">Depends On</option>
+                    <option value="Supports">Supports</option>
+                    <option value="References">References</option>
+                    <option value="Associated With">Associated With</option>
+                  </select>
+                  <select id="ti-rel-tgt-type" class="hud-select" aria-label="Target entity type">
+                    <option value="objective">Objective</option>
+                    <option value="mission">Mission</option>
+                    <option value="info">Information</option>
+                    <option value="resource">Resource</option>
+                    <option value="decision">Decision</option>
+                    <option value="agent">Agent</option>
+                  </select>
+                  <select id="ti-rel-tgt-id" class="hud-select" aria-label="Target entity"></select>
+                  <input id="ti-rel-note" type="text" class="hud-input" placeholder="Relationship note (optional)…">
+                  <button id="btn-ti-rel-add" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Link Records</button>
+                </div>
+                <ul id="ti-rel-list" class="da-history-list" style="margin-top:10px;" hidden></ul>
+                <p id="ti-rel-empty" class="camera-privacy-note" style="margin-top:8px;">No cross-record relationships mapped yet.</p>
+              </div>
+            </section>
+
+            <!-- 16. MISSION INTELLIGENCE REPORT GENERATOR -->
+            <section id="ti-reports-section" class="hud-panel" aria-labelledby="ti-rep-heading">
+              <header class="hud-panel__header">
+                <div>
+                  <p class="hud-section-eyebrow">Provenance-Labeled · On-Screen / Print / JSON / CSV / Share</p>
+                  <h2 id="ti-rep-heading" class="hud-section-title">Mission Intelligence Report Generator</h2>
+                </div>
+                <span class="hud-status hud-status--ready">REAL DATA ONLY</span>
+              </header>
+              <div class="hud-panel__body">
+                <div class="da-history-filters">
+                  <select id="ti-rep-mission" class="hud-select" aria-label="Select mission for report"></select>
+                  <button id="btn-ti-rep-generate" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Generate Report</button>
+                  <button id="btn-ti-rep-print" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Print Report</button>
+                  <button id="btn-ti-rep-json" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export JSON</button>
+                  <button id="btn-ti-rep-csv" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Export CSV</button>
+                  <button id="btn-ti-rep-share" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">Share via Comms</button>
+                </div>
+                <p id="ti-rep-empty" class="camera-privacy-note" style="margin-top:10px;">Select a mission and press <strong>Generate Report</strong> to compile a provenance-labeled summary from stored records.</p>
+                <pre id="ti-rep-body" class="m5-notes-box" style="margin-top:10px;overflow-x:auto;" hidden></pre>
+              </div>
+            </section>
           </div>
 
           <!-- VIEW 3: PLACEHOLDER PAGE FOR UNAVAILABLE / COMING SOON MODULES -->
@@ -4634,7 +5002,7 @@
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Database Version</span>
-                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v14</span>
+                    <span id="storage-db-version" class="overview-metric__value overview-metric__value--cyan">v15</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Activity Records</span>
@@ -4691,6 +5059,10 @@
                       <option value="mission_timeline">Mission Timeline (mission_timeline)</option>
                       <option value="objectives">Objectives (objectives)</option>
                       <option value="objective_timeline">Objective Timeline (objective_timeline)</option>
+                      <option value="tactical_info">Tactical Information (tactical_info)</option>
+                      <option value="mission_resources">Mission Resources (mission_resources)</option>
+                      <option value="mission_decisions">Mission Decisions (mission_decisions)</option>
+                      <option value="info_relationships">Information Relationships (info_relationships)</option>
                       <option value="user_profiles">User Profiles (user_profiles)</option>
                     </select>
                     <button id="btn-storage-clear-store" type="button" class="hud-btn hud-btn--secondary hud-btn--sm">
@@ -4730,7 +5102,7 @@
                 <div class="overview-grid" style="margin-top: 14px;">
                   <div class="overview-metric">
                     <span class="overview-metric__label">Application Version</span>
-                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.23.0-dev</span>
+                    <span id="about-app-version" class="overview-metric__value overview-metric__value--warn">v0.24.0-dev</span>
                   </div>
                   <div class="overview-metric">
                     <span class="overview-metric__label">Platform Info</span>
