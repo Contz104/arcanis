@@ -45,6 +45,40 @@
   text-decoration: underline;
 }
 
+.report-preview-card {
+  background: linear-gradient(160deg, rgba(16, 16, 34, 0.96), rgba(11, 11, 22, 0.96));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.report-preview-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.report-preview-card__title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.report-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* Sidebar */
 .desk-sidebar {
   background: rgba(14, 14, 28, 0.96);

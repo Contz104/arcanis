@@ -4,6 +4,13 @@ All notable changes to **ARCANIS — The Arcane Vision Engine** by **Starless St
 
 ---
 
+## [1.0.2] — Starless Studio UI Controls & Rich Report Preview (2026-12-27)
+### Improved
+- **Starless Studio Checkboxes:** Custom arcane dark checkboxes with glowing Gold → Mystic Purple gradient fill and obsidian tick (`styles/base.css`).
+- **Starless Studio Range Sliders:** Custom Mystic Purple → Electric Cyan → Arcane Gold filled-track gradient sliders with glowing obsidian/gold orb thumbs and dynamic live `--range-pct` tracking.
+- **Dark Arcane Calendar Picker:** Enabled `color-scheme: dark` native dark calendar popup, Arcane Gold focus ring, gold highlight segments, and visible glowing gold calendar icon.
+- **Analytical Report Preview Card:** Upgraded `Generate Preview` to refresh live IndexedDB records, auto-update on session selection change, and render a full Starless-styled report card with KPI grid, category/movement/cue pills, and ready status badge.
+
 ## [1.0.1] — Live Browser QA Polish & Bug Fixes (2026-12-27)
 ### Fixed
 - **Overview KPIs:** `Total People` and `Total Animals` now reflect unified historical + live totals (`analytics.overview`) instead of staying `0` when idle.

@@ -1,6 +1,10 @@
 /* ==========================================================================
-   ARCANIS — Base Reset & Typography
+   ARCANIS — Base Reset, Typography & Starless Studio Form Controls
    ========================================================================== */
+
+:root {
+  color-scheme: dark;
+}
 
 *,
 *::before,
@@ -35,7 +39,172 @@ ul {
 }
 
 button,
-select {
+select,
+input,
+textarea {
   font: inherit;
   color: inherit;
+}
+
+/* ==========================================================================
+   STARLESS STUDIO — Custom Arcane Checkbox
+   ========================================================================== */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  background: linear-gradient(145deg, rgba(11, 11, 22, 0.96), rgba(26, 26, 46, 0.92));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.28);
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.28);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--accent-gold);
+  background: linear-gradient(135deg, #D4AF37 0%, #8B5CF6 100%);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.42), 0 0 6px rgba(139, 92, 246, 0.35);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.5px;
+  width: 5px;
+  height: 10px;
+  border: solid #0B0B16;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(42deg);
+}
+
+input[type="checkbox"]:active {
+  transform: scale(0.93);
+}
+
+/* ==========================================================================
+   STARLESS STUDIO — Custom Arcane Date / Calendar Picker
+   ========================================================================== */
+input[type="date"] {
+  color-scheme: dark;
+  accent-color: var(--accent-gold);
+  background: linear-gradient(180deg, rgba(11, 11, 22, 0.96), rgba(18, 18, 36, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  padding: 8px 11px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input[type="date"]:hover {
+  border-color: rgba(0, 229, 255, 0.55);
+}
+
+input[type="date"]:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.24), 0 0 12px rgba(212, 175, 55, 0.14);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 5px;
+  filter: invert(79%) sepia(52%) saturate(580%) hue-rotate(5deg) brightness(102%) contrast(95%);
+  opacity: 0.92;
+  transition: opacity 150ms ease, transform 150ms ease, background 150ms ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+input[type="date"]::-webkit-datetime-edit-month-field:focus,
+input[type="date"]::-webkit-datetime-edit-day-field:focus,
+input[type="date"]::-webkit-datetime-edit-year-field:focus {
+  background: rgba(212, 175, 55, 0.28);
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   STARLESS STUDIO — Custom Arcane Gradient Range Slider
+   ========================================================================== */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 7px;
+  margin: 8px 0;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: linear-gradient(
+    90deg,
+    #8B5CF6 0%,
+    #00E5FF calc(var(--range-pct, 50%) * 0.65),
+    #D4AF37 var(--range-pct, 50%),
+    rgba(20, 20, 42, 0.95) var(--range-pct, 50%),
+    rgba(20, 20, 42, 0.95) 100%
+  );
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input[type="range"]:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65), 0 0 10px rgba(0, 229, 255, 0.18);
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #232346, #0B0B16 72%);
+  border: 2.2px solid var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18), 0 0 12px rgba(0, 229, 255, 0.45);
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.2), 0 0 16px rgba(212, 175, 55, 0.65);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #232346, #0B0B16 72%);
+  border: 2.2px solid var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18), 0 0 12px rgba(0, 229, 255, 0.45);
+  cursor: pointer;
 }

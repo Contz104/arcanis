@@ -687,6 +687,25 @@ export class ArcanisApp {
       const onVis = () => this.handleVisibilityChange(Boolean(document.hidden));
       document.addEventListener('visibilitychange', onVis);
       this._docListeners.push(['visibilitychange', onVis]);
+
+      // Keep Starless Studio range slider filled-track gradient synced dynamically
+      const syncRangeProgress = (el) => {
+        if (!el || el.tagName !== 'INPUT' || el.type !== 'range') return;
+        const min = Number(el.min || 0);
+        const max = Number(el.max || 100);
+        const val = Number(el.value || min);
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        el.style.setProperty('--range-pct', `${pct.toFixed(1)}%`);
+      };
+      const syncAllRanges = () => {
+        for (const r of document.querySelectorAll('input[type="range"]')) syncRangeProgress(r);
+      };
+      const onRangeEvent = (ev) => syncRangeProgress(ev.target);
+      syncAllRanges();
+      document.addEventListener('input', onRangeEvent);
+      document.addEventListener('change', onRangeEvent);
+      this._docListeners.push(['input', onRangeEvent], ['change', onRangeEvent]);
+      this._unsubs.push(this.eventBus.on(EVENTS.CONFIG_UPDATED, syncAllRanges));
     }
   }
 

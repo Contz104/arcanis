@@ -73,6 +73,7 @@ export class AnalyticsPanelController {
       pageSize: 15,
     };
     this._lastReport = null;
+    this._generatingReport = false;
     this._lastChartRenderMs = 0;
   }
 
@@ -302,8 +303,9 @@ export class AnalyticsPanelController {
       });
     });
 
-    // Reports View
-    this.el.repBtnGenerate?.addEventListener('click', () => this._generateAndPreviewReport());
+    // Reports View (auto-refreshes on session select change & explicit Generate Preview click)
+    this.el.repSessionSelect?.addEventListener('change', () => void this._generateAndPreviewReport(true));
+    this.el.repBtnGenerate?.addEventListener('click', () => void this._generateAndPreviewReport(true));
     this.el.repBtnCsv?.addEventListener('click', () => this._exportReportCSV());
     this.el.repBtnJson?.addEventListener('click', () => this._exportReportJSON());
     this.el.repBtnPdf?.addEventListener('click', () => {
@@ -388,8 +390,8 @@ export class AnalyticsPanelController {
       this.renderCharts(false);
     } else if (activeView === 'history') {
       this.renderHistory();
-    } else if (activeView === 'reports' && !this._lastReport) {
-      this._generateAndPreviewReport();
+    } else if (activeView === 'reports' && !this._lastReport && !this._generatingReport) {
+      void this._generateAndPreviewReport(false);
     }
   }
 
@@ -536,39 +538,113 @@ export class AnalyticsPanelController {
     return report;
   }
 
-  _generateAndPreviewReport() {
-    if (!this.analyticsEngine) return;
-    const report = this._buildCurrentReport(false);
+  async _generateAndPreviewReport(refreshStorage = false) {
+    if (!this.analyticsEngine || this._generatingReport) return;
+    this._generatingReport = true;
+    try {
+      if (refreshStorage) {
+        await this.analyticsEngine.refreshFromStorage();
+      }
+      const report = this._buildCurrentReport(false);
+      const stats = report.detectionStatistics || {};
+      const ses = report.selectedSession || {};
+
     if (this.el.repStatus) {
-      this.el.repStatus.textContent = `Generated ${fmtTime(report.generatedAt)} (${report.detectionStatistics.totalRecordsInReport} records)`;
+      this.el.repStatus.textContent = `Preview Ready · ${stats.totalRecordsInReport ?? 0} records`;
+      this.el.repStatus.className = 'pill pill--ok';
     }
-    if (this.el.repPreview) {
-      this.el.repPreview.replaceChildren();
-      const lines = [
-        `Title: ${report.title}`,
-        `Generated: ${fmtTime(report.generatedAt)}`,
-        `Session: ${report.selectedSession?.sessionId || 'All'}`,
-        `Total Records: ${report.detectionStatistics.totalRecordsInReport} · Tracked IDs: ${report.detectionStatistics.uniqueTrackedIds} · Avg Confidence: ${
-          report.detectionStatistics.averageConfidence !== null
-            ? `${Math.round(report.detectionStatistics.averageConfidence * 100)}%`
-            : 'N/A'
-        }`,
-        `Categories: ${
-          Object.entries(report.categoryDistribution).map(([k, v]) => `${k} (${v})`).join(', ') || 'No detection data available.'
-        }`,
-        `Movement: ${
-          Object.entries(report.movementStatistics).map(([k, v]) => `${k} (${v})`).join(', ') || 'No movement data available.'
-        }`,
-        `Observable Facial Cues: ${
-          Object.entries(report.facialCueStatistics).map(([k, v]) => `${k} (${v})`).join(', ') || 'No facial cue data available.'
-        }`,
-      ];
-      for (const line of lines) {
+    if (!this.el.repPreview) return;
+
+    this.el.repPreview.className = 'report-preview-card';
+    this.el.repPreview.replaceChildren();
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'report-preview-card__head';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'report-preview-card__title';
+    titleEl.textContent = report.title;
+    const metaEl = document.createElement('span');
+    metaEl.className = 'pill pill--cyan';
+    metaEl.textContent = `${ses.sessionId || 'All Sessions'} · ${fmtTime(report.generatedAt)}`;
+    head.append(titleEl, metaEl);
+    this.el.repPreview.appendChild(head);
+
+    // 4 KPI Summary Cards
+    const grid = document.createElement('div');
+    grid.className = 'metrics-grid';
+    const kpis = [
+      ['Records in Report', String(stats.totalRecordsInReport ?? 0)],
+      ['Unique Tracked IDs', String(stats.uniqueTrackedIds ?? 0)],
+      ['Avg Confidence', stats.averageConfidence !== null && stats.averageConfidence !== undefined ? `${Math.round(stats.averageConfidence * 100)}%` : 'N/A'],
+      ['Session Duration', ses.durationSec !== undefined ? fmtDuration(ses.durationSec) : 'Multi-Session'],
+    ];
+    for (const [label, val] of kpis) {
+      const card = document.createElement('div');
+      card.className = 'metric';
+      const l = document.createElement('span');
+      l.className = 'metric__label';
+      l.textContent = label;
+      const v = document.createElement('span');
+      v.className = 'metric__value';
+      v.textContent = val;
+      card.append(l, v);
+      grid.appendChild(card);
+    }
+    this.el.repPreview.appendChild(grid);
+
+    // Helper for tagged breakdown rows
+    const appendSection = (heading, entries, emptyText, pillStyle = 'pill--muted') => {
+      const wrap = document.createElement('div');
+      const ey = document.createElement('span');
+      ey.className = 'eyebrow';
+      ey.textContent = heading;
+      wrap.appendChild(ey);
+      if (entries.length === 0) {
         const p = document.createElement('p');
         p.className = 'muted';
-        p.textContent = line;
-        this.el.repPreview.appendChild(p);
+        p.textContent = emptyText;
+        wrap.appendChild(p);
+      } else {
+        const tags = document.createElement('div');
+        tags.className = 'report-tags';
+        for (const [k, v] of entries) {
+          const pill = document.createElement('span');
+          pill.className = `pill ${pillStyle}`;
+          pill.textContent = `${k}: ${v}`;
+          tags.appendChild(pill);
+        }
+        wrap.appendChild(tags);
       }
+      this.el.repPreview.appendChild(wrap);
+    };
+
+    appendSection(
+      'Category Distribution',
+      Object.entries(report.categoryDistribution || {}).sort((a, b) => b[1] - a[1]),
+      'No detection categories recorded in this selection.',
+      'pill--cyan'
+    );
+    appendSection(
+      'Movement Statistics',
+      Object.entries(report.movementStatistics || {}),
+      'No movement tracking records in this selection.',
+      'pill--ok'
+    );
+    appendSection(
+      'Observable Facial Cues',
+      Object.entries(report.facialCueStatistics || {}),
+      'No observable facial cues recorded in this selection.',
+      'pill--warn'
+    );
+
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.style.fontSize = '0.76rem';
+    note.textContent = report.dataLimitations?.[0] || 'Actual browser-local model observations only.';
+    this.el.repPreview.appendChild(note);
+    } finally {
+      this._generatingReport = false;
     }
   }
 
