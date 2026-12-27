@@ -446,18 +446,47 @@ export class PeerTransportManager {
       const video = this.cameraManager?._videoEl;
       if (!video || !video.videoWidth || !video.videoHeight) return;
 
-      const targetW = 420;
-      const targetH = Math.max(180, Math.round((video.videoHeight / video.videoWidth) * targetW));
+      // Match the exact aspect ratio & object-fit: cover crop shown on the sender's screen
+      // so detection boxes, trails & trajectories align 1:1 with the streamed phone preview!
+      const overlay = document.getElementById('mob-cam-overlay') || document.getElementById('desk-cam-overlay');
+      const stageAspect =
+        overlay && overlay.width > 0 && overlay.height > 0
+          ? overlay.width / overlay.height
+          : video.videoWidth / video.videoHeight;
+
+      const isPortrait = stageAspect < 1;
+      const targetW = isPortrait ? 320 : 480;
+      const targetH = Math.max(180, Math.round(targetW / stageAspect));
       if (this._frameCanvas.width !== targetW || this._frameCanvas.height !== targetH) {
         this._frameCanvas.width = targetW;
         this._frameCanvas.height = targetH;
       }
       const ctx = this._frameCanvas.getContext('2d');
       if (!ctx) return;
-      ctx.drawImage(video, 0, 0, targetW, targetH);
 
-      // Composite local detection/tracking overlay if visible on sender canvas
-      const overlay = document.getElementById('mob-cam-overlay') || document.getElementById('desk-cam-overlay');
+      // Compute exact object-fit: cover source crop from raw video matching sender stage
+      const videoAspect = video.videoWidth / video.videoHeight;
+      let sx = 0;
+      let sy = 0;
+      let sw = video.videoWidth;
+      let sh = video.videoHeight;
+      if (videoAspect > stageAspect) {
+        sw = video.videoHeight * stageAspect;
+        sx = (video.videoWidth - sw) / 2;
+      } else {
+        sh = video.videoWidth / stageAspect;
+        sy = (video.videoHeight - sh) / 2;
+      }
+
+      const mirrored = video.classList?.contains('is-mirrored');
+      ctx.save();
+      if (mirrored) {
+        ctx.translate(targetW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      ctx.restore();
+
       if (overlay && overlay.width > 0 && overlay.height > 0) {
         try {
           ctx.drawImage(overlay, 0, 0, targetW, targetH);
@@ -465,11 +494,10 @@ export class PeerTransportManager {
       }
 
       try {
-        const dataUrl = this._frameCanvas.toDataURL('image/jpeg', 0.55);
-        // Guard against backpressure on slow mobile connections
+        const dataUrl = this._frameCanvas.toDataURL('image/jpeg', 0.58);
         const buffered = this._peerConn.dataChannel?.bufferedAmount || 0;
         if (buffered < 256 * 1024) {
-          this._peerConn.send(JSON.stringify({ type: 'ARCANIS_STREAM_FRAME', dataUrl, ts: Date.now() }));
+          this._peerConn.send(JSON.stringify({ type: 'ARCANIS_STREAM_FRAME', dataUrl, w: targetW, h: targetH, ts: Date.now() }));
         }
       } catch {}
     }, 160); // ~6 FPS crisp low-bandwidth live stream over encrypted P2P DataChannel
@@ -496,6 +524,13 @@ export class PeerTransportManager {
       if (c.width !== img.width || c.height !== img.height) {
         c.width = img.width;
         c.height = img.height;
+      }
+      // Dynamically match Desktop phone stage container to exact incoming phone aspect ratio (portrait or landscape)
+      const stage = c.parentElement;
+      if (stage && img.width > 0 && img.height > 0) {
+        const portrait = img.height > img.width;
+        stage.classList.toggle('cam-stage--portrait', portrait);
+        stage.style.aspectRatio = `${img.width} / ${img.height}`;
       }
       const ctx = c.getContext('2d');
       if (ctx) ctx.drawImage(img, 0, 0, c.width, c.height);
@@ -873,6 +908,11 @@ export class PeerTransportManager {
       if (this._remoteCanvasEl) {
         const ctx = this._remoteCanvasEl.getContext?.('2d');
         if (ctx) ctx.clearRect(0, 0, this._remoteCanvasEl.width, this._remoteCanvasEl.height);
+        const stg = this._remoteCanvasEl.parentElement;
+        if (stg) {
+          stg.classList.remove('cam-stage--portrait');
+          stg.style.aspectRatio = '';
+        }
       }
       this._publishTransportState();
       return;

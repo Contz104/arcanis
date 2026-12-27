@@ -234,12 +234,12 @@
                 <span id="desk-phone-status-badge" class="pill pill--muted">DISCONNECTED</span>
               </div>
 
-              <div class="cam-stage">
+              <div id="desk-phone-stage" class="cam-stage cam-stage--phone">
                 <span id="desk-phone-stream-badge" class="cam-live-badge" hidden>
                   <span class="cam-live-dot" aria-hidden="true"></span> REMOTE LIVE
                 </span>
-                <video id="desk-phone-video" class="cam-video" autoplay muted playsinline></video>
-                <canvas id="desk-phone-canvas" class="cam-video" aria-label="Live smartphone camera feed" hidden></canvas>
+                <video id="desk-phone-video" class="cam-video--contain" autoplay muted playsinline></video>
+                <canvas id="desk-phone-canvas" class="cam-video--contain" aria-label="Live smartphone camera feed" hidden></canvas>
                 <div id="desk-phone-empty" class="cam-empty">
                   <strong>No Smartphone Stream Connected</strong>
                   <p class="muted">Pair your phone in <strong>Devices &amp; Sync</strong>, start your phone camera, then tap <strong>Stream to Desktop</strong> on your phone to view its live camera + overlays here.</p>

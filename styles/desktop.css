@@ -387,6 +387,28 @@
   display: block;
 }
 
+.cam-stage--phone {
+  margin: 0 auto;
+  max-height: 540px;
+}
+
+.cam-stage--phone.cam-stage--portrait {
+  width: auto;
+  max-width: 100%;
+  height: 480px;
+  border-color: var(--border-gold);
+  border-radius: 16px;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.14);
+}
+
+.cam-video--contain {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #070710;
+}
+
 .cam-video.is-mirrored {
   transform: scaleX(-1);
 }
