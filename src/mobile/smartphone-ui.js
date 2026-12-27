@@ -316,11 +316,17 @@ export class SmartphoneUI {
     });
 
     // Mobile Phase 06 Devices, QR Pairing & Sync Controls
-    this.el.devBtnGenQr?.addEventListener('click', () => {
+    this.el.devBtnGenQr?.addEventListener('click', async () => {
       const ses = this.deviceRegistry?.createPairingSession();
       if (ses && this.el.devQrCanvas) {
-        renderQRToCanvas(this.el.devQrCanvas, ses.qrUrl, { pixelSize: 200 });
+        renderQRToCanvas(this.el.devQrCanvas, ses.qrUrl, { pixelSize: 220 });
         this._lastMobQrUrl = ses.qrUrl;
+        if (this.el.devFeedback) {
+          this.el.devFeedback.hidden = false;
+          this.el.devFeedback.className = 'cam-info-box';
+          this.el.devFeedback.textContent = 'QR ready! Listening via WebRTC P2P…';
+        }
+        await this.peerTransport?.hostPairingPeer(ses.token);
       }
     });
     this.el.devBtnCopyQr?.addEventListener('click', async () => {
@@ -575,7 +581,7 @@ export class SmartphoneUI {
       renderQRToCanvas(this.el.devQrCanvas, mobSes.qrUrl, { pixelSize: 200 });
       this._lastMobQrUrl = mobSes.qrUrl;
     }
-    const canMobStream = Boolean(state.camera?.active && sync.transportMode?.startsWith('webrtc') && !sync.outgoingStreamActive);
+    const canMobStream = Boolean(state.camera?.active && sync.transportConnected && sync.transportMode?.startsWith('webrtc') && !sync.outgoingStreamActive);
     if (this.el.devBtnStreamStart) this.el.devBtnStreamStart.disabled = !canMobStream;
     if (this.el.devBtnStreamStop) this.el.devBtnStreamStop.disabled = !sync.outgoingStreamActive;
     if (this.el.devPeersList && this.el.devPeersEmpty) {
@@ -599,9 +605,27 @@ export class SmartphoneUI {
       confirmLabel: 'Approve Pairing',
       onConfirm: async () => {
         const res = await this.deviceRegistry?.confirmPairing(request, { confirmed: true });
+        if (!res?.ok) {
+          if (this.el.devFeedback) {
+            this.el.devFeedback.hidden = false;
+            this.el.devFeedback.className = 'cam-error-box';
+            this.el.devFeedback.textContent = res?.error || 'Pairing failed.';
+          }
+          return;
+        }
+        this.navigate('devices');
         if (this.el.devFeedback) {
           this.el.devFeedback.hidden = false;
-          this.el.devFeedback.textContent = res?.ok ? `Paired with ${res.device.deviceName}.` : res?.error || '';
+          this.el.devFeedback.className = 'cam-info-box';
+          this.el.devFeedback.textContent = `Connecting to ${res.device.deviceName} via WebRTC P2P…`;
+        }
+        const connRes = await this.peerTransport?.connectToPairingPeer(request.token);
+        if (this.el.devFeedback) {
+          this.el.devFeedback.hidden = false;
+          this.el.devFeedback.className = connRes?.ok ? 'cam-info-box' : 'cam-error-box';
+          this.el.devFeedback.textContent = connRes?.ok
+            ? `Connected live to ${res.device.deviceName}! Metadata sync is active.`
+            : `Paired locally, but could not reach host (${connRes?.error || 'make sure Desktop QR tab is open'}).`;
         }
       },
     });

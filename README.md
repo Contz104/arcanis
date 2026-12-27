@@ -1,4 +1,4 @@
-# ARCANIS — The Arcane Vision Engine (`v1.0.2`)
+# ARCANIS — The Arcane Vision Engine (`v1.0.3`)
 
 > ***See Beyond the Visible.***  
 > **AI Computer Vision & Detection Analytics Platform (PWA)**  

@@ -11,9 +11,9 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '1.0.2',
-  PHASE: 'Release v1.0.2 — Starless UI Controls & Report Preview',
-  MILESTONE: 'v1.0.2 Full System Release (Phases 01–07 Complete)',
+  VERSION: '1.0.3',
+  PHASE: 'Release v1.0.3 — Scannable QR Fix & Automatic PeerJS WebRTC Pairing',
+  MILESTONE: 'v1.0.3 Full System Release (Phases 01–07 Complete)',
 });
 
 export const CORE_PIPELINE = Object.freeze([

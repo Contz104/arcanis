@@ -4,6 +4,11 @@ All notable changes to **ARCANIS — The Arcane Vision Engine** by **Starless St
 
 ---
 
+## [1.0.3] — Scannable ISO-18004 QR Fix & Automatic PeerJS WebRTC Pairing (2026-12-27)
+### Fixed
+- **QR Code Scannability (`qr-encoder.js`):** Fixed alignment-pattern overlap bug on Versions 7–10 where edge alignment patterns on timing row/column 6 were skipped, verified 100% decodable against independent `jsQR` decoder across Versions 3–10, shortened pairing token for larger modules, and rendered high-contrast `#000000` on `#FFFFFF` with `image-rendering: pixelated`.
+- **Automatic Phone ↔ Desktop Detection & Sync (`peer-transport.js`, `device-registry.js`):** Integrated free open-source MIT PeerJS (`0.peerjs.com` WebRTC signaling) so generating a QR code on Desktop automatically opens a temporary WebRTC listener (`arcanis-p-<token>`), and approving the scanned QR link on Phone automatically establishes a live WebRTC DataChannel, registers the Phone on Desktop immediately, syncs live detection metadata, and unlocks 1-tap opt-in live Smartphone Camera streaming without manual SDP copy-paste.
+
 ## [1.0.2] — Starless Studio UI Controls & Rich Report Preview (2026-12-27)
 ### Improved
 - **Starless Studio Checkboxes:** Custom arcane dark checkboxes with glowing Gold → Mystic Purple gradient fill and obsidian tick (`styles/base.css`).

@@ -53,8 +53,8 @@ async function listJsFiles(dir) {
   return out;
 }
 
-test('1. Release & PWA Integrity: v1.0.2, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
-  assert.equal(APP_INFO.VERSION, '1.0.2');
+test('1. Release & PWA Integrity: v1.0.3, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
+  assert.equal(APP_INFO.VERSION, '1.0.3');
   assert.equal(ROADMAP_PHASES.length, 7);
   for (const phase of ROADMAP_PHASES) {
     for (const ms of phase.milestones) {
@@ -112,9 +112,9 @@ test('1. Release & PWA Integrity: v1.0.2, all 7 phases READY, 12 docs, valid man
     }
   }
 
-  // Verify Service Worker v1.0.2-release & 72/72 static precached assets return HTTP 200
+  // Verify Service Worker v1.0.3-release & 72/72 static precached assets return HTTP 200
   const swText = await fs.readFile(path.join(ROOT, 'service-worker.js'), 'utf8');
-  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.2-release'/);
+  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.3-release'/);
   assert.match(swText, /MODEL_CACHE\s*=\s*'arcanis-models-v1'/);
   const block = swText.match(/const STATIC_ASSETS = \[([\s\S]*?)\];/);
   assert.ok(block);
@@ -341,5 +341,101 @@ test('4. Full End-to-End 7-Phase Integration: all 25 modules operating together 
     assert.equal(activeTracks.size, 0);
   } finally {
     app.destroy();
+  }
+});
+
+test('5. Automatic Phone <-> Desktop PeerJS WebRTC Handshake & Live Detection Sync', async () => {
+  // In-memory simulated PeerJS broker linking Desktop & Phone apps automatically
+  const registry = new Map();
+  const makeMockPeerCtor = () =>
+    class MockPeer {
+      constructor(id) {
+        this.id = id;
+        this._handlers = new Map();
+        registry.set(id, this);
+        setTimeout(() => this._emit('open', id), 5);
+      }
+      on(ev, fn) {
+        if (!this._handlers.has(ev)) this._handlers.set(ev, []);
+        this._handlers.get(ev).push(fn);
+      }
+      _emit(ev, ...args) {
+        for (const fn of this._handlers.get(ev) || []) fn(...args);
+      }
+      connect(targetId) {
+        const makeConn = (peerId) => {
+          const h = new Map();
+          return {
+            peer: peerId,
+            open: false,
+            on(ev, fn) { if (!h.has(ev)) h.set(ev, []); h.get(ev).push(fn); },
+            _emit(ev, ...a) { for (const fn of h.get(ev) || []) fn(...a); },
+            send(d) { this._other?._emit('data', d); },
+            close() { this.open = false; },
+          };
+        };
+        const c1 = makeConn(targetId);
+        const c2 = makeConn(this.id);
+        c1._other = c2;
+        c2._other = c1;
+        setTimeout(() => {
+          const target = registry.get(targetId);
+          target?._emit('connection', c2);
+          c1.open = true;
+          c2.open = true;
+          c2._emit('open');
+          c1._emit('open');
+        }, 10);
+        return c1;
+      }
+      destroy() { registry.delete(this.id); }
+    };
+
+  const peerJsLoader = async () => makeMockPeerCtor();
+  const deskApp = new ArcanisApp({ registerSw: false, silentConsole: true, peerJsLoader });
+  const phoneApp = new ArcanisApp({ registerSw: false, silentConsole: true, peerJsLoader });
+  await deskApp.init();
+  await phoneApp.init();
+
+  try {
+    await phoneApp.deviceRegistry.renameLocalDevice('Contz Android Phone');
+    // 1. Desktop generates QR & opens WebRTC listener
+    const ses = deskApp.deviceRegistry.createPairingSession();
+    const hostRes = await deskApp.peerTransport.hostPairingPeer(ses.token);
+    assert.equal(hostRes.ok, true);
+
+    // 2. Phone parses QR URL, approves pairing & connects automatically via PeerJS WebRTC
+    const parsed = phoneApp.deviceRegistry.parsePairingInput(ses.qrUrl);
+    assert.equal(parsed.ok, true);
+    await phoneApp.deviceRegistry.confirmPairing(parsed.request, { confirmed: true });
+    const joinRes = await phoneApp.peerTransport.connectToPairingPeer(ses.token);
+    assert.equal(joinRes.ok, true);
+
+    // Wait briefly for ARCANIS_PAIR_ACCEPT handshake to reach Desktop
+    await new Promise((r) => setTimeout(r, 40));
+
+    // 3. Desktop AUTOMATICALLY detected & registered the Smartphone!
+    const deskPeers = deskApp.deviceRegistry.getPairedDevices();
+    assert.equal(deskPeers.length, 1, 'Desktop must automatically detect & register approved smartphone');
+    assert.equal(deskPeers[0].deviceName, 'Contz Android Phone');
+    assert.equal(deskApp.peerTransport.isConnected(), true);
+
+    // 4. Phone sends detection metadata -> arrives live on Desktop!
+    await phoneApp.syncManager.enqueueOrSend('DETECTION_METADATA', {
+      recordId: 'LIVE-PHONE-001',
+      sessionId: 'SES-PHONE-AUTO',
+      deviceId: phoneApp.deviceRegistry.getLocalDevice().deviceId,
+      cameraSource: 'Smartphone Rear Camera',
+      category: 'person',
+      confidence: 0.94,
+      timestamp: new Date().toISOString(),
+    });
+    await new Promise((r) => setTimeout(r, 40));
+    const synced = await deskApp.storageManager.get(DB_CONFIG.STORES.DETECTION_RECORDS, 'LIVE-PHONE-001');
+    assert.ok(synced, 'Desktop received live detection metadata automatically from phone');
+    assert.equal(synced.category, 'person');
+  } finally {
+    deskApp.destroy();
+    phoneApp.destroy();
   }
 });

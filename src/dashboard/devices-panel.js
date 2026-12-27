@@ -179,13 +179,19 @@ export class DevicesPanelController {
       await this.deviceRegistry?.renameLocalDevice(name);
     });
 
-    this.el.btnGenQr?.addEventListener('click', () => {
+    this.el.btnGenQr?.addEventListener('click', async () => {
       const wsUrl = this.el.wsUrlInput?.value?.trim() || '';
       const ses = this.deviceRegistry?.createPairingSession({ signalingUrl: wsUrl });
       if (ses && this.el.qrCanvas) {
-        renderQRToCanvas(this.el.qrCanvas, ses.qrUrl, { pixelSize: 220 });
+        renderQRToCanvas(this.el.qrCanvas, ses.qrUrl, { pixelSize: 240 });
         this._lastQrUrl = ses.qrUrl;
-        this._setPairFeedback('Temporary QR code generated (valid 5 minutes).', false);
+        this._setPairFeedback('QR ready! Opening automatic WebRTC listener for smartphone…', false);
+        const hostRes = await this.peerTransport?.hostPairingPeer(ses.token);
+        if (hostRes?.ok) {
+          this._setPairFeedback('QR ready & WebRTC listener active! Scan with your phone camera and approve pairing.', false);
+        } else {
+          this._setPairFeedback(`QR ready (offline/manual fallback: ${hostRes?.error || 'signaling unavailable'}).`, false);
+        }
       }
     });
 
@@ -348,12 +354,22 @@ export class DevicesPanelController {
   _promptConfirmPairing(request) {
     this.modal.open({
       title: 'Confirm Temporary Device Pairing',
-      message: `Pair with "${request.deviceName}" (${request.deviceType}, Code ${request.code})? Pairing enables metadata sync only and NEVER activates your camera automatically.`,
+      message: `Pair with "${request.deviceName}" (${request.deviceType}, Code ${request.code})? Pairing enables real-time metadata sync via WebRTC P2P and NEVER activates your camera automatically.`,
       confirmLabel: 'Approve Pairing',
       onConfirm: async () => {
         const res = await this.deviceRegistry?.confirmPairing(request, { confirmed: true });
         if (res?.ok && this.el.pairInput) this.el.pairInput.value = '';
-        this._setPairFeedback(res?.ok ? `Paired with ${res.device.deviceName}.` : res?.error || '');
+        if (!res?.ok) {
+          this._setPairFeedback(res?.error || 'Pairing failed.', true);
+          return;
+        }
+        this._setPairFeedback(`Approved! Connecting to ${res.device.deviceName} via WebRTC P2P…`, false);
+        const connRes = await this.peerTransport?.connectToPairingPeer(request.token);
+        if (connRes?.ok) {
+          this._setPairFeedback(`Paired & connected live to ${res.device.deviceName}!`, false);
+        } else {
+          this._setPairFeedback(`Paired locally. Could not reach host live (${connRes?.error || 'host QR closed'}).`, true);
+        }
       },
     });
   }
@@ -462,7 +478,7 @@ export class DevicesPanelController {
       this.el.phoneQuality.textContent = q.rttMs !== null && q.rttMs !== undefined ? `${q.state} (${q.rttMs}ms RTT)` : q.state || 'Idle';
     }
 
-    const canStream = Boolean(state.camera?.active && sync.transportMode?.startsWith('webrtc') && !sendingStream);
+    const canStream = Boolean(state.camera?.active && sync.transportConnected && sync.transportMode?.startsWith('webrtc') && !sendingStream);
     if (this.el.camBtnStreamStart) this.el.camBtnStreamStart.disabled = !canStream;
     if (this.el.camBtnStreamStop) this.el.camBtnStreamStop.disabled = !sendingStream;
     if (this.el.btnStreamStart) this.el.btnStreamStart.disabled = !canStream;

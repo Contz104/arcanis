@@ -189,7 +189,7 @@ export class DeviceRegistry {
   createPairingSession({ baseUrl = null, signalingUrl = '', ttlMs = PAIRING_TTL_MS } = {}) {
     const now = Date.now();
     const expiresAt = now + Math.max(15000, Math.min(15 * 60 * 1000, Number(ttlMs || PAIRING_TTL_MS)));
-    const token = randomHex(12); // 96-bit temporary session token (compact for fast QR scan)
+    const token = randomHex(8); // 64-bit random 5-min session token (keeps QR compact Version 6-7 for fast scanning)
     const code = randomShortCode();
 
     const payload = {
@@ -197,7 +197,7 @@ export class DeviceRegistry {
       t: token,
       c: code,
       id: this._localDevice.deviceId,
-      n: this._localDevice.deviceName.slice(0, 28),
+      n: this._localDevice.deviceName.slice(0, 20),
       r: this._localDevice.deviceType === 'Smartphone' ? 'M' : 'D',
       e: expiresAt,
     };
@@ -337,6 +337,49 @@ export class DeviceRegistry {
     this._publishState();
     this.eventBus.emit(EVENTS.DEVICE_CONNECTED, { device: record });
     this.logger?.info('Devices', `Paired with ${record.deviceName} (${record.deviceType}). Camera streaming remains opt-in.`);
+    return { ok: true, device: record };
+  }
+
+  /**
+   * Host-side automatic handshake completion when a remote smartphone scans our active QR
+   * and sends back a validated ARCANIS_PAIR_ACCEPT with our temporary 5-minute token.
+   */
+  async acceptRemotePeerHandshake(remoteDevice, token) {
+    const active = this.getActivePairingSession();
+    if (!active || active.token !== token) {
+      return { ok: false, error: 'Pairing token does not match any active session or has expired.' };
+    }
+    if (this._revokedTokens.has(token)) {
+      return { ok: false, error: 'Pairing token was revoked.' };
+    }
+    if (!remoteDevice?.deviceId || remoteDevice.deviceId === this._localDevice?.deviceId) {
+      return { ok: false, error: 'Invalid remote device identity.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const record = {
+      ...createDeviceRecord({
+        deviceId: sanitizeText(remoteDevice.deviceId, 64),
+        deviceName: sanitizeText(remoteDevice.deviceName || 'ARCANIS Peer', 64),
+        deviceType: remoteDevice.deviceType === 'Smartphone' ? 'Smartphone' : 'Desktop',
+        connectionStatus: SYNC_STATES.CONNECTED,
+        lastSeen: nowIso,
+        capabilities: { metadataSync: true, remoteCameraAutoActivate: false },
+      }),
+      browserInfo: sanitizeText(remoteDevice.browserInfo || 'Paired via QR WebRTC', 64),
+      pairedAt: nowIso,
+      pairingToken: token,
+      revoked: false,
+    };
+
+    this._peers.set(record.deviceId, record);
+    if (this.storageManager) {
+      await this.storageManager.put(DB_CONFIG.STORES.DEVICE_RECORDS, record);
+    }
+
+    this._publishState();
+    this.eventBus.emit(EVENTS.DEVICE_CONNECTED, { device: record, via: 'webrtc-peerjs' });
+    this.logger?.info('Devices', `Remote device "${record.deviceName}" paired & connected automatically.`);
     return { ok: true, device: record };
   }
 

@@ -240,6 +240,7 @@ export class ArcanisApp {
       logger: this.logger,
       rtcFactory: options.rtcFactory || null,
       wsFactory: options.wsFactory || null,
+      peerJsLoader: options.peerJsLoader || null,
     });
     this.syncManager = new SynchronizationManager({
       deviceRegistry: this.deviceRegistry,

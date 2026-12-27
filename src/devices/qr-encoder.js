@@ -203,11 +203,16 @@ export function generateQRMatrix(text) {
     setFn(i, 6, i % 2 === 0);
   }
 
-  // Alignment patterns
+  // Alignment patterns (skip ONLY the 3 corners overlapping Finder patterns;
+  // edge alignment centers on row 6 / col 6 intentionally overlap timing patterns!)
   const align = VERSION_SPECS[version][7];
   for (const r of align) {
     for (const c of align) {
-      if (isFunction[r][c]) continue;
+      const overlapsFinder =
+        (r <= 8 && c <= 8) ||
+        (r <= 8 && c >= size - 9) ||
+        (r >= size - 9 && c <= 8);
+      if (overlapsFinder) continue;
       for (let dr = -2; dr <= 2; dr++) {
         for (let dc = -2; dc <= 2; dc++) {
           const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
@@ -285,16 +290,19 @@ export function generateQRMatrix(text) {
 /**
  * Render a high-contrast scannable QR Code onto a Canvas 2D element (with 4-module quiet zone).
  */
-export function renderQRToCanvas(canvas, text, { pixelSize = 220, darkColor = '#0B0B16', lightColor = '#FFFFFF' } = {}) {
+export function renderQRToCanvas(canvas, text, { pixelSize = 240, darkColor = '#000000', lightColor = '#FFFFFF' } = {}) {
   const qr = generateQRMatrix(text);
   if (!canvas || typeof canvas.getContext !== 'function') return qr;
 
   const quiet = 4;
   const totalMods = qr.size + quiet * 2;
-  const scale = Math.max(2, Math.floor(pixelSize / totalMods));
+  const scale = Math.max(4, Math.floor(pixelSize / totalMods));
   const dim = totalMods * scale;
   canvas.width = dim;
   canvas.height = dim;
+  if (canvas.style) {
+    canvas.style.imageRendering = 'pixelated';
+  }
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return qr;

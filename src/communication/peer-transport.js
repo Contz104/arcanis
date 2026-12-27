@@ -56,6 +56,7 @@ export class PeerTransportManager {
     logger = null,
     rtcFactory = null,
     wsFactory = null,
+    peerJsLoader = null,
   }) {
     this.deviceRegistry = deviceRegistry;
     this.cameraManager = cameraManager;
@@ -64,6 +65,7 @@ export class PeerTransportManager {
     this.logger = logger;
     this._rtcFactory = rtcFactory;
     this._wsFactory = wsFactory;
+    this._peerJsLoader = typeof peerJsLoader === 'function' ? peerJsLoader : null;
 
     /** @type {RTCPeerConnection | null} */
     this._pc = null;
@@ -73,8 +75,15 @@ export class PeerTransportManager {
     this._ws = null;
     /** @type {BroadcastChannel | null} */
     this._bc = null;
+    /** @type {object | null} */
+    this._peer = null;
+    /** @type {object | null} */
+    this._peerConn = null;
+    /** @type {object | null} */
+    this._mediaCall = null;
+    this._remotePeerId = null;
 
-    this._mode = 'disconnected'; // 'disconnected' | 'broadcast-local' | 'webrtc-manual' | 'webrtc-ws'
+    this._mode = 'disconnected'; // 'disconnected' | 'broadcast-local' | 'webrtc-peerjs' | 'webrtc-manual' | 'webrtc-ws'
     this._signalingUrl = '';
     this._outgoingStreamActive = false;
     this._outgoingSenders = [];
@@ -131,10 +140,11 @@ export class PeerTransportManager {
   }
 
   isConnected() {
+    const peerOpen = Boolean(this._peerConn && this._peerConn.open);
     const dcOpen = this._dc && this._dc.readyState === 'open';
     const wsOpen = this._ws && this._ws.readyState === 1;
     const bcReady = this._mode === 'broadcast-local' && Boolean(this._bc);
-    return Boolean(dcOpen || wsOpen || bcReady);
+    return Boolean(peerOpen || dcOpen || wsOpen || bcReady);
   }
 
   getTransportStatus() {
@@ -146,6 +156,255 @@ export class PeerTransportManager {
       incomingStreamActive: Boolean(this._remoteStream),
       quality: { ...this._quality },
     };
+  }
+
+  /**
+   * Load free open-source PeerJS (MIT) runtime on demand for automatic P2P WebRTC signaling.
+   */
+  async _loadPeerConstructor() {
+    if (this._peerJsLoader) return this._peerJsLoader();
+    const mod = await import('https://esm.sh/peerjs@1.5.4');
+    return mod.Peer || mod.default?.Peer || mod.default;
+  }
+
+  /**
+   * Desktop/Host side: Automatically listen on a temporary PeerJS WebRTC ID (`arcanis-p-<token>`)
+   * whenever a QR pairing session is created so a scanning phone connects automatically!
+   */
+  async hostPairingPeer(token) {
+    if (!token) return { ok: false, error: 'Missing pairing token.' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { ok: false, error: 'Offline — automatic WebRTC signaling unavailable.' };
+    }
+
+    this._closePeerJs();
+    this._mode = 'webrtc-peerjs';
+    this._quality = { state: 'Listening for QR Scan…', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+    this._publishTransportState();
+
+    try {
+      const PeerCtor = await this._loadPeerConstructor();
+      const hostPeerId = `arcanis-p-${token}`;
+      const peer = new PeerCtor(hostPeerId, {
+        config: { iceServers: DEFAULT_ICE_SERVERS },
+      });
+      this._peer = peer;
+
+      return await new Promise((resolve) => {
+        let settled = false;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          resolve(res);
+        };
+        const timer = setTimeout(() => {
+          finish({ ok: false, error: 'Signaling server timeout — use Manual WebRTC SDP or Local Tab Sync.' });
+        }, 9000);
+
+        peer.on('open', (id) => {
+          clearTimeout(timer);
+          this._quality = { state: 'Waiting for Peer Scan (WebRTC Ready)', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+          this._publishTransportState();
+          this.logger?.info('Transport', `WebRTC pairing listener ready (${id}).`);
+          finish({ ok: true, peerId: id });
+        });
+
+        peer.on('connection', (conn) => {
+          this._bindPeerJsConnection(conn, { expectedToken: token });
+        });
+
+        peer.on('call', (call) => {
+          // Receive opt-in live camera stream from connected peer (never activates local camera)
+          this._mediaCall = call;
+          call.answer();
+          call.on('stream', (remoteStream) => {
+            this._remoteStream = remoteStream;
+            if (this._remoteVideoEl) {
+              this._remoteVideoEl.srcObject = remoteStream;
+              if (typeof this._remoteVideoEl.play === 'function') {
+                void this._remoteVideoEl.play().catch(() => {});
+              }
+            }
+            this._publishTransportState();
+            this.logger?.info('Streaming', 'Receiving live opt-in camera stream from paired smartphone.');
+          });
+          call.on('close', () => {
+            this._remoteStream = null;
+            if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+            this._publishTransportState();
+          });
+        });
+
+        peer.on('error', (err) => {
+          clearTimeout(timer);
+          this._quality = { state: `Signaling Error (${err?.type || 'network'})`, rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+          this._publishTransportState();
+          finish({ ok: false, error: err?.message || 'PeerJS signaling error.' });
+        });
+      });
+    } catch (err) {
+      this._quality = { state: 'Signaling Unavailable', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+      return { ok: false, error: err?.message || 'Could not load PeerJS signaling runtime.' };
+    }
+  }
+
+  /**
+   * Smartphone/Joiner side: Automatically connect via WebRTC DataChannel to the hosting Desktop
+   * as soon as the user taps "Approve Pairing" on a scanned QR link!
+   */
+  async connectToPairingPeer(token) {
+    if (!token) return { ok: false, error: 'Missing pairing token.' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { ok: false, error: 'Browser is offline — metadata will stay queued until online.' };
+    }
+
+    this._closePeerJs();
+    this._mode = 'webrtc-peerjs';
+    const targetPeerId = `arcanis-p-${token}`;
+    this._remotePeerId = targetPeerId;
+    this._quality = { state: 'Connecting to Host via WebRTC…', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+    this._publishTransportState();
+
+    try {
+      const PeerCtor = await this._loadPeerConstructor();
+      const localId = this.deviceRegistry.getLocalDevice()?.deviceId || 'peer';
+      const clientPeerId = `arcanis-c-${localId.toLowerCase().replace(/[^a-z0-9]/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
+      const peer = new PeerCtor(clientPeerId, {
+        config: { iceServers: DEFAULT_ICE_SERVERS },
+      });
+      this._peer = peer;
+
+      return await new Promise((resolve) => {
+        let settled = false;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          resolve(res);
+        };
+        const timer = setTimeout(() => {
+          finish({ ok: false, error: 'Could not reach host device — make sure Desktop still has QR pairing open.' });
+        }, 12000);
+
+        peer.on('open', () => {
+          const conn = peer.connect(targetPeerId, { reliable: true });
+          this._bindPeerJsConnection(conn, {
+            onOpenCallback: () => {
+              clearTimeout(timer);
+              // Immediately announce approved pairing to Desktop so Desktop detects this phone!
+              const handshake = {
+                type: 'ARCANIS_PAIR_ACCEPT',
+                token,
+                device: this.deviceRegistry.getLocalDevice(),
+                sentAt: new Date().toISOString(),
+              };
+              conn.send(JSON.stringify(handshake));
+              this.logger?.info('Transport', 'Connected to host via WebRTC DataChannel; sent pairing acceptance.');
+              finish({ ok: true, connected: true, targetPeerId });
+            },
+          });
+        });
+
+        peer.on('call', (call) => {
+          this._mediaCall = call;
+          call.answer();
+          call.on('stream', (remoteStream) => {
+            this._remoteStream = remoteStream;
+            if (this._remoteVideoEl) {
+              this._remoteVideoEl.srcObject = remoteStream;
+              if (typeof this._remoteVideoEl.play === 'function') void this._remoteVideoEl.play().catch(() => {});
+            }
+            this._publishTransportState();
+          });
+        });
+
+        peer.on('error', (err) => {
+          clearTimeout(timer);
+          this._quality = { state: `Connection Failed (${err?.type || 'network'})`, rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+          this._publishTransportState();
+          finish({ ok: false, error: err?.message || 'WebRTC peer connection failed.' });
+        });
+      });
+    } catch (err) {
+      this._quality = { state: 'Signaling Unavailable', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+      return { ok: false, error: err?.message || 'Could not initialize PeerJS WebRTC connection.' };
+    }
+  }
+
+  _bindPeerJsConnection(conn, { expectedToken = null, onOpenCallback = null } = {}) {
+    if (!conn) return;
+    this._peerConn = conn;
+    this._remotePeerId = conn.peer || this._remotePeerId;
+
+    conn.on('open', () => {
+      this._quality = { state: 'Connected (WebRTC P2P)', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+      if (typeof onOpenCallback === 'function') onOpenCallback();
+    });
+
+    conn.on('data', (raw) => {
+      try {
+        const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (msg?.type === 'ARCANIS_PAIR_ACCEPT' && expectedToken) {
+          void (async () => {
+            const res = await this.deviceRegistry.acceptRemotePeerHandshake(msg.device, msg.token);
+            if (res.ok) {
+              this._remotePeerId = conn.peer || this._remotePeerId;
+              conn.send(
+                JSON.stringify({
+                  type: 'ARCANIS_PAIR_CONFIRMED',
+                  device: this.deviceRegistry.getLocalDevice(),
+                  confirmedAt: new Date().toISOString(),
+                })
+              );
+              this._publishTransportState();
+            }
+          })();
+          return;
+        }
+        if (msg?.type === 'ARCANIS_PAIR_CONFIRMED') {
+          if (msg.device?.deviceId) {
+            void this.deviceRegistry.setPeerStatus(msg.device.deviceId, SYNC_STATES.CONNECTED);
+          }
+          this.eventBus.emit(EVENTS.DEVICE_CONNECTED, { device: msg.device, via: 'webrtc-peerjs' });
+          this._publishTransportState();
+          return;
+        }
+        this._handleIncomingRaw(msg, 'webrtc-peerjs');
+      } catch {
+        // Ignore malformed packet
+      }
+    });
+
+    conn.on('close', () => {
+      this._peerConn = null;
+      this._remoteStream = null;
+      if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+      this._quality = { state: 'Disconnected', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+    });
+
+    conn.on('error', () => {
+      this._quality = { state: 'Connection Interrupted', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+    });
+  }
+
+  _closePeerJs() {
+    if (this._mediaCall) {
+      try { this._mediaCall.close(); } catch {}
+      this._mediaCall = null;
+    }
+    if (this._peerConn) {
+      try { this._peerConn.close(); } catch {}
+      this._peerConn = null;
+    }
+    if (this._peer) {
+      try { this._peer.destroy(); } catch {}
+      this._peer = null;
+    }
+    this._remotePeerId = null;
   }
 
   /**
@@ -309,6 +568,16 @@ export class PeerTransportManager {
     if (!this.cameraManager.isActive() || !this.cameraManager._stream) {
       return { ok: false, error: 'Start your local camera first before streaming to a paired device.' };
     }
+
+    // PeerJS WebRTC live stream path
+    if (this._mode === 'webrtc-peerjs' && this._peer && this._remotePeerId && this._peerConn?.open) {
+      this._mediaCall = this._peer.call(this._remotePeerId, this.cameraManager._stream);
+      this._outgoingStreamActive = true;
+      this.logger?.info('Streaming', 'Opt-in live camera stream started over WebRTC P2P (no recording).');
+      this._publishTransportState();
+      return { ok: true, streaming: true };
+    }
+
     if (!this._pc) {
       return { ok: false, error: 'Establish a WebRTC peer connection first to stream live video.' };
     }
@@ -320,6 +589,10 @@ export class PeerTransportManager {
   }
 
   stopOutgoingStream(reason = 'user') {
+    if (this._mediaCall) {
+      try { this._mediaCall.close(); } catch {}
+      this._mediaCall = null;
+    }
     if (this._pc) {
       for (const sender of this._outgoingSenders) {
         try {
@@ -351,6 +624,10 @@ export class PeerTransportManager {
     };
     const serialized = JSON.stringify(envelope);
 
+    if (this._peerConn && this._peerConn.open) {
+      this._peerConn.send(serialized);
+      return { ok: true, via: 'webrtc-peerjs' };
+    }
     if (this._dc && this._dc.readyState === 'open') {
       this._dc.send(serialized);
       return { ok: true, via: 'webrtc-datachannel' };
@@ -368,6 +645,7 @@ export class PeerTransportManager {
 
   disconnectAll(reason = 'user') {
     this.stopOutgoingStream(reason);
+    this._closePeerJs();
     this._closePeerConnection();
     if (this._ws) {
       try { this._ws.close(); } catch {}
