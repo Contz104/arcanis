@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v2.2.0-p3 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v2.3.0-p4 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">Phase 03 · Facial Feature Detection</span>
+          <span class="eyebrow">Phase 04 · Tracking &amp; Movement Analysis</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -512,6 +512,74 @@
           </div>
         </section>
 
+        <!-- 3C. TRACKING & MOVEMENT ANALYSIS (PHASE 04 COMPLETE — MILESTONES 01–04) -->
+        <section class="desk-view" data-desk-view="tracking" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 04 · Milestones 01–04 — Session-Local Tracking &amp; Prediction</span>
+                <h3 class="panel__title">Object Tracking, Movement Analysis &amp; Short-Term Trajectory</h3>
+              </div>
+              <span id="desk-trk-status" class="pill pill--muted">Standby</span>
+            </div>
+
+            <p class="muted">
+              Assigns temporary session-local Tracking IDs (<code>TRK-XXXX</code>) using IoU, proximity, and category matching. Movement rates are uncalibrated image-space estimates (<code>px/s</code>), and trajectory projections are short-term image-space estimates only — never destination, intent, or biometric identity.
+            </p>
+
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric__label">Active Tracked</span><span id="desk-trk-active" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Currently Moving</span><span id="desk-trk-moving" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Stationary</span><span id="desk-trk-stationary" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Temporarily Lost</span><span id="desk-trk-lost" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Predictions Available</span><span id="desk-trk-pred-avail" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Uncertain Predictions</span><span id="desk-trk-pred-uncertain" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Expired Tracks</span><span id="desk-trk-expired" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Tracking Session</span><span id="desk-trk-session" class="metric__value">None</span></div>
+            </div>
+
+            <div class="controls-row" style="font-size: 0.85rem;">
+              <label><input id="desk-trk-opt-enabled" type="checkbox" checked> Enable Tracking</label>
+              <label><input id="desk-trk-opt-movement" type="checkbox" checked> Enable Movement Analysis</label>
+              <label><input id="desk-trk-opt-prediction" type="checkbox" checked> Enable Prediction</label>
+              <label><input id="desk-trk-opt-trails" type="checkbox" checked> Show Movement Trails</label>
+              <label><input id="desk-trk-opt-pred-lines" type="checkbox" checked> Show Predicted Trajectories</label>
+              <label><input id="desk-trk-opt-arrows" type="checkbox" checked> Show Direction Arrows</label>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Prediction Horizon: <strong id="desk-trk-horizon-val">1.2s</strong></span>
+                <input id="desk-trk-horizon" type="range" min="0.5" max="3.0" step="0.1" value="1.2">
+              </label>
+              <div class="controls-row" style="align-items: flex-end;">
+                <button id="desk-trk-btn-clear" type="button" class="btn btn--danger">Clear Tracking Session</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Real-Time Movement &amp; Trajectory Telemetry</span>
+                <h3 class="panel__title">Movement Direction Summary &amp; Active Tracks</h3>
+              </div>
+            </div>
+            <div class="dual-cam-grid">
+              <div>
+                <span class="eyebrow">Movement Direction Summary</span>
+                <ul id="desk-trk-directions" class="activity-list" hidden></ul>
+                <p id="desk-trk-directions-empty" class="muted">No tracked movement observations yet.</p>
+              </div>
+              <div>
+                <span class="eyebrow">Active Tracked Objects</span>
+                <ul id="desk-trk-live-list" class="activity-list" hidden></ul>
+                <p id="desk-trk-live-empty" class="muted">Start Camera &amp; Object Detection to track objects across frames.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- 4. ANALYTICS (COMING SOON — PHASE 05) -->
         <section class="desk-view" data-desk-view="analytics" hidden>
           <div class="panel">
@@ -892,6 +960,24 @@
             <div class="metric"><span class="metric__label">Faces Detected</span><span id="mob-face-count" class="metric__value">0</span></div>
             <div class="metric"><span class="metric__label">Observable Cues</span><span id="mob-face-cues" class="metric__value">None detected</span></div>
           </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">Tracking &amp; Motion (Phase 04)</h2>
+            <span id="mob-trk-status" class="pill pill--muted">Standby</span>
+          </div>
+          <div class="controls-row" style="font-size: 0.84rem;">
+            <label><input id="mob-trk-opt-enabled" type="checkbox" checked> Tracking</label>
+            <label><input id="mob-trk-opt-trails" type="checkbox" checked> Trails</label>
+            <label><input id="mob-trk-opt-pred" type="checkbox" checked> Trajectory</label>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric"><span class="metric__label">Active Tracks</span><span id="mob-trk-active" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">Moving</span><span id="mob-trk-moving" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">Predictions</span><span id="mob-trk-pred-avail" class="metric__value">0</span></div>
+          </div>
+          <button id="mob-trk-btn-clear" type="button" class="btn btn--danger mob-touch-btn">Clear Tracking Session</button>
         </div>
       </section>
 

@@ -39,6 +39,7 @@ export function createInitialState() {
         ...DEFAULT_CONFIG.facePreferences,
         cues: { ...DEFAULT_CONFIG.facePreferences.cues },
       },
+      trackingPreferences: { ...DEFAULT_CONFIG.trackingPreferences },
     },
     ui: {
       activeLayout: 'desktop', // 'desktop' | 'smartphone'
@@ -206,9 +207,26 @@ export function createInitialState() {
       error: null,
     },
     tracking: {
-      implemented: false,
-      status: 'Not Initialized (Phase 04)',
+      implemented: true,
+      enabled: true,
+      movementEnabled: true,
+      predictionEnabled: true,
+      status: 'Standby',
+      sessionId: null,
+      cameraSource: 'Inactive',
       activeTracks: 0,
+      tracks: [],
+      summary: {
+        totalTracked: 0,
+        activeCount: 0,
+        movingCount: 0,
+        stationaryCount: 0,
+        lostCount: 0,
+        expiredCount: 0,
+        predictionsAvailable: 0,
+        predictionsUncertain: 0,
+        directionCounts: {},
+      },
     },
     sync: {
       implemented: false,

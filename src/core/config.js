@@ -32,6 +32,7 @@ export function validateConfig(raw) {
   const dp = src.detectionPreferences && typeof src.detectionPreferences === 'object' ? src.detectionPreferences : {};
   const fp = src.facePreferences && typeof src.facePreferences === 'object' ? src.facePreferences : {};
   const fpCues = fp.cues && typeof fp.cues === 'object' ? fp.cues : {};
+  const tp = src.trackingPreferences && typeof src.trackingPreferences === 'object' ? src.trackingPreferences : {};
   const intensity = Number(ov.intensity);
   const conf = Number(dp.confidenceThreshold);
   const maxDet = Number(dp.maxDetections);
@@ -40,6 +41,13 @@ export function validateConfig(raw) {
   const maxFaces = Number(fp.maxFaces);
   const faceInterval = Number(fp.inferenceIntervalMs);
   const pointSize = Number(fp.pointSize);
+  const predHorizon = Number(tp.predictionHorizonSec);
+  const statThresh = Number(tp.stationaryThresholdNorm);
+  const lostGrace = Number(tp.lostGraceMs);
+  const expTimeout = Number(tp.expireTimeoutMs);
+  const maxHist = Number(tp.maxHistoryLength);
+  const iouThresh = Number(tp.iouThreshold);
+  const maxProx = Number(tp.maxProximity);
 
   return {
     theme: VALID_THEMES.has(src.theme) ? src.theme : DEFAULT_CONFIG.theme,
@@ -88,6 +96,22 @@ export function validateConfig(raw) {
         facialMovement: fpCues.facialMovement !== false,
       },
     },
+    trackingPreferences: {
+      enabled: tp.enabled !== false,
+      movementEnabled: tp.movementEnabled !== false,
+      predictionEnabled: tp.predictionEnabled !== false,
+      showTrails: tp.showTrails !== false,
+      showPredictions: tp.showPredictions !== false,
+      showDirectionArrows: tp.showDirectionArrows !== false,
+      showTrackBoxes: tp.showTrackBoxes !== false,
+      predictionHorizonSec: Number.isFinite(predHorizon) ? Math.max(0.5, Math.min(3.0, Number(predHorizon.toFixed(1)))) : 1.2,
+      stationaryThresholdNorm: Number.isFinite(statThresh) ? Math.max(0.004, Math.min(0.08, Number(statThresh.toFixed(3)))) : 0.012,
+      lostGraceMs: Number.isFinite(lostGrace) ? Math.max(300, Math.min(5000, Math.round(lostGrace))) : 1200,
+      expireTimeoutMs: Number.isFinite(expTimeout) ? Math.max(1000, Math.min(15000, Math.round(expTimeout))) : 3500,
+      maxHistoryLength: Number.isFinite(maxHist) ? Math.max(6, Math.min(60, Math.round(maxHist))) : 28,
+      iouThreshold: Number.isFinite(iouThresh) ? Math.max(0.05, Math.min(0.8, Number(iouThresh.toFixed(2)))) : 0.18,
+      maxProximity: Number.isFinite(maxProx) ? Math.max(0.05, Math.min(0.5, Number(maxProx.toFixed(2)))) : 0.18,
+    },
     notificationsEnabled: src.notificationsEnabled !== false,
   };
 }
@@ -127,6 +151,7 @@ export class ConfigManager {
         ...this._config.facePreferences,
         cues: { ...this._config.facePreferences.cues },
       },
+      trackingPreferences: { ...this._config.trackingPreferences },
     };
   }
 
@@ -153,6 +178,10 @@ export class ConfigManager {
           ...this._config.facePreferences.cues,
           ...(patch.facePreferences?.cues || {}),
         },
+      },
+      trackingPreferences: {
+        ...this._config.trackingPreferences,
+        ...(patch.trackingPreferences || {}),
       },
     };
     this._config = validateConfig(merged);

@@ -55,6 +55,7 @@ export class SmartphoneUI {
     modelManager = null,
     detectionEngine = null,
     faceDetectionEngine = null,
+    trackingEngine = null,
     modal,
   }) {
     this.stateStore = stateStore;
@@ -66,6 +67,7 @@ export class SmartphoneUI {
     this.modelManager = modelManager;
     this.detectionEngine = detectionEngine;
     this.faceDetectionEngine = faceDetectionEngine;
+    this.trackingEngine = trackingEngine;
     this.modal = modal;
 
     this.el = {};
@@ -121,6 +123,16 @@ export class SmartphoneUI {
       faceCues: $('mob-face-cues'),
       faceOptLandmarks: $('mob-face-opt-landmarks'),
       faceError: $('mob-face-error'),
+
+      // Mobile Tracking & Motion Controls (Phase 04)
+      trkStatus: $('mob-trk-status'),
+      trkActive: $('mob-trk-active'),
+      trkMoving: $('mob-trk-moving'),
+      trkPredAvail: $('mob-trk-pred-avail'),
+      trkOptEnabled: $('mob-trk-opt-enabled'),
+      trkOptTrails: $('mob-trk-opt-trails'),
+      trkOptPred: $('mob-trk-opt-pred'),
+      trkBtnClear: $('mob-trk-btn-clear'),
 
       // Detection Page
       detModelStatus: $('mob-det-model-status'),
@@ -253,6 +265,20 @@ export class SmartphoneUI {
     });
     this.el.faceOptLandmarks?.addEventListener('change', (e) => {
       void this.faceDetectionEngine?.updatePreferences({ showLandmarks: e.target.checked });
+    });
+
+    // Mobile Phase 04 Tracking Controls
+    this.el.trkOptEnabled?.addEventListener('change', (e) => {
+      this.trackingEngine?.updatePreferences({ enabled: e.target.checked });
+    });
+    this.el.trkOptTrails?.addEventListener('change', (e) => {
+      this.trackingEngine?.updatePreferences({ showTrails: e.target.checked });
+    });
+    this.el.trkOptPred?.addEventListener('change', (e) => {
+      this.trackingEngine?.updatePreferences({ showPredictions: e.target.checked });
+    });
+    this.el.trkBtnClear?.addEventListener('click', () => {
+      this.trackingEngine?.clearSession({ reason: 'user' });
     });
 
     this.el.setTheme?.addEventListener('change', (e) => this.configManager.update({ theme: e.target.value }));
@@ -398,6 +424,18 @@ export class SmartphoneUI {
       this.el.faceError.hidden = !face.error;
       this.el.faceError.textContent = face.error || '';
     }
+
+    // Mobile Phase 04 Tracking Telemetry & Controls
+    const trk = state.tracking || {};
+    const trkSum = trk.summary || {};
+    const tp = state.config.trackingPreferences || DEFAULT_CONFIG.trackingPreferences;
+    if (this.el.trkStatus) this.el.trkStatus.textContent = trk.status || 'Standby';
+    if (this.el.trkActive) this.el.trkActive.textContent = String(trkSum.activeCount ?? 0);
+    if (this.el.trkMoving) this.el.trkMoving.textContent = String(trkSum.movingCount ?? 0);
+    if (this.el.trkPredAvail) this.el.trkPredAvail.textContent = String(trkSum.predictionsAvailable ?? 0);
+    if (this.el.trkOptEnabled) this.el.trkOptEnabled.checked = tp.enabled !== false;
+    if (this.el.trkOptTrails) this.el.trkOptTrails.checked = tp.showTrails !== false;
+    if (this.el.trkOptPred) this.el.trkOptPred.checked = tp.showPredictions !== false;
 
     // Settings
     if (this.el.setTheme) this.el.setTheme.value = state.config.theme;

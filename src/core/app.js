@@ -54,10 +54,22 @@ import {
   MODULE_CONTRACT as faceContract,
 } from '../face/index.js';
 
-// Documented Phase 04–06 contracts (strictly NOT_INITIALIZED in Phase 03)
-import { MODULE_CONTRACT as trackingContract } from '../tracking/index.js';
-import { MODULE_CONTRACT as movementContract } from '../movement/index.js';
-import { MODULE_CONTRACT as predictionContract } from '../prediction/index.js';
+import {
+  ObjectTrackingEngine,
+  TrackingOverlayRenderer,
+  TRACKING_OVERLAY_CONTRACT,
+  MODULE_CONTRACT as trackingContract,
+} from '../tracking/index.js';
+import {
+  MovementAnalysisEngine,
+  MODULE_CONTRACT as movementContract,
+} from '../movement/index.js';
+import {
+  TrajectoryPredictionEngine,
+  MODULE_CONTRACT as predictionContract,
+} from '../prediction/index.js';
+
+// Documented Phase 05–06 contracts (strictly NOT_INITIALIZED in Phase 04)
 import { MODULE_CONTRACT as analyticsContract } from '../analytics/index.js';
 import { MODULE_CONTRACT as devicesContract } from '../devices/index.js';
 import { MODULE_CONTRACT as syncContract } from '../synchronization/index.js';
@@ -178,6 +190,18 @@ export class ArcanisApp {
       storageManager: this.storageManager,
       logger: this.logger,
     });
+    this.movementAnalyzer = new MovementAnalysisEngine();
+    this.trajectoryPredictor = new TrajectoryPredictionEngine();
+    this.trackingEngine = new ObjectTrackingEngine({
+      movementAnalyzer: this.movementAnalyzer,
+      trajectoryPredictor: this.trajectoryPredictor,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      storageManager: this.storageManager,
+      logger: this.logger,
+    });
+    this.trackingOverlayRenderer = new TrackingOverlayRenderer();
 
     this.modal = new ModalDialog();
     this.desktopDashboard = null;
@@ -248,7 +272,14 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('expression-cues', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('face-analytics', MODULE_STATUS.READY);
 
-      // Unified composite Canvas 2D renderer so Object Detection & Face Landmarks layer cleanly together!
+      // 5D. Initialize Phase 04 Tracking, Movement Analysis & Short-Term Prediction (M01–M04)
+      this.trackingEngine.init();
+      this.moduleRegistry.setStatus('tracking-engine', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('movement-analysis', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('trajectory-prediction', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('tracking-overlay', MODULE_STATUS.READY);
+
+      // Unified composite Canvas 2D renderer: Phase 02 Objects + Phase 04 Tracking/Trajectories + Phase 03 Faces
       const redrawCompositeOverlay = (frameDimensions = null) => {
         const st = this.stateStore.getState();
         const mirrored = st.camera.facingMode === 'user' && st.config.mirrorFrontCamera;
@@ -264,6 +295,17 @@ export class ArcanisApp {
 
         const canvas = this.overlayRenderer.canvas;
         const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+        if (ctx && st.tracking.enabled && st.tracking.tracks?.length > 0) {
+          this.trackingOverlayRenderer.drawOnContext(ctx, st.tracking.tracks, {
+            videoWidth: vw,
+            videoHeight: vh,
+            canvasWidth: canvas.width,
+            canvasHeight: canvas.height,
+            mirrored,
+            intensity: st.config.overlayPreferences?.intensity,
+            ...st.config.trackingPreferences,
+          });
+        }
         if (ctx && st.face.running) {
           this.faceOverlayRenderer.drawOnContext(ctx, this.faceDetectionEngine.getLatestFaces(), {
             videoWidth: vw,
@@ -279,6 +321,7 @@ export class ArcanisApp {
 
       this._unsubs.push(
         this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.TRACKING_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
         this.eventBus.on(EVENTS.FACE_DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
         this.eventBus.on(EVENTS.DETECTION_STOPPED, () => redrawCompositeOverlay()),
         this.eventBus.on(EVENTS.FACE_DETECTION_STOPPED, () => redrawCompositeOverlay()),
@@ -350,10 +393,12 @@ export class ArcanisApp {
       LANDMARK_CONTRACT,
       CUE_CONTRACT,
       FACE_ANALYTICS_CONTRACT,
-      // Future Phases 04–06 (strictly Not Initialized)
+      // Phase 04 Tracking, Movement & Short-Term Prediction (M01–M04)
       trackingContract,
       movementContract,
       predictionContract,
+      TRACKING_OVERLAY_CONTRACT,
+      // Future Phases 05–06 (strictly Not Initialized)
       analyticsContract,
       devicesContract,
       syncContract,
@@ -384,6 +429,7 @@ export class ArcanisApp {
       detectionEngine: this.detectionEngine,
       faceDetectionEngine: this.faceDetectionEngine,
       faceAnalytics: this.faceAnalytics,
+      trackingEngine: this.trackingEngine,
       moduleRegistry: this.moduleRegistry,
       modal: this.modal,
       onRefreshDiagnostics: async () => {
@@ -405,6 +451,7 @@ export class ArcanisApp {
       modelManager: this.modelManager,
       detectionEngine: this.detectionEngine,
       faceDetectionEngine: this.faceDetectionEngine,
+      trackingEngine: this.trackingEngine,
       modal: this.modal,
     });
     this.smartphoneUI.init();
@@ -499,6 +546,7 @@ export class ArcanisApp {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    this.trackingEngine.destroy();
     this.faceDetectionEngine.destroy();
     this.faceAnalytics.destroy();
     this.faceProvider.dispose();

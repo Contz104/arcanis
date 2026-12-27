@@ -82,6 +82,7 @@ export class DesktopDashboard {
     detectionEngine = null,
     faceDetectionEngine = null,
     faceAnalytics = null,
+    trackingEngine = null,
     moduleRegistry,
     modal,
     onRefreshDiagnostics = null,
@@ -96,6 +97,7 @@ export class DesktopDashboard {
     this.detectionEngine = detectionEngine;
     this.faceDetectionEngine = faceDetectionEngine;
     this.faceAnalytics = faceAnalytics;
+    this.trackingEngine = trackingEngine;
     this.moduleRegistry = moduleRegistry;
     this.modal = modal;
     this.onRefreshDiagnostics = onRefreshDiagnostics;
@@ -208,6 +210,30 @@ export class DesktopDashboard {
       faceSessionsEmpty: $('desk-face-sessions-empty'),
       faceRecordsList: $('desk-face-records-list'),
       faceRecordsEmpty: $('desk-face-records-empty'),
+
+      // Phase 04 Tracking & Movement Analysis View
+      trkStatus: $('desk-trk-status'),
+      trkActive: $('desk-trk-active'),
+      trkMoving: $('desk-trk-moving'),
+      trkStationary: $('desk-trk-stationary'),
+      trkLost: $('desk-trk-lost'),
+      trkPredAvail: $('desk-trk-pred-avail'),
+      trkPredUncertain: $('desk-trk-pred-uncertain'),
+      trkExpired: $('desk-trk-expired'),
+      trkSession: $('desk-trk-session'),
+      trkOptEnabled: $('desk-trk-opt-enabled'),
+      trkOptMovement: $('desk-trk-opt-movement'),
+      trkOptPrediction: $('desk-trk-opt-prediction'),
+      trkOptTrails: $('desk-trk-opt-trails'),
+      trkOptPredLines: $('desk-trk-opt-pred-lines'),
+      trkOptArrows: $('desk-trk-opt-arrows'),
+      trkHorizon: $('desk-trk-horizon'),
+      trkHorizonVal: $('desk-trk-horizon-val'),
+      trkBtnClear: $('desk-trk-btn-clear'),
+      trkDirections: $('desk-trk-directions'),
+      trkDirectionsEmpty: $('desk-trk-directions-empty'),
+      trkLiveList: $('desk-trk-live-list'),
+      trkLiveEmpty: $('desk-trk-live-empty'),
 
       // Phase 02 Detection Control & Analytics View
       detModelStatus: $('desk-det-model-status'),
@@ -517,6 +543,23 @@ export class DesktopDashboard {
         danger: true,
         onConfirm: () => this.faceAnalytics?.clearHistory({ confirmed: true }),
       });
+    });
+
+    // Phase 04 Tracking, Movement & Prediction Controls
+    const updateTrackPref = (patch) => this.trackingEngine?.updatePreferences(patch);
+    this.el.trkOptEnabled?.addEventListener('change', (e) => updateTrackPref({ enabled: e.target.checked }));
+    this.el.trkOptMovement?.addEventListener('change', (e) => updateTrackPref({ movementEnabled: e.target.checked }));
+    this.el.trkOptPrediction?.addEventListener('change', (e) => updateTrackPref({ predictionEnabled: e.target.checked }));
+    this.el.trkOptTrails?.addEventListener('change', (e) => updateTrackPref({ showTrails: e.target.checked }));
+    this.el.trkOptPredLines?.addEventListener('change', (e) => updateTrackPref({ showPredictions: e.target.checked }));
+    this.el.trkOptArrows?.addEventListener('change', (e) => updateTrackPref({ showDirectionArrows: e.target.checked }));
+    this.el.trkHorizon?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.trkHorizonVal) this.el.trkHorizonVal.textContent = `${val.toFixed(1)}s`;
+      updateTrackPref({ predictionHorizonSec: val });
+    });
+    this.el.trkBtnClear?.addEventListener('click', () => {
+      this.trackingEngine?.clearSession({ reason: 'user' });
     });
 
     // Preferences
@@ -969,6 +1012,63 @@ export class DesktopDashboard {
         li.className = 'activity-row';
         li.textContent = `[${fmtTime(r.timestamp)}] ${r.sessionId} · ${r.cameraSource} · ${r.faceCount} face(s) (${Math.round(r.confidence * 100)}%) · ${(r.cues || []).join(', ') || 'No cues'}`;
         this.el.faceRecordsList.appendChild(li);
+      }
+    }
+
+    // Phase 04 Tracking & Movement Analysis View
+    const trk = state.tracking || {};
+    const trkSum = trk.summary || {};
+    const tp = state.config.trackingPreferences || DEFAULT_CONFIG.trackingPreferences;
+    if (this.el.trkStatus) {
+      this.el.trkStatus.textContent = trk.status || 'Standby';
+      this.el.trkStatus.className = `pill ${
+        !trk.enabled ? 'pill--warn' : trk.activeTracks > 0 ? 'pill--ok' : 'pill--muted'
+      }`;
+    }
+    if (this.el.trkActive) this.el.trkActive.textContent = String(trkSum.activeCount ?? 0);
+    if (this.el.trkMoving) this.el.trkMoving.textContent = String(trkSum.movingCount ?? 0);
+    if (this.el.trkStationary) this.el.trkStationary.textContent = String(trkSum.stationaryCount ?? 0);
+    if (this.el.trkLost) this.el.trkLost.textContent = String(trkSum.lostCount ?? 0);
+    if (this.el.trkPredAvail) this.el.trkPredAvail.textContent = String(trkSum.predictionsAvailable ?? 0);
+    if (this.el.trkPredUncertain) this.el.trkPredUncertain.textContent = String(trkSum.predictionsUncertain ?? 0);
+    if (this.el.trkExpired) this.el.trkExpired.textContent = String(trkSum.expiredCount ?? 0);
+    if (this.el.trkSession) this.el.trkSession.textContent = trk.sessionId || 'None';
+
+    if (this.el.trkOptEnabled) this.el.trkOptEnabled.checked = tp.enabled !== false;
+    if (this.el.trkOptMovement) this.el.trkOptMovement.checked = tp.movementEnabled !== false;
+    if (this.el.trkOptPrediction) this.el.trkOptPrediction.checked = tp.predictionEnabled !== false;
+    if (this.el.trkOptTrails) this.el.trkOptTrails.checked = tp.showTrails !== false;
+    if (this.el.trkOptPredLines) this.el.trkOptPredLines.checked = tp.showPredictions !== false;
+    if (this.el.trkOptArrows) this.el.trkOptArrows.checked = tp.showDirectionArrows !== false;
+    if (this.el.trkHorizon) this.el.trkHorizon.value = String(tp.predictionHorizonSec ?? 1.2);
+    if (this.el.trkHorizonVal) this.el.trkHorizonVal.textContent = `${Number(tp.predictionHorizonSec ?? 1.2).toFixed(1)}s`;
+
+    if (this.el.trkDirections && this.el.trkDirectionsEmpty) {
+      const dirs = Object.entries(trkSum.directionCounts || {});
+      this.el.trkDirections.replaceChildren();
+      this.el.trkDirectionsEmpty.hidden = dirs.length > 0;
+      this.el.trkDirections.hidden = dirs.length === 0;
+      for (const [dir, cnt] of dirs) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `${dir}: ${cnt}`;
+        this.el.trkDirections.appendChild(li);
+      }
+    }
+
+    if (this.el.trkLiveList && this.el.trkLiveEmpty) {
+      const liveTracks = trk.tracks || [];
+      this.el.trkLiveList.replaceChildren();
+      this.el.trkLiveEmpty.hidden = liveTracks.length > 0;
+      this.el.trkLiveList.hidden = liveTracks.length === 0;
+      for (const t of liveTracks.slice(0, 15)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        const dir = t.movement?.direction || 'Insufficient Data';
+        const spd = t.movement?.speedPxPerSec ? `${t.movement.speedPxPerSec} px/s` : '0 px/s';
+        const pred = t.prediction?.state || 'Insufficient Tracking Data';
+        li.textContent = `${t.trackingId} · ${t.displayLabel} [${t.status}] · ${dir} (${spd}) · ${pred}`;
+        this.el.trkLiveList.appendChild(li);
       }
     }
 

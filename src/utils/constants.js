@@ -11,8 +11,8 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.2.0-p3',
-  PHASE: 'Phase 03 — Facial Feature Detection',
+  VERSION: '2.3.0-p4',
+  PHASE: 'Phase 04 — Tracking & Movement Analysis',
   MILESTONE: 'All 4 Milestones Integrated (M01–M04)',
 });
 
@@ -122,8 +122,16 @@ export const MOVEMENT_STATES = Object.freeze({
   MOVING_RIGHT: 'Moving Right',
   MOVING_UP: 'Moving Up',
   MOVING_DOWN: 'Moving Down',
-  DIRECTION_CHANGING: 'Direction Changing',
+  DIRECTION_CHANGING: 'Changing Direction',
   INSUFFICIENT_DATA: 'Insufficient Data',
+});
+
+export const PREDICTION_STATES = Object.freeze({
+  AVAILABLE: 'Prediction Available',
+  INSUFFICIENT_DATA: 'Insufficient Tracking Data',
+  UNCERTAIN: 'Uncertain Prediction',
+  TRACKING_LOST: 'Tracking Lost',
+  DISABLED: 'Prediction Disabled',
 });
 
 export const SYNC_STATES = Object.freeze({
@@ -187,6 +195,7 @@ export const DESKTOP_NAV_ITEMS = Object.freeze([
   { id: 'cameras', label: 'Live Cameras', icon: '◎', phase: 'Phase 01', ready: true },
   { id: 'detection', label: 'Detection', icon: '✦', phase: 'Phase 02', ready: true },
   { id: 'face', label: 'Facial Features', icon: '◌', phase: 'Phase 03', ready: true },
+  { id: 'tracking', label: 'Tracking & Motion', icon: '↝', phase: 'Phase 04', ready: true },
   { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: false },
   { id: 'devices', label: 'Devices', icon: '◇', phase: 'Phase 06', ready: false },
   { id: 'history', label: 'History', icon: '◷', phase: 'Phase 01/05', ready: true },
@@ -266,6 +275,22 @@ export const DEFAULT_CONFIG = Object.freeze({
       eyebrowRaised: true,
       facialMovement: true,
     }),
+  }),
+  trackingPreferences: Object.freeze({
+    enabled: true,
+    movementEnabled: true,
+    predictionEnabled: true,
+    showTrails: true,
+    showPredictions: true,
+    showDirectionArrows: true,
+    showTrackBoxes: true,
+    predictionHorizonSec: 1.2,
+    stationaryThresholdNorm: 0.012,
+    lostGraceMs: 1200,
+    expireTimeoutMs: 3500,
+    maxHistoryLength: 28,
+    iouThreshold: 0.18,
+    maxProximity: 0.18,
   }),
   notificationsEnabled: true,
 });
@@ -426,10 +451,10 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 04',
     name: 'Tracking & Movement Analysis',
     milestones: Object.freeze([
-      { id: 'P04-M01', name: 'Object Tracking Engine', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P04-M02', name: 'Movement Analysis Engine', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P04-M03', name: 'Short-Term Trajectory Prediction', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P04-M04', name: 'Tracking & Prediction Visualization', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P04-M01', name: 'Object Tracking Engine', status: MODULE_STATUS.READY },
+      { id: 'P04-M02', name: 'Movement Analysis Engine', status: MODULE_STATUS.READY },
+      { id: 'P04-M03', name: 'Short-Term Trajectory Prediction', status: MODULE_STATUS.READY },
+      { id: 'P04-M04', name: 'Tracking & Prediction Visualization', status: MODULE_STATUS.READY },
     ]),
   }),
   Object.freeze({
