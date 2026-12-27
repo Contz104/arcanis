@@ -11,9 +11,9 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.5.0-p6',
-  PHASE: 'Phase 06 — Device Pairing & Synchronization',
-  MILESTONE: 'All 4 Milestones Integrated (M01–M04)',
+  VERSION: '1.0.0',
+  PHASE: 'Phase 07 — Final Integration & Release',
+  MILESTONE: 'v1.0.0 Full System Release (Phases 01–07 Complete)',
 });
 
 export const CORE_PIPELINE = Object.freeze([
@@ -404,22 +404,34 @@ export const PRIVACY_RULES = Object.freeze([
 
 export const TECHNICAL_LIMITATIONS = Object.freeze([
   Object.freeze({
-    id: 'phase-01-scope',
-    title: 'Phase 01 Scope (Camera & Foundation Only)',
+    id: 'first-load-models',
+    title: 'First-Load MediaPipe Model Download',
     detail:
-      'AI object/person/animal detection (Phase 02), facial landmarks & cues (Phase 03), tracking/prediction (Phase 04), real-time charts (Phase 05), and QR device sync/live smartphone streaming (Phase 06) are documented contracts and intentionally not active yet.',
+      'EfficientDet-Lite0 and FaceLandmarker WASM/model bundles download once on first activation (unless bundled under ./assets/models/) and are cached in arcanis-models-v1 for subsequent offline browser-local inference.',
   }),
   Object.freeze({
     id: 'gh-pages-static',
-    title: 'Static Hosting (GitHub Pages)',
+    title: 'Static Hosting (GitHub Pages) & Signaling',
     detail:
-      'GitHub Pages serves static HTTPS assets only and has no built-in WebSocket signaling server. Phase 06 will add a pluggable signaling adapter while keeping local camera detection 100% server-independent.',
+      'GitHub Pages serves static HTTPS assets with no built-in WebSocket server. Cross-device WebRTC works serverless via manual SDP Offer/Answer or through a user-supplied WebSocket signaling URL; same-browser tabs sync via BroadcastChannel.',
+  }),
+  Object.freeze({
+    id: 'image-space-scope',
+    title: 'Non-Biometric & Uncalibrated Image-Space Scope',
+    detail:
+      'Tracking IDs (TRK-XXXX) and Face IDs (FACE-XXXX) are strictly session-local non-biometric references. Movement rates are uncalibrated image-space px/s, trajectory projections are short-term visual estimates only, and facial cues reflect observable shapes—never emotions.',
+  }),
+  Object.freeze({
+    id: 'optional-gemini-quotas',
+    title: 'Optional Gemini AI Assistant & External Quotas',
+    detail:
+      'Gemini integration is optional, disabled by default, requires a user proxy or session-only key, and is subject to Google API quotas. ARCANIS falls back gracefully to local rule-based summaries offline or on HTTP 429.',
   }),
   Object.freeze({
     id: 'camera-constraints',
-    title: 'Hardware-Dependent Camera Capabilities',
+    title: 'Hardware-Dependent Camera & AI Performance',
     detail:
-      'Requested camera resolutions (Low/Balanced/High) and front/rear lens switching depend on physical device hardware and browser drivers; unsupported constraints gracefully fall back to browser defaults.',
+      'Supported resolutions, front/rear lens switching, and WebGL/WASM inference frame rates vary across desktop webcams and Android hardware; lower-end devices should use the Performance profile.',
   }),
 ]);
 
@@ -491,9 +503,9 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 07',
     name: 'Final Integration & Release',
     milestones: Object.freeze([
-      { id: 'P07-M01', name: 'Full System Integration', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P07-M02', name: 'Performance, Privacy & Reliability Optimization', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P07-M03', name: 'Final Testing, Documentation & Deployment', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P07-M01', name: 'Full System Integration', status: MODULE_STATUS.READY },
+      { id: 'P07-M02', name: 'Performance, Privacy & Reliability Optimization', status: MODULE_STATUS.READY },
+      { id: 'P07-M03', name: 'Final Testing, Documentation & Deployment', status: MODULE_STATUS.READY },
     ]),
   }),
 ]);

@@ -619,7 +619,7 @@ export class DesktopDashboard {
     this.el.stBtnClearAll?.addEventListener('click', () => {
       this.modal.open({
         title: 'Clear All ARCANIS Local Data',
-        message: 'Permanently delete all 7 IndexedDB stores and reset LocalStorage preferences?',
+        message: 'Permanently delete all 9 IndexedDB stores and reset LocalStorage preferences?',
         confirmLabel: 'Delete All Data',
         danger: true,
         onConfirm: async () => {
@@ -689,7 +689,7 @@ export class DesktopDashboard {
         : state.camera.status;
     }
     if (this.el.ovPhoneStatus) {
-      this.el.ovPhoneStatus.textContent = `${state.camera.smartphoneRemote.status} (Phase 06)`;
+      this.el.ovPhoneStatus.textContent = `${state.camera.smartphoneRemote.status} (${state.sync?.pairedDevices || 0} paired)`;
     }
     if (this.el.ovPerfInfo) {
       this.el.ovPerfInfo.textContent = `${state.device.platform} · ${state.device.browser} · ${state.capabilities.supportedCount}/${state.capabilities.totalCount} APIs`;

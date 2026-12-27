@@ -259,6 +259,10 @@ export class ArcanisApp {
     this._booted = false;
     this._unsubs = [];
     this._windowListeners = [];
+    this._docListeners = [];
+    this._overlayRafId = null;
+    this._pendingFrameDims = null;
+    this._pausedOnHide = { detection: false, face: false };
   }
 
   async init() {
@@ -345,7 +349,7 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('ai-architecture-registry', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('gemini-assistant', MODULE_STATUS.READY, 'Optional (Disabled by default)');
 
-      // Unified composite Canvas 2D renderer: Phase 02 Objects + Phase 04 Tracking/Trajectories + Phase 03 Faces
+      // Unified composite Canvas 2D renderer coalesced per animation frame (Phase 07 M02)
       const redrawCompositeOverlay = (frameDimensions = null) => {
         const st = this.stateStore.getState();
         const mirrored = st.camera.facingMode === 'user' && st.config.mirrorFrontCamera;
@@ -385,13 +389,32 @@ export class ArcanisApp {
         }
       };
 
+      const scheduleCompositeOverlay = (frameDimensions = null) => {
+        if (frameDimensions) this._pendingFrameDims = frameDimensions;
+        if (typeof requestAnimationFrame !== 'function') {
+          redrawCompositeOverlay(this._pendingFrameDims);
+          return;
+        }
+        if (this._overlayRafId !== null) return;
+        this._overlayRafId = requestAnimationFrame(() => {
+          this._overlayRafId = null;
+          redrawCompositeOverlay(this._pendingFrameDims);
+        });
+      };
+
       this._unsubs.push(
-        this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
-        this.eventBus.on(EVENTS.TRACKING_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
-        this.eventBus.on(EVENTS.FACE_DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
-        this.eventBus.on(EVENTS.DETECTION_STOPPED, () => redrawCompositeOverlay()),
-        this.eventBus.on(EVENTS.FACE_DETECTION_STOPPED, () => redrawCompositeOverlay()),
-        this.eventBus.on(EVENTS.CAMERA_STOPPED, () => this.overlayRenderer.clear())
+        this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => scheduleCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.TRACKING_UPDATED, (payload) => scheduleCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.FACE_DETECTION_UPDATED, (payload) => scheduleCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.DETECTION_STOPPED, () => scheduleCompositeOverlay()),
+        this.eventBus.on(EVENTS.FACE_DETECTION_STOPPED, () => scheduleCompositeOverlay()),
+        this.eventBus.on(EVENTS.CAMERA_STOPPED, () => {
+          if (this._overlayRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(this._overlayRafId);
+            this._overlayRafId = null;
+          }
+          this.overlayRenderer.clear();
+        })
       );
 
       // 6. Mount Desktop (M02) & Smartphone (M03) Interfaces sharing one StateStore
@@ -594,8 +617,44 @@ export class ArcanisApp {
       document.documentElement.dataset.theme = state.config.theme;
       document.documentElement.dataset.density = state.config.dashboardLayout;
     }
-    this.desktopDashboard?.render(state);
-    this.smartphoneUI?.render(state);
+    // Performance optimization (Phase 07 M02): render only the active visible layout shell
+    if (state.ui?.activeLayout === 'smartphone') {
+      this.smartphoneUI?.render(state);
+    } else {
+      this.desktopDashboard?.render(state);
+    }
+  }
+
+  /**
+   * Pause/resume active inference cleanly when tab goes to background (Android battery optimization).
+   */
+  handleVisibilityChange(isHidden) {
+    if (isHidden) {
+      if (this.detectionEngine.isRunning()) {
+        this._pausedOnHide.detection = true;
+        this.detectionEngine.stopDetection('tab-hidden');
+      }
+      if (this.faceDetectionEngine.isRunning()) {
+        this._pausedOnHide.face = true;
+        this.faceDetectionEngine.stopDetection('tab-hidden');
+      }
+      if (this._pausedOnHide.detection || this._pausedOnHide.face) {
+        this.logger.info('Performance', 'Paused active AI inference while tab is hidden to conserve battery/CPU.');
+      }
+    } else {
+      if (this.cameraManager.isActive()) {
+        if (this._pausedOnHide.detection) {
+          this._pausedOnHide.detection = false;
+          void this.detectionEngine.startDetection();
+        }
+        if (this._pausedOnHide.face) {
+          this._pausedOnHide.face = false;
+          void this.faceDetectionEngine.startDetection();
+        }
+      } else {
+        this._pausedOnHide = { detection: false, face: false };
+      }
+    }
   }
 
   _bindGlobalListeners() {
@@ -619,15 +678,29 @@ export class ArcanisApp {
     window.addEventListener('offline', onOffline);
     window.addEventListener('resize', onResize);
     this._windowListeners.push(['online', onOnline], ['offline', onOffline], ['resize', onResize]);
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      const onVis = () => this.handleVisibilityChange(Boolean(document.hidden));
+      document.addEventListener('visibilitychange', onVis);
+      this._docListeners.push(['visibilitychange', onVis]);
+    }
   }
 
   destroy() {
+    if (this._overlayRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this._overlayRafId);
+      this._overlayRafId = null;
+    }
     for (const u of this._unsubs) u();
     this._unsubs = [];
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+      for (const [evt, fn] of this._docListeners) document.removeEventListener(evt, fn);
+    }
+    this._docListeners = [];
     this.syncManager.destroy();
     this.peerTransport.destroy();
     this.analyticsEngine.destroy();
