@@ -41,6 +41,7 @@ export function createInitialState() {
       },
       trackingPreferences: { ...DEFAULT_CONFIG.trackingPreferences },
       analyticsPreferences: { ...DEFAULT_CONFIG.analyticsPreferences },
+      geminiPreferences: { ...DEFAULT_CONFIG.geminiPreferences },
     },
     ui: {
       activeLayout: 'desktop', // 'desktop' | 'smartphone'
@@ -256,9 +257,24 @@ export function createInitialState() {
       filterOptions: { sessionIds: [], deviceIds: [], cameraSources: [], categories: [] },
     },
     sync: {
-      implemented: false,
+      implemented: true,
       status: SYNC_STATES.DISCONNECTED,
+      localDevice: null,
       pairedDevices: 0,
+      connectedDevices: 0,
+      devices: [],
+      activePairingSession: null,
+      pendingIncomingRequest: null,
+      transportMode: 'disconnected',
+      transportConnected: false,
+      signalingUrl: '',
+      outgoingStreamActive: false,
+      incomingStreamActive: false,
+      connectionQuality: { state: 'Idle', rttMs: null, bitrateKbps: null, lastCheckedAt: null },
+      pendingQueueCount: 0,
+      syncedCount: 0,
+      conflictsResolved: 0,
+      remoteActivity: [],
       lastSyncAt: null,
     },
   };

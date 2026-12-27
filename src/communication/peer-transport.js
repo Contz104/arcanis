@@ -1,0 +1,574 @@
+/**
+ * ARCANIS — Pluggable Peer Transport & Optional Live Camera Streaming Engine
+ * Phase 06 — Milestones 02 & 03
+ *
+ * Replaceable transport & signaling architecture (zero mandatory paid servers):
+ * 1. WebRTC DataChannel (`arcanis-sync`) + optional MediaStream (`addTrack`/`ontrack`)
+ *    via either:
+ *      (a) Replaceable WebSocket signaling adapter (`wss://...` user-configured), OR
+ *      (b) Serverless Manual/QR SDP Offer-Answer handshake (works on GitHub Pages!).
+ * 2. Local Same-Browser `BroadcastChannel` (`arcanis_v2_local_sync`) for zero-server
+ *    instant cross-tab testing (Desktop tab <-> Smartphone-mode tab).
+ *
+ * Strict Privacy & Streaming Guarantees (Milestone 03):
+ * - Live streaming is 100% opt-in and requires explicit user consent on sender.
+ * - Never activates a remote camera without permission.
+ * - Never records streams automatically.
+ * - Visible streaming state & immediate Stop Streaming control.
+ */
+
+import { EVENTS, MODULE_STATUS, SYNC_STATES } from '../utils/constants.js';
+import { validateSafePayload } from '../utils/sanitize.js';
+
+export const MODULE_CONTRACT = Object.freeze({
+  id: 'communication-transport',
+  name: 'Peer Transport & Optional WebRTC Streaming',
+  domain: 'communication',
+  phase: 'Phase 06',
+  milestone: 'P06-M03',
+  status: MODULE_STATUS.READY,
+  implemented: true,
+  description: 'Pluggable WebRTC DataChannel, optional WebSocket/manual SDP signaling, BroadcastChannel fallback, and opt-in live camera streaming.',
+  dependencies: ['device-pairing', 'camera-manager'],
+});
+
+const DEFAULT_ICE_SERVERS = Object.freeze([
+  { urls: 'stun:stun.l.google.com:19302' },
+]);
+
+export class PeerTransportManager {
+  /**
+   * @param {{
+   *   deviceRegistry: import('../devices/device-registry.js').DeviceRegistry,
+   *   cameraManager: import('../camera/camera-manager.js').CameraManager,
+   *   stateStore: import('../core/state-store.js').StateStore,
+   *   eventBus: import('../core/event-bus.js').EventBus,
+   *   logger?: import('../core/logger.js').Logger | null,
+   *   rtcFactory?: ((config: object) => RTCPeerConnection) | null,
+   *   wsFactory?: ((url: string) => WebSocket) | null,
+   * }} deps
+   */
+  constructor({
+    deviceRegistry,
+    cameraManager,
+    stateStore,
+    eventBus,
+    logger = null,
+    rtcFactory = null,
+    wsFactory = null,
+  }) {
+    this.deviceRegistry = deviceRegistry;
+    this.cameraManager = cameraManager;
+    this.stateStore = stateStore;
+    this.eventBus = eventBus;
+    this.logger = logger;
+    this._rtcFactory = rtcFactory;
+    this._wsFactory = wsFactory;
+
+    /** @type {RTCPeerConnection | null} */
+    this._pc = null;
+    /** @type {RTCDataChannel | null} */
+    this._dc = null;
+    /** @type {WebSocket | null} */
+    this._ws = null;
+    /** @type {BroadcastChannel | null} */
+    this._bc = null;
+
+    this._mode = 'disconnected'; // 'disconnected' | 'broadcast-local' | 'webrtc-manual' | 'webrtc-ws'
+    this._signalingUrl = '';
+    this._outgoingStreamActive = false;
+    this._outgoingSenders = [];
+    /** @type {MediaStream | null} */
+    this._remoteStream = null;
+    /** @type {HTMLVideoElement | null} */
+    this._remoteVideoEl = null;
+    this._quality = { state: 'Idle', rttMs: null, bitrateKbps: null, lastCheckedAt: null };
+    this._statsTimer = null;
+    /** @type {Set<(msg: object) => void>} */
+    this._messageHandlers = new Set();
+    this._unsubs = [];
+  }
+
+  init() {
+    // Enable lightweight same-browser BroadcastChannel for instant local cross-tab sync
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        this._bc = new BroadcastChannel('arcanis_v2_local_sync');
+        this._bc.onmessage = (ev) => this._handleIncomingRaw(ev?.data, 'broadcast-local');
+      } catch {
+        this._bc = null;
+      }
+    }
+
+    // Stop outgoing stream immediately if local camera stops
+    this._unsubs.push(
+      this.eventBus.on(EVENTS.CAMERA_STOPPED, () => {
+        if (this._outgoingStreamActive) this.stopOutgoingStream('camera-stopped');
+      }),
+      this.eventBus.on(EVENTS.DEVICE_DISCONNECTED, (payload) => {
+        if (payload?.reason === 'revoked') {
+          this.disconnectAll('peer-revoked');
+        }
+      })
+    );
+
+    this._publishTransportState();
+  }
+
+  onMessage(handler) {
+    this._messageHandlers.add(handler);
+    return () => this._messageHandlers.delete(handler);
+  }
+
+  attachRemoteVideoElement(videoEl) {
+    this._remoteVideoEl = videoEl || null;
+    if (this._remoteVideoEl && this._remoteStream) {
+      this._remoteVideoEl.srcObject = this._remoteStream;
+      if (typeof this._remoteVideoEl.play === 'function') {
+        void this._remoteVideoEl.play().catch(() => {});
+      }
+    }
+  }
+
+  isConnected() {
+    const dcOpen = this._dc && this._dc.readyState === 'open';
+    const wsOpen = this._ws && this._ws.readyState === 1;
+    const bcReady = this._mode === 'broadcast-local' && Boolean(this._bc);
+    return Boolean(dcOpen || wsOpen || bcReady);
+  }
+
+  getTransportStatus() {
+    return {
+      mode: this._mode,
+      connected: this.isConnected(),
+      signalingUrl: this._signalingUrl,
+      outgoingStreamActive: this._outgoingStreamActive,
+      incomingStreamActive: Boolean(this._remoteStream),
+      quality: { ...this._quality },
+    };
+  }
+
+  /**
+   * Connect via replaceable external WebSocket signaling server (optional, user-configured).
+   */
+  connectWebSocketSignaling(wsUrl, pairingToken = '') {
+    const cleanUrl = String(wsUrl || '').trim();
+    if (!/^wss?:\/\//i.test(cleanUrl)) {
+      return { ok: false, error: 'Signaling URL must start with ws:// or wss://.' };
+    }
+    this.disconnectAll('reconnect');
+    this._signalingUrl = cleanUrl;
+    this._mode = 'webrtc-ws';
+
+    try {
+      const factory = this._wsFactory || ((u) => new WebSocket(u));
+      this._ws = factory(cleanUrl);
+      this._ws.onopen = () => {
+        this._quality = { ...this._quality, state: 'Signaling Connected', lastCheckedAt: new Date().toISOString() };
+        const local = this.deviceRegistry.getLocalDevice();
+        this._ws.send(JSON.stringify({ type: 'HELLO', device: local, token: pairingToken }));
+        this._publishTransportState();
+        this.logger?.info('Transport', `WebSocket signaling connected (${cleanUrl}).`);
+      };
+      this._ws.onmessage = (ev) => {
+        try {
+          const data = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+          void this._handleSignalingOrPayload(data);
+        } catch {
+          // Ignore malformed frame
+        }
+      };
+      this._ws.onerror = () => {
+        this._quality = { ...this._quality, state: 'Signaling Error' };
+        this._publishTransportState();
+      };
+      this._ws.onclose = () => {
+        this._quality = { ...this._quality, state: 'Connection Lost' };
+        this._publishTransportState();
+      };
+      this._publishTransportState();
+      return { ok: true, mode: this._mode };
+    } catch (err) {
+      this._mode = 'disconnected';
+      this._publishTransportState();
+      return { ok: false, error: err?.message || 'WebSocket connection failed.' };
+    }
+  }
+
+  /**
+   * Enable zero-server same-browser tab synchronization (`BroadcastChannel`).
+   */
+  enableLocalChannel() {
+    if (!this._bc) {
+      return { ok: false, error: 'BroadcastChannel is not supported in this environment.' };
+    }
+    this._mode = 'broadcast-local';
+    this._quality = { state: 'Local Channel Ready', rttMs: 1, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+    this._publishTransportState();
+    this.logger?.info('Transport', 'Local cross-tab BroadcastChannel transport enabled.');
+    return { ok: true, mode: this._mode };
+  }
+
+  /**
+   * Serverless WebRTC Step 1 (Offerer): Create SDP Offer for copy/paste or QR exchange.
+   */
+  async createManualWebRTCOffer({ includeLocalCamera = false } = {}) {
+    if (!this._hasWebRTC()) {
+      return { ok: false, error: 'WebRTC (RTCPeerConnection) is not supported in this browser.' };
+    }
+    this._closePeerConnection();
+    this._mode = 'webrtc-manual';
+    this._pc = this._createPeerConnection();
+
+    this._dc = this._pc.createDataChannel('arcanis-sync', { ordered: true });
+    this._bindDataChannel(this._dc);
+
+    if (includeLocalCamera && this.cameraManager.isActive() && this.cameraManager._stream) {
+      this._attachLocalTracksToPC(this.cameraManager._stream);
+    }
+
+    const offer = await this._pc.createOffer();
+    await this._pc.setLocalDescription(offer);
+    await this._waitForIceGathering(this._pc, 1200);
+
+    const payload = JSON.stringify({
+      type: 'ARCANIS_SDP_OFFER',
+      device: this.deviceRegistry.getLocalDevice(),
+      sdp: this._pc.localDescription,
+    });
+    this._publishTransportState();
+    return { ok: true, offerJson: payload };
+  }
+
+  /**
+   * Serverless WebRTC Step 2 (Answerer): Accept SDP Offer JSON and produce SDP Answer JSON.
+   */
+  async acceptManualOfferAndCreateAnswer(offerJson, { includeLocalCamera = false } = {}) {
+    if (!this._hasWebRTC()) {
+      return { ok: false, error: 'WebRTC (RTCPeerConnection) is not supported in this browser.' };
+    }
+    let parsed;
+    try {
+      parsed = typeof offerJson === 'string' ? JSON.parse(offerJson) : offerJson;
+    } catch {
+      return { ok: false, error: 'Invalid SDP Offer JSON.' };
+    }
+    if (!parsed?.sdp) return { ok: false, error: 'Missing SDP Offer payload.' };
+
+    this._closePeerConnection();
+    this._mode = 'webrtc-manual';
+    this._pc = this._createPeerConnection();
+    this._pc.ondatachannel = (ev) => {
+      this._dc = ev.channel;
+      this._bindDataChannel(this._dc);
+    };
+
+    if (includeLocalCamera && this.cameraManager.isActive() && this.cameraManager._stream) {
+      this._attachLocalTracksToPC(this.cameraManager._stream);
+    }
+
+    await this._pc.setRemoteDescription(parsed.sdp);
+    const answer = await this._pc.createAnswer();
+    await this._pc.setLocalDescription(answer);
+    await this._waitForIceGathering(this._pc, 1200);
+
+    const payload = JSON.stringify({
+      type: 'ARCANIS_SDP_ANSWER',
+      device: this.deviceRegistry.getLocalDevice(),
+      sdp: this._pc.localDescription,
+    });
+    this._publishTransportState();
+    return { ok: true, answerJson: payload };
+  }
+
+  /**
+   * Serverless WebRTC Step 3 (Offerer): Apply remote SDP Answer JSON to complete P2P link.
+   */
+  async applyManualWebRTCAnswer(answerJson) {
+    if (!this._pc) return { ok: false, error: 'Create a WebRTC Offer first before applying an Answer.' };
+    let parsed;
+    try {
+      parsed = typeof answerJson === 'string' ? JSON.parse(answerJson) : answerJson;
+    } catch {
+      return { ok: false, error: 'Invalid SDP Answer JSON.' };
+    }
+    if (!parsed?.sdp) return { ok: false, error: 'Missing SDP Answer payload.' };
+    await this._pc.setRemoteDescription(parsed.sdp);
+    this._publishTransportState();
+    return { ok: true };
+  }
+
+  /**
+   * Optional Opt-In Live Camera Streaming (Milestone 03):
+   * Requires explicit user consent (`consentGiven: true`) and an already-active local camera.
+   */
+  startOutgoingStream({ consentGiven = false } = {}) {
+    if (!consentGiven) {
+      return { ok: false, error: 'Explicit sender consent is required to start live camera streaming.' };
+    }
+    if (!this.cameraManager.isActive() || !this.cameraManager._stream) {
+      return { ok: false, error: 'Start your local camera first before streaming to a paired device.' };
+    }
+    if (!this._pc) {
+      return { ok: false, error: 'Establish a WebRTC peer connection first to stream live video.' };
+    }
+
+    this._attachLocalTracksToPC(this.cameraManager._stream);
+    this.logger?.info('Streaming', 'Opt-in live camera stream attached to active peer connection (no recording).');
+    this._publishTransportState();
+    return { ok: true, streaming: true };
+  }
+
+  stopOutgoingStream(reason = 'user') {
+    if (this._pc) {
+      for (const sender of this._outgoingSenders) {
+        try {
+          this._pc.removeTrack?.(sender);
+        } catch {
+          // Ignore already-removed track
+        }
+      }
+    }
+    this._outgoingSenders = [];
+    this._outgoingStreamActive = false;
+    this.send({ type: 'STREAM_STOPPED', reason, deviceId: this.deviceRegistry.getLocalDevice()?.deviceId });
+    this._publishTransportState();
+    this.logger?.info('Streaming', `Stopped outgoing live camera stream (${reason}).`);
+    return { ok: true };
+  }
+
+  /**
+   * Send a validated metadata message over the active transport.
+   */
+  send(message) {
+    const safe = validateSafePayload(message);
+    if (!safe.valid) return { ok: false, error: safe.error };
+
+    const envelope = {
+      ...message,
+      senderDeviceId: this.deviceRegistry.getLocalDevice()?.deviceId || 'local-device',
+      sentAt: new Date().toISOString(),
+    };
+    const serialized = JSON.stringify(envelope);
+
+    if (this._dc && this._dc.readyState === 'open') {
+      this._dc.send(serialized);
+      return { ok: true, via: 'webrtc-datachannel' };
+    }
+    if (this._ws && this._ws.readyState === 1) {
+      this._ws.send(serialized);
+      return { ok: true, via: 'websocket' };
+    }
+    if (this._mode === 'broadcast-local' && this._bc) {
+      this._bc.postMessage(envelope);
+      return { ok: true, via: 'broadcast-local' };
+    }
+    return { ok: false, queuedOnly: true, error: 'No active peer transport connected.' };
+  }
+
+  disconnectAll(reason = 'user') {
+    this.stopOutgoingStream(reason);
+    this._closePeerConnection();
+    if (this._ws) {
+      try { this._ws.close(); } catch {}
+      this._ws = null;
+    }
+    this._remoteStream = null;
+    if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+    this._mode = 'disconnected';
+    this._quality = { state: 'Disconnected', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+    this._publishTransportState();
+  }
+
+  _hasWebRTC() {
+    return Boolean(this._rtcFactory || typeof RTCPeerConnection !== 'undefined');
+  }
+
+  _createPeerConnection() {
+    const pc = this._rtcFactory
+      ? this._rtcFactory({ iceServers: DEFAULT_ICE_SERVERS })
+      : new RTCPeerConnection({ iceServers: DEFAULT_ICE_SERVERS });
+
+    pc.ontrack = (ev) => {
+      const stream = ev.streams?.[0] || (typeof MediaStream !== 'undefined' ? new MediaStream([ev.track]) : null);
+      this._remoteStream = stream;
+      if (this._remoteVideoEl && stream) {
+        this._remoteVideoEl.srcObject = stream;
+        if (typeof this._remoteVideoEl.play === 'function') {
+          void this._remoteVideoEl.play().catch(() => {});
+        }
+      }
+      this._publishTransportState();
+      this.logger?.info('Streaming', 'Receiving optional live camera stream from paired peer.');
+    };
+
+    pc.onconnectionstatechange = () => {
+      const st = pc.connectionState || 'unknown';
+      this._quality = { ...this._quality, state: st, lastCheckedAt: new Date().toISOString() };
+      if (st === 'disconnected' || st === 'failed' || st === 'closed') {
+        this._remoteStream = null;
+        if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+      }
+      this._publishTransportState();
+    };
+
+    this._startStatsPolling();
+    return pc;
+  }
+
+  _attachLocalTracksToPC(stream) {
+    if (!this._pc || !stream || typeof stream.getVideoTracks !== 'function') return;
+    for (const track of stream.getVideoTracks()) {
+      const sender = this._pc.addTrack?.(track, stream);
+      if (sender) this._outgoingSenders.push(sender);
+    }
+    this._outgoingStreamActive = true;
+  }
+
+  _bindDataChannel(dc) {
+    if (!dc) return;
+    dc.onopen = () => {
+      this._quality = { ...this._quality, state: 'Connected (P2P DataChannel)', lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+      this.eventBus.emit(EVENTS.DEVICE_CONNECTED, { via: 'webrtc-datachannel' });
+    };
+    dc.onmessage = (ev) => {
+      try {
+        const parsed = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        this._handleIncomingRaw(parsed, 'webrtc-datachannel');
+      } catch {
+        // Ignore malformed message
+      }
+    };
+    dc.onclose = () => {
+      this._quality = { ...this._quality, state: 'Disconnected', lastCheckedAt: new Date().toISOString() };
+      this._publishTransportState();
+    };
+  }
+
+  async _handleSignalingOrPayload(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'ARCANIS_SDP_OFFER' && this._ws && this._ws.readyState === 1) {
+      const ans = await this.acceptManualOfferAndCreateAnswer(msg);
+      if (ans.ok) this._ws.send(ans.answerJson);
+      return;
+    }
+    if (msg.type === 'ARCANIS_SDP_ANSWER' && this._pc) {
+      await this.applyManualWebRTCAnswer(msg);
+      return;
+    }
+    this._handleIncomingRaw(msg, 'websocket');
+  }
+
+  _handleIncomingRaw(msg, via) {
+    if (!msg || typeof msg !== 'object') return;
+    const localId = this.deviceRegistry.getLocalDevice()?.deviceId;
+    if (msg.senderDeviceId && msg.senderDeviceId === localId) return; // ignore echo
+    const safe = validateSafePayload(msg);
+    if (!safe.valid) return;
+
+    if (msg.type === 'STREAM_STOPPED') {
+      this._remoteStream = null;
+      if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+      this._publishTransportState();
+      return;
+    }
+
+    for (const fn of this._messageHandlers) {
+      try { fn({ ...msg, _via: via }); } catch {}
+    }
+  }
+
+  _waitForIceGathering(pc, timeoutMs = 1200) {
+    return new Promise((resolve) => {
+      if (!pc || pc.iceGatheringState === 'complete') return resolve();
+      const timer = setTimeout(resolve, timeoutMs);
+      const onChange = () => {
+        if (pc.iceGatheringState === 'complete') {
+          clearTimeout(timer);
+          pc.removeEventListener?.('icegatheringstatechange', onChange);
+          resolve();
+        }
+      };
+      pc.addEventListener?.('icegatheringstatechange', onChange);
+    });
+  }
+
+  _startStatsPolling() {
+    if (this._statsTimer) clearInterval(this._statsTimer);
+    this._statsTimer = setInterval(async () => {
+      if (!this._pc || typeof this._pc.getStats !== 'function') return;
+      try {
+        const stats = await this._pc.getStats();
+        let rttMs = null;
+        stats.forEach((report) => {
+          if (report.type === 'candidate-pair' && report.state === 'succeeded' && Number.isFinite(report.currentRoundTripTime)) {
+            rttMs = Math.round(report.currentRoundTripTime * 1000);
+          }
+        });
+        if (rttMs !== null) {
+          this._quality = { ...this._quality, rttMs, lastCheckedAt: new Date().toISOString() };
+          this._publishTransportState();
+        }
+      } catch {
+        // Ignore transient stats read error
+      }
+    }, 3000);
+    if (typeof this._statsTimer.unref === 'function') this._statsTimer.unref();
+  }
+
+  _closePeerConnection() {
+    if (this._statsTimer) {
+      clearInterval(this._statsTimer);
+      this._statsTimer = null;
+    }
+    if (this._dc) {
+      try { this._dc.close(); } catch {}
+      this._dc = null;
+    }
+    if (this._pc) {
+      try { this._pc.close(); } catch {}
+      this._pc = null;
+    }
+    this._outgoingSenders = [];
+    this._outgoingStreamActive = false;
+  }
+
+  _publishTransportState() {
+    const syncSlice = this.stateStore.getSlice('sync') || {};
+    this.stateStore.updateSlice('sync', {
+      transportMode: this._mode,
+      transportConnected: this.isConnected(),
+      signalingUrl: this._signalingUrl,
+      outgoingStreamActive: this._outgoingStreamActive,
+      incomingStreamActive: Boolean(this._remoteStream),
+      connectionQuality: { ...this._quality },
+      status: this.isConnected() ? SYNC_STATES.CONNECTED : syncSlice.status || SYNC_STATES.DISCONNECTED,
+    });
+
+    const cam = this.stateStore.getSlice('camera');
+    if (cam) {
+      this.stateStore.updateSlice('camera', {
+        smartphoneRemote: {
+          ...cam.smartphoneRemote,
+          streamActive: Boolean(this._remoteStream),
+          status: this._remoteStream
+            ? 'Streaming Live'
+            : this.isConnected()
+              ? SYNC_STATES.CONNECTED
+              : cam.smartphoneRemote.status,
+        },
+      });
+    }
+  }
+
+  destroy() {
+    for (const u of this._unsubs) u();
+    this._unsubs = [];
+    this.disconnectAll('destroy');
+    if (this._bc) {
+      try { this._bc.close(); } catch {}
+      this._bc = null;
+    }
+  }
+}

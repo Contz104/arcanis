@@ -7,9 +7,10 @@
  * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v2-p5-final';
+const CACHE_VERSION = 'v2-p6-final';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
+const MODEL_CACHE = 'arcanis-models-v1';
 const CACHE_PREFIX = 'arcanis-';
 
 const STATIC_ASSETS = [
@@ -35,6 +36,7 @@ const STATIC_ASSETS = [
   './src/core/device-profile.js',
   './src/core/system-capabilities.js',
   './src/core/module-registry.js',
+  './src/core/ai-architecture.js',
   './src/core/app.js',
   './src/platform/platform-detector.js',
   './src/platform/pwa-manager.js',
@@ -48,6 +50,7 @@ const STATIC_ASSETS = [
   './src/camera/index.js',
   './src/dashboard/modal-dialog.js',
   './src/dashboard/analytics-panel.js',
+  './src/dashboard/devices-panel.js',
   './src/dashboard/desktop-dashboard.js',
   './src/mobile/smartphone-ui.js',
   './src/detection/model-provider.js',
@@ -74,9 +77,14 @@ const STATIC_ASSETS = [
   './src/analytics/analytics-engine.js',
   './src/analytics/chart-renderer.js',
   './src/analytics/report-generator.js',
+  './src/analytics/gemini-assistant.js',
   './src/analytics/index.js',
+  './src/devices/qr-encoder.js',
+  './src/devices/device-registry.js',
   './src/devices/index.js',
+  './src/synchronization/sync-manager.js',
   './src/synchronization/index.js',
+  './src/communication/peer-transport.js',
   './src/communication/index.js',
 ];
 
@@ -115,7 +123,7 @@ self.addEventListener('activate', (event) => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter((n) => n.startsWith(CACHE_PREFIX) && n !== STATIC_CACHE && n !== RUNTIME_CACHE)
+          .filter((n) => n.startsWith(CACHE_PREFIX) && n !== STATIC_CACHE && n !== RUNTIME_CACHE && n !== MODEL_CACHE)
           .map((oldName) => caches.delete(oldName))
       );
       await self.clients.claim();
@@ -128,6 +136,30 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Cache MediaPipe model & WASM assets on official MediaPipe CDN/GCS for offline local CV
+  const isMediaPipeModelAsset =
+    (url.hostname === 'storage.googleapis.com' || url.hostname === 'cdn.jsdelivr.net') &&
+    /\.(tflite|task|wasm|mjs)$/i.test(url.pathname) &&
+    (url.pathname.includes('mediapipe') || url.pathname.includes('tasks-vision'));
+  if (isMediaPipeModelAsset) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(MODEL_CACHE);
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const net = await fetch(req);
+          if (net && net.ok) void cache.put(req, net.clone());
+          return net;
+        } catch {
+          return new Response('', { status: 504 });
+        }
+      })()
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {

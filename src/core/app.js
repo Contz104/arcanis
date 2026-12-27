@@ -76,11 +76,15 @@ import {
   HISTORY_CONTRACT,
   REPORTS_CONTRACT,
 } from '../analytics/index.js';
-
-// Documented Phase 06 contracts (strictly NOT_INITIALIZED in Phase 05)
-import { MODULE_CONTRACT as devicesContract } from '../devices/index.js';
-import { MODULE_CONTRACT as syncContract } from '../synchronization/index.js';
-import { MODULE_CONTRACT as commContract } from '../communication/index.js';
+import { GeminiAssistantService, GEMINI_CONTRACT } from '../analytics/gemini-assistant.js';
+import { STANDARDIZATION_CONTRACT } from './ai-architecture.js';
+import { DeviceRegistry, MODULE_CONTRACT as devicesContract } from '../devices/index.js';
+import { PeerTransportManager, MODULE_CONTRACT as commContract } from '../communication/index.js';
+import {
+  SynchronizationManager,
+  MODULE_CONTRACT as syncContract,
+  OFFLINE_SYNC_CONTRACT,
+} from '../synchronization/index.js';
 
 export const CORE_CONTRACT = Object.freeze({
   id: 'core-app',
@@ -216,6 +220,36 @@ export class ArcanisApp {
       configManager: this.configManager,
       logger: this.logger,
     });
+    this.geminiAssistant = new GeminiAssistantService({
+      analyticsEngine: this.analyticsEngine,
+      configManager: this.configManager,
+      logger: this.logger,
+      fetchImpl: options.geminiFetch || null,
+    });
+    this.deviceRegistry = new DeviceRegistry({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      storageManager: this.storageManager,
+      logger: this.logger,
+    });
+    this.peerTransport = new PeerTransportManager({
+      deviceRegistry: this.deviceRegistry,
+      cameraManager: this.cameraManager,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      logger: this.logger,
+      rtcFactory: options.rtcFactory || null,
+      wsFactory: options.wsFactory || null,
+    });
+    this.syncManager = new SynchronizationManager({
+      deviceRegistry: this.deviceRegistry,
+      transport: this.peerTransport,
+      storageManager: this.storageManager,
+      analyticsEngine: this.analyticsEngine,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      logger: this.logger,
+    });
 
     this.modal = new ModalDialog();
     this.desktopDashboard = null;
@@ -299,6 +333,17 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('analytics-charts', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('detection-history', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('analytics-reports', MODULE_STATUS.READY);
+
+      // 5F. Initialize Phase 06 Device Pairing, Sync, Streaming & AI Architecture (M01–M04)
+      await this.deviceRegistry.init();
+      this.peerTransport.init();
+      await this.syncManager.init();
+      this.moduleRegistry.setStatus('device-pairing', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('communication-transport', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('sync-engine', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('offline-sync-queue', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('ai-architecture-registry', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('gemini-assistant', MODULE_STATUS.READY, 'Optional (Disabled by default)');
 
       // Unified composite Canvas 2D renderer: Phase 02 Objects + Phase 04 Tracking/Trajectories + Phase 03 Faces
       const redrawCompositeOverlay = (frameDimensions = null) => {
@@ -424,10 +469,13 @@ export class ArcanisApp {
       CHARTS_CONTRACT,
       HISTORY_CONTRACT,
       REPORTS_CONTRACT,
-      // Future Phase 06 (strictly Not Initialized)
+      // Phase 06 Device Pairing, Sync, Optional Streaming & AI Architecture (M01–M04)
       devicesContract,
-      syncContract,
       commContract,
+      syncContract,
+      OFFLINE_SYNC_CONTRACT,
+      STANDARDIZATION_CONTRACT,
+      GEMINI_CONTRACT,
     ];
     for (const c of contracts) {
       this.moduleRegistry.register(c);
@@ -456,6 +504,10 @@ export class ArcanisApp {
       faceAnalytics: this.faceAnalytics,
       trackingEngine: this.trackingEngine,
       analyticsEngine: this.analyticsEngine,
+      deviceRegistry: this.deviceRegistry,
+      peerTransport: this.peerTransport,
+      syncManager: this.syncManager,
+      geminiAssistant: this.geminiAssistant,
       moduleRegistry: this.moduleRegistry,
       modal: this.modal,
       onRefreshDiagnostics: async () => {
@@ -479,6 +531,9 @@ export class ArcanisApp {
       faceDetectionEngine: this.faceDetectionEngine,
       trackingEngine: this.trackingEngine,
       analyticsEngine: this.analyticsEngine,
+      deviceRegistry: this.deviceRegistry,
+      peerTransport: this.peerTransport,
+      syncManager: this.syncManager,
       modal: this.modal,
     });
     this.smartphoneUI.init();
@@ -573,6 +628,8 @@ export class ArcanisApp {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    this.syncManager.destroy();
+    this.peerTransport.destroy();
     this.analyticsEngine.destroy();
     this.trackingEngine.destroy();
     this.faceDetectionEngine.destroy();

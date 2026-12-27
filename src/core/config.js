@@ -35,6 +35,7 @@ export function validateConfig(raw) {
   const fpCues = fp.cues && typeof fp.cues === 'object' ? fp.cues : {};
   const tp = src.trackingPreferences && typeof src.trackingPreferences === 'object' ? src.trackingPreferences : {};
   const ap = src.analyticsPreferences && typeof src.analyticsPreferences === 'object' ? src.analyticsPreferences : {};
+  const gp = src.geminiPreferences && typeof src.geminiPreferences === 'object' ? src.geminiPreferences : {};
   const intensity = Number(ov.intensity);
   const conf = Number(dp.confidenceThreshold);
   const maxDet = Number(dp.maxDetections);
@@ -118,6 +119,12 @@ export function validateConfig(raw) {
       timeRange: VALID_TIME_RANGES.has(ap.timeRange) ? ap.timeRange : 'all',
       autoRefreshCharts: ap.autoRefreshCharts !== false,
     },
+    // Strictly NEVER store API keys in LocalStorage; only boolean toggle, optional proxy URL, and model name
+    geminiPreferences: {
+      enabled: Boolean(gp.enabled),
+      proxyUrl: typeof gp.proxyUrl === 'string' && /^https?:\/\//i.test(gp.proxyUrl.trim()) ? sanitizeText(gp.proxyUrl.trim(), 200) : '',
+      model: typeof gp.model === 'string' && gp.model.trim() ? sanitizeText(gp.model.trim(), 64) : 'gemini-2.5-flash',
+    },
     notificationsEnabled: src.notificationsEnabled !== false,
   };
 }
@@ -159,6 +166,7 @@ export class ConfigManager {
       },
       trackingPreferences: { ...this._config.trackingPreferences },
       analyticsPreferences: { ...this._config.analyticsPreferences },
+      geminiPreferences: { ...this._config.geminiPreferences },
     };
   }
 
@@ -193,6 +201,10 @@ export class ConfigManager {
       analyticsPreferences: {
         ...this._config.analyticsPreferences,
         ...(patch.analyticsPreferences || {}),
+      },
+      geminiPreferences: {
+        ...this._config.geminiPreferences,
+        ...(patch.geminiPreferences || {}),
       },
     };
     this._config = validateConfig(merged);

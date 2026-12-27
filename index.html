@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v2.4.0-p5 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v2.5.0-p6 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">Phase 05 · Intelligence Dashboard &amp; Analytics</span>
+          <span class="eyebrow">Phase 06 · Device Pairing, Sync &amp; AI Architecture</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -169,6 +169,7 @@
                 <span id="desk-cam-live-badge" class="cam-live-badge" hidden>
                   <span class="cam-live-dot" aria-hidden="true"></span> LIVE
                 </span>
+                <span id="desk-cam-stream-badge" class="pill pill--cyan" style="position:absolute;top:10px;right:10px;z-index:4;" hidden>● STREAMING TO PEER</span>
                 <video id="desk-cam-video" class="cam-video" autoplay muted playsinline></video>
                 <canvas id="desk-cam-overlay" class="cam-overlay-canvas" aria-label="Detection bounding box overlay"></canvas>
                 <div id="desk-cam-empty" class="cam-empty">
@@ -203,6 +204,8 @@
                 <button id="desk-cam-btn-detect-stop" type="button" class="btn btn--danger" disabled>Stop Detection</button>
                 <button id="desk-cam-btn-face-start" type="button" class="btn btn--cyan" disabled>Start Face AI</button>
                 <button id="desk-cam-btn-face-stop" type="button" class="btn btn--danger" disabled>Stop Face AI</button>
+                <button id="desk-cam-btn-stream-start" type="button" class="btn btn--cyan" disabled>Stream to Peer</button>
+                <button id="desk-cam-btn-stream-stop" type="button" class="btn btn--danger" disabled>Stop Stream</button>
               </div>
 
               <div class="form-grid">
@@ -221,20 +224,24 @@
               </div>
             </article>
 
-            <!-- SMARTPHONE CAMERA CARD (HONEST DISCONNECTED STATE) -->
+            <!-- SMARTPHONE CAMERA CARD (DUAL-CAMERA OPTIONAL STREAMING — M03) -->
             <article class="panel" aria-labelledby="heading-phone-cam">
               <div class="panel__head">
                 <div>
-                  <span class="eyebrow">Secondary Portable Client</span>
+                  <span class="eyebrow">Secondary Portable Client · Phase 06 M03</span>
                   <h3 id="heading-phone-cam" class="panel__title">Smartphone Camera</h3>
                 </div>
                 <span id="desk-phone-status-badge" class="pill pill--muted">DISCONNECTED</span>
               </div>
 
               <div class="cam-stage">
-                <div class="cam-empty">
+                <span id="desk-phone-stream-badge" class="cam-live-badge" hidden>
+                  <span class="cam-live-dot" aria-hidden="true"></span> REMOTE LIVE
+                </span>
+                <video id="desk-phone-video" class="cam-video" autoplay muted playsinline></video>
+                <div id="desk-phone-empty" class="cam-empty">
                   <strong>No Smartphone Stream Connected</strong>
-                  <p class="muted">Real QR pairing, detection sync, and optional WebRTC smartphone video streaming will be implemented in Phase 06. ARCANIS never simulates a fake live feed.</p>
+                  <p class="muted">Pair your smartphone in <strong>Devices &amp; Sync</strong> and explicitly approve opt-in camera streaming on the phone. Metadata sync works independently without video.</p>
                 </div>
               </div>
 
@@ -246,6 +253,10 @@
                 <div class="metric">
                   <span class="metric__label">Last Synchronization</span>
                   <span id="desk-phone-last-sync" class="metric__value">Never</span>
+                </div>
+                <div class="metric">
+                  <span class="metric__label">Connection Quality</span>
+                  <span id="desk-phone-quality" class="metric__value">Idle</span>
                 </div>
               </div>
             </article>
@@ -672,19 +683,129 @@
           </div>
         </section>
 
-        <!-- 5. DEVICES (COMING SOON — PHASE 06) -->
+        <!-- 5. DEVICES, QR PAIRING, SYNC & OPTIONAL STREAMING (PHASE 06 COMPLETE) -->
         <section class="desk-view" data-desk-view="devices" hidden>
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Phase 06 · Dual-Device Ecosystem</span>
-                <h3 class="panel__title">Device Pairing &amp; Synchronization</h3>
+                <span class="eyebrow">Phase 06 · Milestone 01 — Device Registry &amp; Temporary QR Pairing</span>
+                <h3 class="panel__title">Device Pairing &amp; QR Code Session</h3>
               </div>
-              <span class="pill pill--warn">COMING SOON</span>
+              <span id="desk-sync-status-pill" class="pill pill--muted">Disconnected</span>
             </div>
-            <div class="empty-state">
-              No paired smartphones yet. Temporary QR code pairing, device registry, offline sync queue, and optional WebRTC streaming arrive in Phase 06.
+
+            <div class="form-grid">
+              <div class="metric">
+                <span class="metric__label">Local Device ID</span>
+                <span id="desk-dev-local-id" class="metric__value">Registering…</span>
+              </div>
+              <label class="field">
+                <span class="field__label">Local Device Name</span>
+                <div class="controls-row">
+                  <input id="desk-dev-local-name" type="text" class="select" style="flex:1;" placeholder="ARCANIS Desktop">
+                  <button id="desk-dev-btn-rename" type="button" class="btn">Rename</button>
+                </div>
+              </label>
             </div>
+
+            <div id="desk-pair-feedback" class="cam-error-box" hidden></div>
+
+            <div class="dual-cam-grid">
+              <div class="panel" style="align-items:center;text-align:center;">
+                <span class="eyebrow">Scannable Clickable HTTPS QR Code (5-Min TTL)</span>
+                <canvas id="desk-pair-qr-canvas" width="220" height="220" style="background:#fff;border-radius:8px;padding:6px;"></canvas>
+                <strong id="desk-pair-code-text">Not Generated</strong>
+                <p id="desk-pair-expiry" class="muted">—</p>
+                <p id="desk-pair-url-text" class="muted" style="word-break:break-all;font-size:0.72rem;">Press "Generate QR Code" to create a temporary link.</p>
+                <div class="controls-row">
+                  <button id="desk-pair-btn-generate" type="button" class="btn btn--primary">Generate QR Code</button>
+                  <button id="desk-pair-btn-cancel" type="button" class="btn">Cancel Session</button>
+                </div>
+              </div>
+
+              <div class="panel">
+                <span class="eyebrow">Pair with Incoming Link or Temporary Token</span>
+                <p class="muted">Scanning the QR code with Android Camera opens ARCANIS directly and asks for explicit pairing approval. Pairing never activates cameras automatically.</p>
+                <label class="field">
+                  <span class="field__label">Paste Pairing URL or Encoded Token</span>
+                  <input id="desk-pair-input" type="text" class="select" placeholder="https://contz104.github.io/arcanis/?pair=...">
+                </label>
+                <button id="desk-pair-btn-submit" type="button" class="btn btn--cyan">Validate &amp; Pair Device</button>
+
+                <span class="eyebrow" style="margin-top:8px;">Paired Devices Registry</span>
+                <ul id="desk-peers-list" class="activity-list" hidden></ul>
+                <p id="desk-peers-empty" class="muted">No paired devices yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 06 · Milestones 02 &amp; 03 — Replaceable Transport &amp; Optional Streaming</span>
+                <h3 class="panel__title">Synchronization Transport &amp; WebRTC P2P</h3>
+              </div>
+              <span id="desk-sync-transport-status" class="pill pill--muted">disconnected</span>
+            </div>
+            <p class="muted">GitHub Pages is static HTTPS hosting with no built-in WebSocket server. Choose Same-Browser Local Channel (for two tabs), a user-supplied free WebSocket signaling URL, or Serverless Manual WebRTC SDP Offer/Answer below.</p>
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric__label">Connection Quality</span><span id="desk-sync-quality" class="metric__value">Idle</span></div>
+              <div class="metric"><span class="metric__label">Pending Offline Queue</span><span id="desk-sync-pending-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Synced Envelopes</span><span id="desk-sync-synced-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Conflicts Resolved</span><span id="desk-sync-conflicts-count" class="metric__value">0</span></div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Optional WebSocket Signaling Server (ws:// or wss://)</span>
+                <input id="desk-sync-ws-url" type="url" class="select" placeholder="wss://your-signaling-server.example">
+              </label>
+              <div class="controls-row" style="align-items:flex-end;">
+                <button id="desk-sync-btn-ws" type="button" class="btn btn--cyan">Connect WS Signaling</button>
+                <button id="desk-sync-btn-local" type="button" class="btn btn--primary">Enable Local Tab Sync</button>
+                <button id="desk-sync-btn-disconnect" type="button" class="btn btn--danger">Disconnect</button>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <label style="font-size:0.84rem;"><input id="desk-rtc-include-cam" type="checkbox"> Include active local camera stream in WebRTC handshake (opt-in)</label>
+              <button id="desk-rtc-btn-offer" type="button" class="btn">1. Create WebRTC Offer</button>
+              <button id="desk-rtc-btn-accept" type="button" class="btn">2. Accept Offer → Answer</button>
+              <button id="desk-rtc-btn-apply" type="button" class="btn">3. Apply Answer</button>
+              <button id="desk-sync-btn-stream-start" type="button" class="btn btn--cyan" disabled>Start Opt-In Stream</button>
+              <button id="desk-sync-btn-stream-stop" type="button" class="btn btn--danger" disabled>Stop Stream</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Outgoing SDP Offer / Answer JSON</span>
+                <textarea id="desk-rtc-offer-out" class="select" rows="2" readonly placeholder="Generated SDP appears here…"></textarea>
+              </label>
+              <label class="field">
+                <span class="field__label">Paste Remote SDP Offer or Answer JSON</span>
+                <textarea id="desk-rtc-answer-in" class="select" rows="2" placeholder="Paste remote device SDP JSON here…"></textarea>
+              </label>
+            </div>
+
+            <div class="controls-row">
+              <button id="desk-sync-btn-now" type="button" class="btn btn--primary">Sync Pending Queue Now</button>
+              <button id="desk-sync-btn-clear-queue" type="button" class="btn btn--danger">Clear Sync Queue</button>
+            </div>
+
+            <div>
+              <span class="eyebrow">Remote Device Synchronized Detection Activity</span>
+              <ul id="desk-sync-remote-feed" class="activity-list" hidden></ul>
+              <p id="desk-sync-remote-empty" class="muted">No remote synchronized detection metadata received yet.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 06 · Milestone 04 — Standardized 5-Layer Stack</span>
+                <h3 class="panel__title">ARCANIS AI Technology Architecture</h3>
+              </div>
+            </div>
+            <div id="desk-ai-arch-list" class="cards-grid"></div>
           </div>
         </section>
 
@@ -828,6 +949,46 @@
             <div id="desk-rep-preview" class="empty-state" style="text-align: left;">
               Press <strong>Generate Preview</strong> to build an analytical report from actual stored detection, facial cue, and tracking data.
             </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 06 · Milestone 04-D — Optional AI Dashboard Assistant</span>
+                <h3 class="panel__title">Gemini AI Analytical Assistant (Optional)</h3>
+              </div>
+              <span id="desk-ai-status-badge" class="pill pill--muted">Disabled (Offline Fallback)</span>
+            </div>
+            <p class="muted">
+              100% optional and disabled by default. When enabled, sends <strong>ONLY aggregated anonymized statistics</strong> — never raw camera frames, facial images, landmarks, or personal identity data. API keys are never stored in the repository or LocalStorage.
+            </p>
+            <div class="form-grid">
+              <label class="controls-row" style="font-size:0.85rem;">
+                <input id="desk-ai-enabled" type="checkbox">
+                <span>Enable external Gemini AI explanations (falls back locally when offline/disabled)</span>
+              </label>
+              <label class="field">
+                <span class="field__label">Recommended Server-Side Proxy URL (optional)</span>
+                <input id="desk-ai-proxy-url" type="url" class="select" placeholder="https://your-gemini-proxy.example/analyze">
+              </label>
+              <label class="field">
+                <span class="field__label">Session-Only API Key (optional, cleared on tab close)</span>
+                <input id="desk-ai-session-key" type="password" class="select" autocomplete="off" placeholder="Never saved to repo or LocalStorage">
+              </label>
+            </div>
+            <div class="controls-row">
+              <button id="desk-ai-btn-save-cfg" type="button" class="btn btn--cyan">Save Assistant Settings</button>
+              <button id="desk-ai-btn-clear-key" type="button" class="btn">Clear Session Key</button>
+            </div>
+
+            <div id="desk-ai-suggested-wrap" class="controls-row"></div>
+            <div class="controls-row">
+              <input id="desk-ai-question-input" type="text" class="select" style="flex:1;" placeholder="Ask about your detection counts, movement stats, or observable cues…">
+              <button id="desk-ai-btn-ask" type="button" class="btn btn--primary">Ask Assistant</button>
+              <button id="desk-ai-btn-clear-chat" type="button" class="btn">Clear Chat</button>
+            </div>
+            <ul id="desk-ai-chat-list" class="activity-list" hidden></ul>
+            <p id="desk-ai-chat-empty" class="muted">Ask a question or click a suggested prompt above to explain your actual dashboard statistics.</p>
           </div>
         </section>
 
@@ -1169,16 +1330,35 @@
         </div>
       </section>
 
-      <!-- 4. DEVICES -->
+      <!-- 4. DEVICES (PHASE 06 MOBILE PAIRING, SYNC & OPT-IN STREAMING) -->
       <section class="mob-view" data-mob-view="devices" hidden>
         <div class="panel">
           <div class="panel__head">
-            <h2 class="panel__title">Desktop Pairing</h2>
-            <span class="pill pill--warn">PHASE 06</span>
+            <h2 class="panel__title">Device Pairing &amp; Sync</h2>
+            <span id="mob-dev-sync-status" class="pill pill--muted">Disconnected</span>
           </div>
-          <div class="empty-state">
-            QR code pairing and real-time synchronization with the ARCANIS Desktop Dashboard arrive in Phase 06.
+          <div class="metrics-grid">
+            <div class="metric"><span class="metric__label">This Smartphone</span><span id="mob-dev-local-id" class="metric__value">Registering…</span></div>
+            <div class="metric"><span class="metric__label">Offline Sync Queue</span><span id="mob-dev-pending" class="metric__value">0 pending</span></div>
           </div>
+          <div id="mob-dev-feedback" class="cam-error-box" hidden></div>
+          <div style="display:flex;justify-content:center;">
+            <canvas id="mob-pair-qr-canvas" width="200" height="200" style="background:#fff;border-radius:8px;padding:6px;"></canvas>
+          </div>
+          <div class="mob-touch-grid">
+            <button id="mob-pair-btn-generate" type="button" class="btn btn--primary mob-touch-btn">Generate QR Code</button>
+            <button id="mob-sync-btn-local" type="button" class="btn btn--cyan mob-touch-btn">Local Tab Sync</button>
+            <button id="mob-sync-btn-now" type="button" class="btn mob-touch-btn">Sync Queue Now</button>
+            <button id="mob-stream-btn-start" type="button" class="btn btn--cyan mob-touch-btn" disabled>Stream Camera</button>
+            <button id="mob-stream-btn-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Stream</button>
+          </div>
+          <label class="field">
+            <span class="field__label">Paste Desktop QR Link or Token</span>
+            <input id="mob-pair-input" type="text" class="select" placeholder="https://contz104.github.io/arcanis/?pair=...">
+          </label>
+          <button id="mob-pair-btn-submit" type="button" class="btn btn--primary mob-touch-btn">Validate &amp; Pair</button>
+          <ul id="mob-dev-peers-list" class="activity-list" hidden></ul>
+          <p id="mob-dev-peers-empty" class="muted">No paired desktop devices yet.</p>
         </div>
       </section>
 

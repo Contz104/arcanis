@@ -11,8 +11,8 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.4.0-p5',
-  PHASE: 'Phase 05 — Intelligence Dashboard & Analytics',
+  VERSION: '2.5.0-p6',
+  PHASE: 'Phase 06 — Device Pairing & Synchronization',
   MILESTONE: 'All 4 Milestones Integrated (M01–M04)',
 });
 
@@ -199,7 +199,7 @@ export const DESKTOP_NAV_ITEMS = Object.freeze([
   { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: true },
   { id: 'history', label: 'History', icon: '◷', phase: 'Phase 05', ready: true },
   { id: 'reports', label: 'Reports', icon: '⎙', phase: 'Phase 05', ready: true },
-  { id: 'devices', label: 'Devices', icon: '◇', phase: 'Phase 06', ready: false },
+  { id: 'devices', label: 'Devices & Sync', icon: '◇', phase: 'Phase 06', ready: true },
   { id: 'settings', label: 'Settings', icon: '⚙', phase: 'Phase 01', ready: true },
 ]);
 
@@ -208,7 +208,7 @@ export const MOBILE_NAV_ITEMS = Object.freeze([
   { id: 'home', label: 'Home', icon: '◈', ready: true },
   { id: 'camera', label: 'Camera', icon: '◎', ready: true },
   { id: 'detection', label: 'Detection', icon: '✦', ready: true },
-  { id: 'devices', label: 'Devices', icon: '◇', ready: false },
+  { id: 'devices', label: 'Devices', icon: '◇', ready: true },
   { id: 'settings', label: 'Settings', icon: '⚙', ready: true },
 ]);
 
@@ -296,6 +296,11 @@ export const DEFAULT_CONFIG = Object.freeze({
   analyticsPreferences: Object.freeze({
     timeRange: 'all',
     autoRefreshCharts: true,
+  }),
+  geminiPreferences: Object.freeze({
+    enabled: false,
+    proxyUrl: '',
+    model: 'gemini-2.5-flash',
   }),
   notificationsEnabled: true,
 });
@@ -476,10 +481,10 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 06',
     name: 'Device Pairing & Synchronization',
     milestones: Object.freeze([
-      { id: 'P06-M01', name: 'Device Registry & QR Pairing', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P06-M02', name: 'Real-Time Detection Data Synchronization', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P06-M03', name: 'Live Camera Streaming & Dual Camera Monitoring', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P06-M04', name: 'Offline Synchronization & Device Integration', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P06-M01', name: 'Device Registry & QR Pairing', status: MODULE_STATUS.READY },
+      { id: 'P06-M02', name: 'Real-Time Detection Data Synchronization', status: MODULE_STATUS.READY },
+      { id: 'P06-M03', name: 'Live Camera Streaming & Dual Camera Monitoring', status: MODULE_STATUS.READY },
+      { id: 'P06-M04', name: 'Offline Synchronization & AI Architecture Integration', status: MODULE_STATUS.READY },
     ]),
   }),
   Object.freeze({

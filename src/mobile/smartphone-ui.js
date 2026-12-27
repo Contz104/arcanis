@@ -14,6 +14,7 @@ import {
   MODEL_STATES,
   MODULE_STATUS,
 } from '../utils/constants.js';
+import { renderQRToCanvas } from '../devices/index.js';
 
 export const MODULE_CONTRACT = Object.freeze({
   id: 'smartphone-ui',
@@ -57,6 +58,9 @@ export class SmartphoneUI {
     faceDetectionEngine = null,
     trackingEngine = null,
     analyticsEngine = null,
+    deviceRegistry = null,
+    peerTransport = null,
+    syncManager = null,
     modal,
   }) {
     this.stateStore = stateStore;
@@ -70,10 +74,15 @@ export class SmartphoneUI {
     this.faceDetectionEngine = faceDetectionEngine;
     this.trackingEngine = trackingEngine;
     this.analyticsEngine = analyticsEngine;
+    this.deviceRegistry = deviceRegistry;
+    this.peerTransport = peerTransport;
+    this.syncManager = syncManager;
     this.modal = modal;
 
     this.el = {};
     this._mounted = false;
+    this._lastMobQrUrl = '';
+    this._promptedMobToken = null;
   }
 
   init() {
@@ -136,6 +145,22 @@ export class SmartphoneUI {
       trkOptTrails: $('mob-trk-opt-trails'),
       trkOptPred: $('mob-trk-opt-pred'),
       trkBtnClear: $('mob-trk-btn-clear'),
+
+      // Mobile Phase 06 Devices, QR Pairing, Sync & Opt-In Streaming
+      devLocalId: $('mob-dev-local-id'),
+      devSyncStatus: $('mob-dev-sync-status'),
+      devPendingCount: $('mob-dev-pending'),
+      devQrCanvas: $('mob-pair-qr-canvas'),
+      devBtnGenQr: $('mob-pair-btn-generate'),
+      devPairInput: $('mob-pair-input'),
+      devBtnPairSubmit: $('mob-pair-btn-submit'),
+      devBtnLocalSync: $('mob-sync-btn-local'),
+      devBtnSyncNow: $('mob-sync-btn-now'),
+      devBtnStreamStart: $('mob-stream-btn-start'),
+      devBtnStreamStop: $('mob-stream-btn-stop'),
+      devFeedback: $('mob-dev-feedback'),
+      devPeersList: $('mob-dev-peers-list'),
+      devPeersEmpty: $('mob-dev-peers-empty'),
 
       // Detection Page
       detModelStatus: $('mob-det-model-status'),
@@ -284,6 +309,50 @@ export class SmartphoneUI {
       this.trackingEngine?.clearSession({ reason: 'user' });
     });
 
+    // Mobile Phase 06 Devices, QR Pairing & Sync Controls
+    this.el.devBtnGenQr?.addEventListener('click', () => {
+      const ses = this.deviceRegistry?.createPairingSession();
+      if (ses && this.el.devQrCanvas) {
+        renderQRToCanvas(this.el.devQrCanvas, ses.qrUrl, { pixelSize: 200 });
+        this._lastMobQrUrl = ses.qrUrl;
+      }
+    });
+    this.el.devBtnPairSubmit?.addEventListener('click', () => {
+      const raw = this.el.devPairInput?.value || '';
+      const res = this.deviceRegistry?.parsePairingInput(raw);
+      if (!res?.ok) {
+        if (this.el.devFeedback) {
+          this.el.devFeedback.hidden = false;
+          this.el.devFeedback.textContent = res?.error || 'Invalid pairing link.';
+        }
+        return;
+      }
+      this._promptMobPairing(res.request);
+    });
+    this.el.devBtnLocalSync?.addEventListener('click', () => {
+      this.peerTransport?.enableLocalChannel();
+    });
+    this.el.devBtnSyncNow?.addEventListener('click', () => {
+      void this.syncManager?.flushQueue();
+    });
+    this.el.devBtnStreamStart?.addEventListener('click', () => {
+      this.modal.open({
+        title: 'Stream Smartphone Camera',
+        message: 'Stream your active smartphone camera feed to the connected Desktop? Streaming is never recorded and can be stopped immediately.',
+        confirmLabel: 'Start Streaming',
+        onConfirm: () => {
+          const res = this.peerTransport?.startOutgoingStream({ consentGiven: true });
+          if (!res?.ok && this.el.devFeedback) {
+            this.el.devFeedback.hidden = false;
+            this.el.devFeedback.textContent = res?.error || 'Cannot start streaming.';
+          }
+        },
+      });
+    });
+    this.el.devBtnStreamStop?.addEventListener('click', () => {
+      this.peerTransport?.stopOutgoingStream('user');
+    });
+
     this.el.setTheme?.addEventListener('change', (e) => this.configManager.update({ theme: e.target.value }));
     this.el.setUiMode?.addEventListener('change', (e) => this.configManager.update({ uiMode: e.target.value }));
     this.el.setResolution?.addEventListener('change', (e) => {
@@ -342,7 +411,7 @@ export class SmartphoneUI {
     if (this.el.homeDetAvail) {
       this.el.homeDetAvail.textContent = `${state.detection.modelStatus} (${state.detection.backend})`;
     }
-    if (this.el.homePairStatus) this.el.homePairStatus.textContent = `${state.sync.status} (Phase 06)`;
+    if (this.el.homePairStatus) this.el.homePairStatus.textContent = `${state.sync.status} (${state.sync.pairedDevices || 0} paired)`;
     if (this.el.homeStorage) {
       this.el.homeStorage.textContent = `${state.storage.indexedDbMode} · v${state.storage.databaseVersion}`;
     }
@@ -465,6 +534,52 @@ export class SmartphoneUI {
       const c = state.storage.counts || {};
       this.el.stSummary.textContent = `${state.storage.indexedDbMode} · ${c.detection_sessions ?? 0} sessions · ${c.detection_records ?? 0} records`;
     }
+
+    // Mobile Phase 06 Devices & Sync View
+    const sync = state.sync || {};
+    if (sync.pendingIncomingRequest && sync.pendingIncomingRequest.token !== this._promptedMobToken) {
+      this._promptedMobToken = sync.pendingIncomingRequest.token;
+      this._promptMobPairing(sync.pendingIncomingRequest);
+    }
+    if (this.el.devLocalId && sync.localDevice) {
+      this.el.devLocalId.textContent = `${sync.localDevice.deviceName} (${sync.localDevice.deviceId})`;
+    }
+    if (this.el.devSyncStatus) this.el.devSyncStatus.textContent = `${sync.status || 'Disconnected'} · ${sync.transportMode || 'disconnected'}`;
+    if (this.el.devPendingCount) this.el.devPendingCount.textContent = `${sync.pendingQueueCount ?? 0} pending · ${sync.syncedCount ?? 0} synced`;
+    if (sync.activePairingSession && this.el.devQrCanvas && sync.activePairingSession.qrUrl !== this._lastMobQrUrl) {
+      renderQRToCanvas(this.el.devQrCanvas, sync.activePairingSession.qrUrl, { pixelSize: 200 });
+      this._lastMobQrUrl = sync.activePairingSession.qrUrl;
+    }
+    const canMobStream = Boolean(state.camera?.active && sync.transportMode?.startsWith('webrtc') && !sync.outgoingStreamActive);
+    if (this.el.devBtnStreamStart) this.el.devBtnStreamStart.disabled = !canMobStream;
+    if (this.el.devBtnStreamStop) this.el.devBtnStreamStop.disabled = !sync.outgoingStreamActive;
+    if (this.el.devPeersList && this.el.devPeersEmpty) {
+      const peers = sync.devices || [];
+      this.el.devPeersList.replaceChildren();
+      this.el.devPeersEmpty.hidden = peers.length > 0;
+      this.el.devPeersList.hidden = peers.length === 0;
+      for (const p of peers) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `${p.deviceName} (${p.deviceType}) · ${p.connectionStatus}`;
+        this.el.devPeersList.appendChild(li);
+      }
+    }
+  }
+
+  _promptMobPairing(request) {
+    this.modal.open({
+      title: 'Confirm Device Pairing',
+      message: `Pair with "${request.deviceName}" (${request.deviceType})? Camera streaming stays off unless you explicitly start it.`,
+      confirmLabel: 'Approve Pairing',
+      onConfirm: async () => {
+        const res = await this.deviceRegistry?.confirmPairing(request, { confirmed: true });
+        if (this.el.devFeedback) {
+          this.el.devFeedback.hidden = false;
+          this.el.devFeedback.textContent = res?.ok ? `Paired with ${res.device.deviceName}.` : res?.error || '';
+        }
+      },
+    });
   }
 
   destroy() {

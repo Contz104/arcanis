@@ -20,6 +20,7 @@ import {
   TECHNICAL_LIMITATIONS,
 } from '../utils/constants.js';
 import { AnalyticsPanelController } from './analytics-panel.js';
+import { DevicesPanelController } from './devices-panel.js';
 
 export const MODULE_CONTRACT = Object.freeze({
   id: 'desktop-dashboard',
@@ -85,6 +86,10 @@ export class DesktopDashboard {
     faceAnalytics = null,
     trackingEngine = null,
     analyticsEngine = null,
+    deviceRegistry = null,
+    peerTransport = null,
+    syncManager = null,
+    geminiAssistant = null,
     moduleRegistry,
     modal,
     onRefreshDiagnostics = null,
@@ -108,6 +113,13 @@ export class DesktopDashboard {
       analyticsEngine,
       configManager,
       stateStore,
+      modal,
+    });
+    this.devicesPanel = new DevicesPanelController({
+      deviceRegistry,
+      peerTransport,
+      syncManager,
+      geminiAssistant,
       modal,
     });
 
@@ -324,6 +336,7 @@ export class DesktopDashboard {
     this._renderStaticDocs();
     this._bindEvents();
     this.analyticsPanel.init();
+    this.devicesPanel.init();
   }
 
   getVideoElement() {
@@ -1090,6 +1103,8 @@ export class DesktopDashboard {
 
     // Phase 05 Unified Analytics, 7 Charts, Searchable History & Reports
     this.analyticsPanel.render(state);
+    // Phase 06 Device Pairing, Sync, Dual-Camera Streaming & Optional Gemini Assistant
+    this.devicesPanel.render(state);
 
     // Settings
     if (this.el.setTheme) this.el.setTheme.value = state.config.theme;
@@ -1154,6 +1169,7 @@ export class DesktopDashboard {
   }
 
   destroy() {
+    this.devicesPanel.destroy();
     this.analyticsPanel.destroy();
     this._mounted = false;
   }
