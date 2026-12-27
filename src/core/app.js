@@ -69,8 +69,15 @@ import {
   MODULE_CONTRACT as predictionContract,
 } from '../prediction/index.js';
 
-// Documented Phase 05–06 contracts (strictly NOT_INITIALIZED in Phase 04)
-import { MODULE_CONTRACT as analyticsContract } from '../analytics/index.js';
+import {
+  AnalyticsEngine,
+  MODULE_CONTRACT as analyticsContract,
+  CHARTS_CONTRACT,
+  HISTORY_CONTRACT,
+  REPORTS_CONTRACT,
+} from '../analytics/index.js';
+
+// Documented Phase 06 contracts (strictly NOT_INITIALIZED in Phase 05)
 import { MODULE_CONTRACT as devicesContract } from '../devices/index.js';
 import { MODULE_CONTRACT as syncContract } from '../synchronization/index.js';
 import { MODULE_CONTRACT as commContract } from '../communication/index.js';
@@ -202,6 +209,13 @@ export class ArcanisApp {
       logger: this.logger,
     });
     this.trackingOverlayRenderer = new TrackingOverlayRenderer();
+    this.analyticsEngine = new AnalyticsEngine({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      storageManager: this.storageManager,
+      configManager: this.configManager,
+      logger: this.logger,
+    });
 
     this.modal = new ModalDialog();
     this.desktopDashboard = null;
@@ -278,6 +292,13 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('movement-analysis', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('trajectory-prediction', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('tracking-overlay', MODULE_STATUS.READY);
+
+      // 5E. Initialize Phase 05 Unified Intelligence Dashboard & Analytics (M01–M04)
+      await this.analyticsEngine.init();
+      this.moduleRegistry.setStatus('analytics-engine', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('analytics-charts', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('detection-history', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('analytics-reports', MODULE_STATUS.READY);
 
       // Unified composite Canvas 2D renderer: Phase 02 Objects + Phase 04 Tracking/Trajectories + Phase 03 Faces
       const redrawCompositeOverlay = (frameDimensions = null) => {
@@ -398,8 +419,12 @@ export class ArcanisApp {
       movementContract,
       predictionContract,
       TRACKING_OVERLAY_CONTRACT,
-      // Future Phases 05–06 (strictly Not Initialized)
+      // Phase 05 Unified Intelligence Dashboard & Analytics (M01–M04)
       analyticsContract,
+      CHARTS_CONTRACT,
+      HISTORY_CONTRACT,
+      REPORTS_CONTRACT,
+      // Future Phase 06 (strictly Not Initialized)
       devicesContract,
       syncContract,
       commContract,
@@ -430,6 +455,7 @@ export class ArcanisApp {
       faceDetectionEngine: this.faceDetectionEngine,
       faceAnalytics: this.faceAnalytics,
       trackingEngine: this.trackingEngine,
+      analyticsEngine: this.analyticsEngine,
       moduleRegistry: this.moduleRegistry,
       modal: this.modal,
       onRefreshDiagnostics: async () => {
@@ -452,6 +478,7 @@ export class ArcanisApp {
       detectionEngine: this.detectionEngine,
       faceDetectionEngine: this.faceDetectionEngine,
       trackingEngine: this.trackingEngine,
+      analyticsEngine: this.analyticsEngine,
       modal: this.modal,
     });
     this.smartphoneUI.init();
@@ -546,6 +573,7 @@ export class ArcanisApp {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    this.analyticsEngine.destroy();
     this.trackingEngine.destroy();
     this.faceDetectionEngine.destroy();
     this.faceAnalytics.destroy();

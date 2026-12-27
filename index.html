@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v2.3.0-p4 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v2.4.0-p5 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">Phase 04 · Tracking &amp; Movement Analysis</span>
+          <span class="eyebrow">Phase 05 · Intelligence Dashboard &amp; Analytics</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -109,30 +109,31 @@
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Phase 02 · Live AI Detection</span>
-                <h3 class="panel__title">Detection Summary</h3>
+                <span class="eyebrow">Phase 05 · Unified Detection, Face &amp; Tracking Intelligence</span>
+                <h3 class="panel__title">Unified Detection Overview</h3>
               </div>
             </div>
             <div class="metrics-grid">
-              <div class="metric">
-                <span class="metric__label">Active Detections</span>
-                <span id="desk-ov-det-active" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">People Detected</span>
-                <span id="desk-ov-det-people" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">Animals Detected</span>
-                <span id="desk-ov-det-animals" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">AI Model / Inference</span>
-                <span id="desk-ov-det-perf" class="metric__value">NOT_LOADED</span>
-              </div>
+              <div class="metric"><span class="metric__label">Total Detections</span><span id="desk-ov-total-det" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Active Detections</span><span id="desk-ov-det-active" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Total People</span><span id="desk-ov-det-people" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Total Animals</span><span id="desk-ov-det-animals" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Total Objects</span><span id="desk-ov-total-objects" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Total Faces</span><span id="desk-ov-total-faces" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Tracked Objects</span><span id="desk-ov-active-tracked" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Moving Objects</span><span id="desk-ov-moving-objects" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Trajectory Predictions</span><span id="desk-ov-pred-avail" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Active Cameras</span><span id="desk-ov-cam-sessions" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Connected Devices</span><span id="desk-ov-connected-devs" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">AI Model / Inference</span><span id="desk-ov-det-perf" class="metric__value">NOT_LOADED</span></div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric__label">Category Breakdown</span><span id="desk-ov-cat-summary" class="metric__value">People: 0 · Animals: 0 · Vehicles: 0 · General: 0 · Faces: 0</span></div>
+              <div class="metric"><span class="metric__label">Observable Facial Cues</span><span id="desk-ov-facial-summary" class="metric__value">No observable facial cues recorded yet.</span></div>
+              <div class="metric"><span class="metric__label">Movement &amp; Tracking Overview</span><span id="desk-ov-movement-summary" class="metric__value">Moving: 0 · Stationary: 0</span></div>
             </div>
             <div id="desk-ov-det-empty" class="empty-state">
-              No live detections yet. Open <strong>Live Cameras</strong> or <strong>Detection</strong>, start your webcam, and press <strong>Start Detection</strong> to run browser-local EfficientDet-Lite0 inference.
+              No live detections yet. Open <strong>Live Cameras</strong> or <strong>Detection</strong>, start your webcam, and press <strong>Start Detection</strong> to populate real-time analytics.
             </div>
           </div>
 
@@ -580,19 +581,94 @@
           </div>
         </section>
 
-        <!-- 4. ANALYTICS (COMING SOON — PHASE 05) -->
+        <!-- 4. ANALYTICS & REAL-TIME CHARTS (PHASE 05 — MILESTONE 02) -->
         <section class="desk-view" data-desk-view="analytics" hidden>
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Phase 05 · Real-Data Visualizations</span>
-                <h3 class="panel__title">Detection Analytics &amp; Charts</h3>
+                <span class="eyebrow">Phase 05 · Milestone 02 — Real-Time Canvas 2D Analytics</span>
+                <h3 class="panel__title">Interactive Detection, Movement &amp; Facial Analytics</h3>
               </div>
-              <span class="pill pill--warn">COMING SOON</span>
+              <span id="desk-an-record-count" class="pill pill--cyan">0 filtered record(s)</span>
             </div>
-            <div class="empty-state">
-              No analytics charts are rendered yet because zero real detection records exist. Charts will only visualize genuine IndexedDB detection sessions once Phase 02 &amp; Phase 05 are implemented.
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Time Range</span>
+                <select id="desk-an-time-range" class="select">
+                  <option value="all">All Stored Time</option>
+                  <option value="5m">Last 5 Minutes</option>
+                  <option value="15m">Last 15 Minutes</option>
+                  <option value="30m">Last 30 Minutes</option>
+                  <option value="1h">Last Hour</option>
+                  <option value="session">Current Session</option>
+                  <option value="custom">Custom Date Range</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Session</span>
+                <select id="desk-an-filter-session" class="select"><option value="all">All Sessions</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Device</span>
+                <select id="desk-an-filter-device" class="select"><option value="all">All Devices</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Camera Source</span>
+                <select id="desk-an-filter-camera" class="select"><option value="all">All Cameras</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Category</span>
+                <select id="desk-an-filter-category" class="select"><option value="all">All Categories</option></select>
+              </label>
             </div>
+
+            <div id="desk-an-custom-wrap" class="form-grid" hidden>
+              <label class="field">
+                <span class="field__label">Custom From</span>
+                <input id="desk-an-custom-from" type="date" class="select">
+              </label>
+              <label class="field">
+                <span class="field__label">Custom To</span>
+                <input id="desk-an-custom-to" type="date" class="select">
+              </label>
+            </div>
+
+            <div class="controls-row">
+              <button id="desk-an-btn-refresh" type="button" class="btn btn--cyan">Refresh Charts</button>
+              <button id="desk-an-btn-clear-filters" type="button" class="btn">Clear Filters</button>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card">
+              <span class="eyebrow">1. Detection Activity Timeline</span>
+              <canvas id="chart-detection-timeline" class="chart-canvas" aria-label="Detection activity timeline"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">2. Object Category Distribution</span>
+              <canvas id="chart-category-dist" class="chart-canvas" aria-label="Object category distribution"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">3. Detection Source Comparison</span>
+              <canvas id="chart-source-compare" class="chart-canvas" aria-label="Detection source comparison"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">4. Detection Confidence Overview</span>
+              <canvas id="chart-confidence-overview" class="chart-canvas" aria-label="Detection confidence overview"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">5. Movement Activity (Moving vs Stationary)</span>
+              <canvas id="chart-movement-activity" class="chart-canvas" aria-label="Movement activity chart"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">6. Observable Facial Cue Activity</span>
+              <canvas id="chart-facial-cues" class="chart-canvas" aria-label="Facial cue activity"></canvas>
+            </article>
+            <article class="chart-card">
+              <span class="eyebrow">7. Tracking Activity Timeline</span>
+              <canvas id="chart-tracking-timeline" class="chart-canvas" aria-label="Tracking activity timeline"></canvas>
+            </article>
           </div>
         </section>
 
@@ -612,37 +688,145 @@
           </div>
         </section>
 
-        <!-- 6. HISTORY (INDEXEDDB READY — M05) -->
+        <!-- 6. DETECTION HISTORY & SESSION EXPLORER (PHASE 05 — MILESTONE 03) -->
         <section class="desk-view" data-desk-view="history" hidden>
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Phase 01 M05 · IndexedDB Persistence</span>
+                <span class="eyebrow">Phase 05 · Milestone 03 — IndexedDB Searchable History</span>
                 <h3 class="panel__title">Detection History &amp; Stored Records</h3>
               </div>
               <span class="pill pill--ok">DATABASE READY</span>
             </div>
             <div class="metrics-grid">
-              <div class="metric">
-                <span class="metric__label">Detection Sessions</span>
-                <span id="desk-hist-sessions-count" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">Detection Records</span>
-                <span id="desk-hist-records-count" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">Tracking Records</span>
-                <span id="desk-hist-tracking-count" class="metric__value">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric__label">Sync Queue Items</span>
-                <span id="desk-hist-queue-count" class="metric__value">0</span>
+              <div class="metric"><span class="metric__label">Detection Sessions</span><span id="desk-hist-sessions-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Detection Records</span><span id="desk-hist-records-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Tracking Records</span><span id="desk-hist-tracking-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Sync Queue Items</span><span id="desk-hist-queue-count" class="metric__value">0</span></div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Search Category / Cue / ID</span>
+                <input id="desk-hist-search" type="search" class="select" placeholder="e.g. person, dog, face, TRK-">
+              </label>
+              <label class="field">
+                <span class="field__label">Date</span>
+                <input id="desk-hist-date" type="date" class="select">
+              </label>
+              <label class="field">
+                <span class="field__label">Session</span>
+                <select id="desk-hist-filter-session" class="select"><option value="all">All Sessions</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Device</span>
+                <select id="desk-hist-filter-device" class="select"><option value="all">All Devices</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Camera Source</span>
+                <select id="desk-hist-filter-camera" class="select"><option value="all">All Cameras</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Min Confidence</span>
+                <select id="desk-hist-min-conf" class="select">
+                  <option value="0">Any (0%+)</option>
+                  <option value="0.5">50%+</option>
+                  <option value="0.7">70%+</option>
+                  <option value="0.85">85%+</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Sort Order</span>
+                <select id="desk-hist-sort" class="select">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="controls-row">
+              <button id="desk-hist-btn-export-csv" type="button" class="btn btn--cyan">Export Filtered CSV</button>
+              <button id="desk-hist-btn-export-json" type="button" class="btn">Export Filtered JSON</button>
+              <button id="desk-hist-btn-del-session" type="button" class="btn btn--danger" disabled>Delete Selected Session</button>
+              <button id="desk-hist-btn-clear-all" type="button" class="btn btn--danger">Clear All History</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Detection ID</th>
+                    <th>Session</th>
+                    <th>Timestamp</th>
+                    <th>Camera</th>
+                    <th>Category</th>
+                    <th>Conf</th>
+                    <th>Tracking ID</th>
+                    <th>Movement</th>
+                    <th>Facial Cues</th>
+                  </tr>
+                </thead>
+                <tbody id="desk-hist-records-body"></tbody>
+              </table>
+            </div>
+            <p id="desk-hist-records-empty" class="muted">No detection records match the current filter.</p>
+
+            <div class="row-between">
+              <span id="desk-hist-page-info" class="muted">Page 1 / 1 (0 records)</span>
+              <div class="controls-row">
+                <button id="desk-hist-btn-prev" type="button" class="btn" disabled>Previous</button>
+                <button id="desk-hist-btn-next" type="button" class="btn" disabled>Next</button>
               </div>
             </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Session History &amp; Summaries</span>
+                <h3 class="panel__title">Recorded Detection, Facial &amp; Tracking Sessions</h3>
+              </div>
+            </div>
+            <ul id="desk-hist-sessions-detail-list" class="activity-list" hidden></ul>
+            <p id="desk-hist-sessions-detail-empty" class="muted">No unified session summaries recorded yet.</p>
             <ul id="desk-hist-sessions-list" class="activity-list" hidden></ul>
             <div id="desk-hist-sessions-empty" class="empty-state">
               No detection sessions saved yet. Run a live detection session to automatically save batched metadata summaries into IndexedDB (raw video is never stored).
+            </div>
+          </div>
+        </section>
+
+        <!-- 6B. ANALYTICAL REPORTS & EXPORT (PHASE 05 — MILESTONE 03) -->
+        <section class="desk-view" data-desk-view="reports" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 05 · Milestone 03 — Reporting &amp; Export</span>
+                <h3 class="panel__title">Session Analytical Reports (CSV / JSON / Print-PDF)</h3>
+              </div>
+              <span id="desk-rep-status" class="pill pill--muted">Ready</span>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Target Session</span>
+                <select id="desk-rep-session-select" class="select"><option value="all">All Stored Sessions</option></select>
+              </label>
+              <label class="field">
+                <span class="field__label">Report Title</span>
+                <input id="desk-rep-title-input" type="text" class="select" value="ARCANIS Detection &amp; Movement Analytical Report">
+              </label>
+            </div>
+
+            <div class="controls-row">
+              <button id="desk-rep-btn-generate" type="button" class="btn btn--primary">Generate Preview</button>
+              <button id="desk-rep-btn-csv" type="button" class="btn btn--cyan">Export CSV</button>
+              <button id="desk-rep-btn-json" type="button" class="btn">Export JSON</button>
+              <button id="desk-rep-btn-pdf" type="button" class="btn btn--primary">Print / Save as PDF</button>
+            </div>
+
+            <div id="desk-rep-preview" class="empty-state" style="text-align: left;">
+              Press <strong>Generate Preview</strong> to build an analytical report from actual stored detection, facial cue, and tracking data.
             </div>
           </div>
         </section>
@@ -816,6 +1000,10 @@
             <div class="metric">
               <span class="metric__label">Local Storage</span>
               <span id="mob-home-storage" class="metric__value">Checking…</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Unified Analytics</span>
+              <span id="mob-home-analytics" class="metric__value">0 dets · 0 faces · 0 tracked</span>
             </div>
           </div>
           <button id="mob-btn-open-cam" type="button" class="btn btn--primary mob-touch-btn">Open Smartphone Camera</button>

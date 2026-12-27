@@ -11,8 +11,8 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.3.0-p4',
-  PHASE: 'Phase 04 — Tracking & Movement Analysis',
+  VERSION: '2.4.0-p5',
+  PHASE: 'Phase 05 — Intelligence Dashboard & Analytics',
   MILESTONE: 'All 4 Milestones Integrated (M01–M04)',
 });
 
@@ -196,9 +196,10 @@ export const DESKTOP_NAV_ITEMS = Object.freeze([
   { id: 'detection', label: 'Detection', icon: '✦', phase: 'Phase 02', ready: true },
   { id: 'face', label: 'Facial Features', icon: '◌', phase: 'Phase 03', ready: true },
   { id: 'tracking', label: 'Tracking & Motion', icon: '↝', phase: 'Phase 04', ready: true },
-  { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: false },
+  { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: true },
+  { id: 'history', label: 'History', icon: '◷', phase: 'Phase 05', ready: true },
+  { id: 'reports', label: 'Reports', icon: '⎙', phase: 'Phase 05', ready: true },
   { id: 'devices', label: 'Devices', icon: '◇', phase: 'Phase 06', ready: false },
-  { id: 'history', label: 'History', icon: '◷', phase: 'Phase 01/05', ready: true },
   { id: 'settings', label: 'Settings', icon: '⚙', phase: 'Phase 01', ready: true },
 ]);
 
@@ -291,6 +292,10 @@ export const DEFAULT_CONFIG = Object.freeze({
     maxHistoryLength: 28,
     iouThreshold: 0.18,
     maxProximity: 0.18,
+  }),
+  analyticsPreferences: Object.freeze({
+    timeRange: 'all',
+    autoRefreshCharts: true,
   }),
   notificationsEnabled: true,
 });
@@ -461,10 +466,10 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 05',
     name: 'Intelligence Dashboard & Analytics',
     milestones: Object.freeze([
-      { id: 'P05-M01', name: 'Unified Detection Dashboard', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P05-M02', name: 'Real-Time Charts & Analytics', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P05-M03', name: 'Detection History & Reporting', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P05-M04', name: 'Advanced Dashboard Integration', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P05-M01', name: 'Unified Detection Dashboard', status: MODULE_STATUS.READY },
+      { id: 'P05-M02', name: 'Real-Time Charts & Analytics', status: MODULE_STATUS.READY },
+      { id: 'P05-M03', name: 'Detection History & Reporting', status: MODULE_STATUS.READY },
+      { id: 'P05-M04', name: 'Advanced Dashboard Integration', status: MODULE_STATUS.READY },
     ]),
   }),
   Object.freeze({

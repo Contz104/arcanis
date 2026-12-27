@@ -19,6 +19,7 @@ import {
   PRIVACY_RULES,
   TECHNICAL_LIMITATIONS,
 } from '../utils/constants.js';
+import { AnalyticsPanelController } from './analytics-panel.js';
 
 export const MODULE_CONTRACT = Object.freeze({
   id: 'desktop-dashboard',
@@ -83,6 +84,7 @@ export class DesktopDashboard {
     faceDetectionEngine = null,
     faceAnalytics = null,
     trackingEngine = null,
+    analyticsEngine = null,
     moduleRegistry,
     modal,
     onRefreshDiagnostics = null,
@@ -98,9 +100,16 @@ export class DesktopDashboard {
     this.faceDetectionEngine = faceDetectionEngine;
     this.faceAnalytics = faceAnalytics;
     this.trackingEngine = trackingEngine;
+    this.analyticsEngine = analyticsEngine;
     this.moduleRegistry = moduleRegistry;
     this.modal = modal;
     this.onRefreshDiagnostics = onRefreshDiagnostics;
+    this.analyticsPanel = new AnalyticsPanelController({
+      analyticsEngine,
+      configManager,
+      stateStore,
+      modal,
+    });
 
     this.el = {};
     this._mounted = false;
@@ -314,6 +323,7 @@ export class DesktopDashboard {
     this._buildSidebarNav();
     this._renderStaticDocs();
     this._bindEvents();
+    this.analyticsPanel.init();
   }
 
   getVideoElement() {
@@ -1078,6 +1088,9 @@ export class DesktopDashboard {
       }
     }
 
+    // Phase 05 Unified Analytics, 7 Charts, Searchable History & Reports
+    this.analyticsPanel.render(state);
+
     // Settings
     if (this.el.setTheme) this.el.setTheme.value = state.config.theme;
     if (this.el.setLayout) this.el.setLayout.value = state.config.dashboardLayout;
@@ -1141,6 +1154,7 @@ export class DesktopDashboard {
   }
 
   destroy() {
+    this.analyticsPanel.destroy();
     this._mounted = false;
   }
 }

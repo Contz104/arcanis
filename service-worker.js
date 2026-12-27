@@ -7,7 +7,7 @@
  * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v2-p4-fix1';
+const CACHE_VERSION = 'v2-p5-final';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -47,6 +47,7 @@ const STATIC_ASSETS = [
   './src/camera/camera-manager.js',
   './src/camera/index.js',
   './src/dashboard/modal-dialog.js',
+  './src/dashboard/analytics-panel.js',
   './src/dashboard/desktop-dashboard.js',
   './src/mobile/smartphone-ui.js',
   './src/detection/model-provider.js',
@@ -70,6 +71,9 @@ const STATIC_ASSETS = [
   './src/movement/index.js',
   './src/prediction/trajectory-predictor.js',
   './src/prediction/index.js',
+  './src/analytics/analytics-engine.js',
+  './src/analytics/chart-renderer.js',
+  './src/analytics/report-generator.js',
   './src/analytics/index.js',
   './src/devices/index.js',
   './src/synchronization/index.js',

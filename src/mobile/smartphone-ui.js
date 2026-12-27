@@ -56,6 +56,7 @@ export class SmartphoneUI {
     detectionEngine = null,
     faceDetectionEngine = null,
     trackingEngine = null,
+    analyticsEngine = null,
     modal,
   }) {
     this.stateStore = stateStore;
@@ -68,6 +69,7 @@ export class SmartphoneUI {
     this.detectionEngine = detectionEngine;
     this.faceDetectionEngine = faceDetectionEngine;
     this.trackingEngine = trackingEngine;
+    this.analyticsEngine = analyticsEngine;
     this.modal = modal;
 
     this.el = {};
@@ -91,6 +93,7 @@ export class SmartphoneUI {
       homeDetAvail: $('mob-home-det-avail'),
       homePairStatus: $('mob-home-pair-status'),
       homeStorage: $('mob-home-storage'),
+      homeAnalytics: $('mob-home-analytics'),
       homeActivityList: $('mob-home-activity-list'),
       homeActivityEmpty: $('mob-home-activity-empty'),
       btnOpenCam: $('mob-btn-open-cam'),
@@ -342,6 +345,10 @@ export class SmartphoneUI {
     if (this.el.homePairStatus) this.el.homePairStatus.textContent = `${state.sync.status} (Phase 06)`;
     if (this.el.homeStorage) {
       this.el.homeStorage.textContent = `${state.storage.indexedDbMode} · v${state.storage.databaseVersion}`;
+    }
+    if (this.el.homeAnalytics) {
+      const ov = state.analytics?.overview || {};
+      this.el.homeAnalytics.textContent = `${ov.totalDetections ?? 0} dets · ${ov.totalFaces ?? 0} faces · ${ov.activeTracked ?? 0} tracked`;
     }
 
     const entries = state.activity.entries || [];

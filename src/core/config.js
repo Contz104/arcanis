@@ -25,6 +25,7 @@ const VALID_PROFILES = new Set(Object.keys(RESOLUTION_PROFILES));
 const VALID_OVERLAY_STYLES = new Set(Object.keys(OVERLAY_STYLES));
 const VALID_DET_PROFILES = new Set(Object.keys(DETECTION_PROFILES));
 const VALID_CAT_FILTERS = new Set(DETECTION_CATEGORY_GROUPS.map((g) => g.id));
+const VALID_TIME_RANGES = new Set(['all', '5m', '15m', '30m', '1h', 'session', 'custom']);
 
 export function validateConfig(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -33,6 +34,7 @@ export function validateConfig(raw) {
   const fp = src.facePreferences && typeof src.facePreferences === 'object' ? src.facePreferences : {};
   const fpCues = fp.cues && typeof fp.cues === 'object' ? fp.cues : {};
   const tp = src.trackingPreferences && typeof src.trackingPreferences === 'object' ? src.trackingPreferences : {};
+  const ap = src.analyticsPreferences && typeof src.analyticsPreferences === 'object' ? src.analyticsPreferences : {};
   const intensity = Number(ov.intensity);
   const conf = Number(dp.confidenceThreshold);
   const maxDet = Number(dp.maxDetections);
@@ -112,6 +114,10 @@ export function validateConfig(raw) {
       iouThreshold: Number.isFinite(iouThresh) ? Math.max(0.05, Math.min(0.8, Number(iouThresh.toFixed(2)))) : 0.18,
       maxProximity: Number.isFinite(maxProx) ? Math.max(0.05, Math.min(0.5, Number(maxProx.toFixed(2)))) : 0.18,
     },
+    analyticsPreferences: {
+      timeRange: VALID_TIME_RANGES.has(ap.timeRange) ? ap.timeRange : 'all',
+      autoRefreshCharts: ap.autoRefreshCharts !== false,
+    },
     notificationsEnabled: src.notificationsEnabled !== false,
   };
 }
@@ -152,6 +158,7 @@ export class ConfigManager {
         cues: { ...this._config.facePreferences.cues },
       },
       trackingPreferences: { ...this._config.trackingPreferences },
+      analyticsPreferences: { ...this._config.analyticsPreferences },
     };
   }
 
@@ -182,6 +189,10 @@ export class ConfigManager {
       trackingPreferences: {
         ...this._config.trackingPreferences,
         ...(patch.trackingPreferences || {}),
+      },
+      analyticsPreferences: {
+        ...this._config.analyticsPreferences,
+        ...(patch.analyticsPreferences || {}),
       },
     };
     this._config = validateConfig(merged);

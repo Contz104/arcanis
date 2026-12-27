@@ -194,18 +194,19 @@ export class DetectionAnalyticsEngine {
       // Buffer metadata sample (never raw video/images) for batched DB persistence
       if (this._pendingSampleRecords.length < 40) {
         const top = detections[0];
-        this._pendingSampleRecords.push(
-          createDetectionRecord({
+        this._pendingSampleRecords.push({
+          ...createDetectionRecord({
             recordId: `${payload.sessionId}-${top.detectionId}`,
             sessionId: payload.sessionId,
             deviceId: payload.deviceId,
             category: top.category,
-            trackingId: null, // Phase 04 adds cross-frame tracking IDs
+            trackingId: null,
             confidence: top.confidence,
             boundingBox: top.boundingBox,
             timestamp: top.timestamp,
-          })
-        );
+          }),
+          cameraSource: payload.cameraSource || 'Camera',
+        });
       }
     }
 
