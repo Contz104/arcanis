@@ -8,8 +8,10 @@ import {
   CAMERA_STATES,
   DB_CONFIG,
   DEFAULT_CONFIG,
+  DETECTION_MODEL_INFO,
   DUAL_CAMERA_MODES,
   EVENTS,
+  MODEL_STATES,
   PERFORMANCE_PROFILES,
   SYNC_STATES,
 } from '../utils/constants.js';
@@ -31,6 +33,7 @@ export function createInitialState() {
     config: {
       ...DEFAULT_CONFIG,
       overlayPreferences: { ...DEFAULT_CONFIG.overlayPreferences },
+      detectionPreferences: { ...DEFAULT_CONFIG.detectionPreferences },
     },
     ui: {
       activeLayout: 'desktop', // 'desktop' | 'smartphone'
@@ -127,13 +130,42 @@ export function createInitialState() {
     notifications: {
       items: [],
     },
-    // Future Phase 02–06 slices kept honestly inactive & zeroed
+    // Phase 02 Core Detection Engine live state (zero fabricated detections)
     detection: {
-      implemented: false,
-      status: 'Not Initialized (Phase 02)',
-      currentObjects: 0,
-      currentPeople: 0,
-      fps: 0,
+      implemented: true,
+      modelStatus: MODEL_STATES.NOT_LOADED,
+      modelId: DETECTION_MODEL_INFO.id,
+      modelInfo: DETECTION_MODEL_INFO,
+      backend: 'None',
+      accelerationSupport: { webgpu: false, webgl: false, wasm: false, cpu: true },
+      running: false,
+      sessionId: null,
+      cameraSource: 'Inactive',
+      currentDetections: [],
+      counters: {
+        people: 0,
+        animals: 0,
+        vehicles: 0,
+        furniture: 0,
+        electronics: 0,
+        everyday: 0,
+        totalActive: 0,
+      },
+      analytics: {
+        totalObservations: 0,
+        peopleObservations: 0,
+        maxSimultaneousPeople: 0,
+        animalObservations: 0,
+        categoryDistribution: {},
+        lastInferenceMs: 0,
+        averageInferenceMs: 0,
+        processingFps: 0,
+        framesProcessed: 0,
+        recentEvents: [],
+        sessionStartedAt: null,
+      },
+      savedSessions: [],
+      error: null,
     },
     face: {
       implemented: false,

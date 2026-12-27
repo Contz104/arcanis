@@ -31,9 +31,20 @@ import { CameraManager, MODULE_CONTRACT as cameraContract } from '../camera/came
 import { ModalDialog } from '../dashboard/modal-dialog.js';
 import { DesktopDashboard, MODULE_CONTRACT as desktopContract } from '../dashboard/desktop-dashboard.js';
 import { SmartphoneUI, MODULE_CONTRACT as mobileContract } from '../mobile/smartphone-ui.js';
+import {
+  ModelProviderManager,
+  MediaPipeObjectProvider,
+  ObjectDetectionEngine,
+  DetectionOverlayRenderer,
+  DetectionAnalyticsEngine,
+  AI_MODEL_CONTRACT,
+  CLASSIFIER_CONTRACT,
+  OVERLAY_CONTRACT,
+  ANALYTICS_CONTRACT,
+  MODULE_CONTRACT as detectionContract,
+} from '../detection/index.js';
 
-// Documented Phase 02–06 contracts (strictly NOT_INITIALIZED in Phase 01)
-import { MODULE_CONTRACT as detectionContract } from '../detection/index.js';
+// Documented Phase 03–06 contracts (strictly NOT_INITIALIZED in Phase 02)
 import { MODULE_CONTRACT as faceContract } from '../face/index.js';
 import { MODULE_CONTRACT as trackingContract } from '../tracking/index.js';
 import { MODULE_CONTRACT as movementContract } from '../movement/index.js';
@@ -114,6 +125,31 @@ export class ArcanisApp {
       eventBus: this.eventBus,
       logger: this.logger,
     });
+    this.modelManager = new ModelProviderManager({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      logger: this.logger,
+      errorHandler: this.errorHandler,
+    });
+    this.mediaPipeProvider = new MediaPipeObjectProvider({
+      runtimeLoader: options.detectionRuntimeLoader || null,
+    });
+    this.detectionEngine = new ObjectDetectionEngine({
+      cameraManager: this.cameraManager,
+      modelManager: this.modelManager,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      logger: this.logger,
+      errorHandler: this.errorHandler,
+    });
+    this.overlayRenderer = new DetectionOverlayRenderer();
+    this.detectionAnalytics = new DetectionAnalyticsEngine({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      storageManager: this.storageManager,
+      logger: this.logger,
+    });
 
     this.modal = new ModalDialog();
     this.desktopDashboard = null;
@@ -164,6 +200,32 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('pwa-manager', MODULE_STATUS.INITIALIZING);
       await this.pwaManager.init({ registerWorker: this._registerSw });
       this.moduleRegistry.setStatus('pwa-manager', MODULE_STATUS.READY);
+
+      // 5B. Initialize Phase 02 Core Detection Engine (M01–M05)
+      this.modelManager.init();
+      this.modelManager.registerProvider(this.mediaPipeProvider);
+      this.detectionEngine.init();
+      await this.detectionAnalytics.init();
+      this.moduleRegistry.setStatus('ai-model-manager', MODULE_STATUS.READY, 'Model standby (click Load Model)');
+      this.moduleRegistry.setStatus('detection-engine', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('person-animal-classifier', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('detection-overlay', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('detection-analytics', MODULE_STATUS.READY);
+
+      this._unsubs.push(
+        this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => {
+          const st = this.stateStore.getState();
+          const mirrored = st.camera.facingMode === 'user' && st.config.mirrorFrontCamera;
+          this.overlayRenderer.render(payload.detections, {
+            videoWidth: payload.frameDimensions?.width,
+            videoHeight: payload.frameDimensions?.height,
+            mirrored,
+            ...st.config.overlayPreferences,
+          });
+        }),
+        this.eventBus.on(EVENTS.DETECTION_STOPPED, () => this.overlayRenderer.clear()),
+        this.eventBus.on(EVENTS.CAMERA_STOPPED, () => this.overlayRenderer.clear())
+      );
 
       // 6. Mount Desktop (M02) & Smartphone (M03) Interfaces sharing one StateStore
       this._initUI();
@@ -219,8 +281,13 @@ export class ArcanisApp {
       pwaContract,
       desktopContract,
       mobileContract,
-      // Future Phases 02–06 (strictly Not Initialized)
+      // Phase 02 Core Detection Engine (M01–M05)
+      AI_MODEL_CONTRACT,
       detectionContract,
+      CLASSIFIER_CONTRACT,
+      OVERLAY_CONTRACT,
+      ANALYTICS_CONTRACT,
+      // Future Phases 03–06 (strictly Not Initialized)
       faceContract,
       trackingContract,
       movementContract,
@@ -251,6 +318,8 @@ export class ArcanisApp {
       cameraManager: this.cameraManager,
       storageManager: this.storageManager,
       pwaManager: this.pwaManager,
+      modelManager: this.modelManager,
+      detectionEngine: this.detectionEngine,
       moduleRegistry: this.moduleRegistry,
       modal: this.modal,
       onRefreshDiagnostics: async () => {
@@ -269,6 +338,8 @@ export class ArcanisApp {
       cameraManager: this.cameraManager,
       storageManager: this.storageManager,
       pwaManager: this.pwaManager,
+      modelManager: this.modelManager,
+      detectionEngine: this.detectionEngine,
       modal: this.modal,
     });
     this.smartphoneUI.init();
@@ -308,14 +379,19 @@ export class ArcanisApp {
       if (deskEl) deskEl.hidden = layout !== 'desktop';
       if (mobEl) mobEl.hidden = layout !== 'smartphone';
 
-      // Re-attach active MediaStream cleanly to the visible layout's <video> element
+      // Re-attach active MediaStream & Detection Overlay canvas cleanly to visible layout
       const activeVideo =
         layout === 'smartphone'
           ? this.smartphoneUI?.getVideoElement()
           : this.desktopDashboard?.getVideoElement();
+      const activeOverlay =
+        layout === 'smartphone'
+          ? this.smartphoneUI?.getOverlayCanvas()
+          : this.desktopDashboard?.getOverlayCanvas();
       if (activeVideo) {
         this.cameraManager.attachVideoElement(activeVideo);
       }
+      this.overlayRenderer.attach(activeOverlay, activeVideo);
     }
   }
 
@@ -358,6 +434,9 @@ export class ArcanisApp {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    this.detectionEngine.destroy();
+    this.detectionAnalytics.destroy();
+    this.modelManager.disposeActiveModel();
     this.cameraManager.destroy();
     this.pwaManager.destroy();
     this.errorHandler.detachGlobalHandlers();

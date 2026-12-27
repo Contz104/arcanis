@@ -1,12 +1,14 @@
-import { MODULE_STATUS } from '../utils/constants.js';
-export const MODULE_CONTRACT = Object.freeze({
-  id: 'detection-engine',
-  name: 'Object, Person & Animal Detection Engine',
-  domain: 'detection',
-  phase: 'Phase 02',
-  milestone: 'P02-M01',
-  status: MODULE_STATUS.NOT_INITIALIZED,
-  implemented: false,
-  description: 'Modular free-first AI vision adapter (MediaPipe / TF.js / ONNX Web) for real-time bounding boxes, labels & confidence scores.',
-  dependencies: ['camera-manager', 'storage-engine'],
-});
+export { ModelProviderManager, detectHardwareAcceleration, MODULE_CONTRACT as AI_MODEL_CONTRACT } from './model-provider.js';
+export { MediaPipeObjectProvider } from './mediapipe-provider.js';
+export {
+  COCO_GROUP_MAP,
+  SUPPORTED_COCO_CATEGORIES,
+  resolveCategoryGroup,
+  formatCategoryLabel,
+  normalizeFrameDetections,
+  computeFrameCounters,
+  MODULE_CONTRACT as CLASSIFIER_CONTRACT,
+} from './category-classifier.js';
+export { ObjectDetectionEngine, MODULE_CONTRACT } from './object-detection-engine.js';
+export { DetectionOverlayRenderer, projectNormalizedBox, MODULE_CONTRACT as OVERLAY_CONTRACT } from './detection-overlay.js';
+export { DetectionAnalyticsEngine, MODULE_CONTRACT as ANALYTICS_CONTRACT } from './detection-analytics.js';

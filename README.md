@@ -9,32 +9,32 @@
 
 ## Core Pipeline
 
-**`CAMERA → DETECTION → TRACKING → ANALYSIS → DASHBOARD → SYNCHRONIZATION`**
+**`CAMERA → AI MODEL → OBJECT DETECTION → VISUAL OVERLAY → DETECTION ANALYTICS → SYNCHRONIZATION`**
 
-- **Primary Platform:** Desktop Web Application (Windows 10/11 Chrome & Edge) — Main Control Center & Webcam Capture
-- **Secondary Platform:** Android Smartphone Web Application / PWA — Dedicated Mobile Interface & Portable Front/Rear Camera
-- **Policy:** Detection-First · Modular Vanilla ES Modules · Free-First · Privacy-First (explicit camera consent, zero biometric identity recognition, zero paid APIs)
+- **Primary Platform:** Desktop Web Application (Windows 10/11 Chrome & Edge)
+- **Secondary Platform:** Android Smartphone Web Application / PWA
+- **AI Vision Runtime:** Free Open-Source **MediaPipe Tasks Vision v0.10.14** + **EfficientDet-Lite0 (`float16`, COCO 80 categories, Apache 2.0)** running locally in the browser (WebGL GPU delegate with automatic WASM CPU fallback — zero frame uploads, zero paid APIs)
 
 ---
 
 ## Current Status
 
-- **Version:** `2.0.0-p1`
-- **Current Stage:** **Phase 01 — Foundation & Interface COMPLETE (Milestones 01–06)**
-  - **M01:** Core App, ConfigManager, EventBus (12 official events), ModuleRegistry (6 official states), Logger, ErrorHandler, Platform & Capability Detectors, PrivacyGuard, Phase 02–06 Contracts
-  - **M02:** 7-Section Desktop Dashboard (`Overview`, `Live Cameras`, `Detection`, `Analytics`, `Devices`, `History`, `Settings`), Dual Camera Workspace, Notifications, Black & Arcane Gold Theme
-  - **M03:** Dedicated 5-Tab Mobile-First Smartphone Interface (`Home`, `Camera`, `Detection`, `Devices`, `Settings`) + Installable PWA & Offline Service Worker (`v2-p1-final`)
-  - **M04:** Real WebRTC `CameraManager` (`getUserMedia`, Desktop webcam + Front/Rear mobile switching, `Low / Balanced / High` resolution profiles, device selection, live measured FPS, instant stop & track cleanup, all 7 permission/error states)
-  - **M05:** Real IndexedDB (`arcanis_v2_db` v1, 7 indexed stores) + LocalStorage preferences + Documented Data Models + Confirmed Data Deletion UI
-  - **M06:** Full Cross-Module Integration & Automated Verification (`tests/phase01-complete.test.mjs`)
-- **Next Phase:** `Phase 02 — Core Detection Engine` (awaiting explicit developer approval)
-- **Prior Exploration Archive:** Preserved cleanly on Git branch `archive/personal-intelligence-v1`.
+- **Version:** `2.1.0-p2`
+- **Completed Phases:**
+  - **Phase 01 — Foundation & Interface (M01–M06):** Shared Core, 7-Section Desktop Dashboard, 5-Tab Smartphone Interface, PWA (`v2-p2-final`), Real WebRTC CameraManager, 7-Store IndexedDB + LocalStorage
+  - **Phase 02 — Core Detection Engine (M01–M05):**
+    - **M01:** `ModelProviderManager` (7 lifecycle states) + `MediaPipeObjectProvider` (`EfficientDet-Lite0`, GPU→CPU fallback, hardware acceleration probing)
+    - **M02:** `ObjectDetectionEngine` (shared CameraManager stream, normalized `[0..1]` boxes, configurable threshold/max/interval, frame skipping & adaptive mobile throttling)
+    - **M03:** Specialized Person & Animal Detection + COCO 80-Category Group Filters (`People`, `Animals`, `Vehicles`, `Furniture`, `Electronics`, `Everyday Objects`, `All`) + non-double-counted counters
+    - **M04:** Pure Canvas 2D `DetectionOverlayRenderer` (`object-fit: cover` alignment, front-camera mirroring, 5 visual styles: Standard / Minimal / Intelligence / Arcane HUD / Cyber HUD)
+    - **M05:** `DetectionAnalyticsEngine` (live inference ms, processing FPS, category breakdown, batched IndexedDB session persistence without storing raw video)
+- **Next Phase:** `Phase 03 — Facial Feature Detection` (awaiting explicit developer approval)
 
 ---
 
 ## Local Testing
 
 ```powershell
-python -m http.server 8126 --bind 127.0.0.1
-node tests/phase01-complete.test.mjs
+python -m http.server 8127 --bind 127.0.0.1
+node tests/phase02-complete.test.mjs
 ```

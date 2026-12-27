@@ -11,9 +11,9 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.0.0-p1',
-  PHASE: 'Phase 01 — Foundation & Interface',
-  MILESTONE: 'All 6 Milestones Integrated (M01–M06)',
+  VERSION: '2.1.0-p2',
+  PHASE: 'Phase 02 — Core Detection Engine',
+  MILESTONE: 'All 5 Milestones Integrated (M01–M05)',
 });
 
 export const CORE_PIPELINE = Object.freeze([
@@ -136,14 +136,18 @@ export const SYNC_STATES = Object.freeze({
   ERROR: 'Error',
 });
 
-/** Official Event Architecture (Section 3.3 + internal foundation lifecycle) */
+/** Official Event Architecture (Section 3.3 + Phase 02 events) */
 export const EVENTS = Object.freeze({
-  // Required Section 3.3 events
+  // Required Section 3.3 & Phase 02 events
   CAMERA_READY: 'CAMERA_READY',
   CAMERA_STOPPED: 'CAMERA_STOPPED',
   CAMERA_CHANGED: 'CAMERA_CHANGED',
+  MODEL_LOADED: 'MODEL_LOADED',
+  MODEL_ERROR: 'MODEL_ERROR',
   DETECTION_STARTED: 'DETECTION_STARTED',
   DETECTION_UPDATED: 'DETECTION_UPDATED',
+  DETECTION_STOPPED: 'DETECTION_STOPPED',
+  DETECTION_ANALYTICS_UPDATED: 'DETECTION_ANALYTICS_UPDATED',
   TRACKING_UPDATED: 'TRACKING_UPDATED',
   ANALYTICS_UPDATED: 'ANALYTICS_UPDATED',
   DEVICE_CONNECTED: 'DEVICE_CONNECTED',
@@ -175,7 +179,7 @@ export const EVENTS = Object.freeze({
 export const DESKTOP_NAV_ITEMS = Object.freeze([
   { id: 'overview', label: 'Overview', icon: '◈', phase: 'Phase 01', ready: true },
   { id: 'cameras', label: 'Live Cameras', icon: '◎', phase: 'Phase 01', ready: true },
-  { id: 'detection', label: 'Detection', icon: '✦', phase: 'Phase 02', ready: false },
+  { id: 'detection', label: 'Detection', icon: '✦', phase: 'Phase 02', ready: true },
   { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: false },
   { id: 'devices', label: 'Devices', icon: '◇', phase: 'Phase 06', ready: false },
   { id: 'history', label: 'History', icon: '◷', phase: 'Phase 01/05', ready: true },
@@ -186,7 +190,7 @@ export const DESKTOP_NAV_ITEMS = Object.freeze([
 export const MOBILE_NAV_ITEMS = Object.freeze([
   { id: 'home', label: 'Home', icon: '◈', ready: true },
   { id: 'camera', label: 'Camera', icon: '◎', ready: true },
-  { id: 'detection', label: 'Detection', icon: '✦', ready: false },
+  { id: 'detection', label: 'Detection', icon: '✦', ready: true },
   { id: 'devices', label: 'Devices', icon: '◇', ready: false },
   { id: 'settings', label: 'Settings', icon: '⚙', ready: true },
 ]);
@@ -220,14 +224,95 @@ export const DEFAULT_CONFIG = Object.freeze({
   resolutionProfile: 'balanced', // 'low' | 'balanced' | 'high'
   mirrorFrontCamera: true,
   overlayPreferences: Object.freeze({
+    style: 'arcane-hud',
     showLabels: true,
     showBoxes: true,
     showConfidence: true,
+    showMarkers: true,
     showTrails: true,
     intensity: 0.85,
   }),
+  detectionPreferences: Object.freeze({
+    profileId: 'balanced',
+    confidenceThreshold: 0.35,
+    maxDetections: 8,
+    inferenceIntervalMs: 250,
+    categoryFilter: 'all',
+  }),
   notificationsEnabled: true,
 });
+
+/** Exact 7 AI Model Lifecycle States (Phase 02 — Milestone 01) */
+export const MODEL_STATES = Object.freeze({
+  NOT_LOADED: 'NOT_LOADED',
+  LOADING: 'LOADING',
+  READY: 'READY',
+  RUNNING: 'RUNNING',
+  ERROR: 'ERROR',
+  UNAVAILABLE: 'UNAVAILABLE',
+  DISPOSED: 'DISPOSED',
+});
+
+export const DETECTION_MODEL_INFO = Object.freeze({
+  id: 'mediapipe-efficientdet-lite0',
+  name: 'EfficientDet-Lite0 (float16)',
+  version: '1.0',
+  format: 'TFLite (.tflite)',
+  inputDimensions: '320×320 RGB',
+  runtime: 'MediaPipe Tasks Vision v0.10.14 (WASM / WebGL GPU + CPU Fallback)',
+  license: 'Apache 2.0 (Free Open-Source)',
+  source: 'Google MediaPipe Official Model Storage',
+  categorySet: 'COCO (80 common object categories)',
+  localModelPath: './assets/models/efficientdet_lite0.tflite',
+  esmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+  wasmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
+  modelUrl: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+});
+
+export const DETECTION_PROFILES = Object.freeze({
+  performance: Object.freeze({
+    id: 'performance',
+    label: 'Performance',
+    description: 'Lower frequency (450ms), max 5 detections, threshold 45% (Android battery-friendly).',
+    intervalMs: 450,
+    maxDetections: 5,
+    confidenceThreshold: 0.45,
+  }),
+  balanced: Object.freeze({
+    id: 'balanced',
+    label: 'Balanced',
+    description: 'Balanced cadence (250ms), max 8 detections, threshold 35%.',
+    intervalMs: 250,
+    maxDetections: 8,
+    confidenceThreshold: 0.35,
+  }),
+  quality: Object.freeze({
+    id: 'quality',
+    label: 'Quality',
+    description: 'Faster cadence (120ms), max 12 detections, threshold 28% (Desktop GPU).',
+    intervalMs: 120,
+    maxDetections: 12,
+    confidenceThreshold: 0.28,
+  }),
+});
+
+export const OVERLAY_STYLES = Object.freeze({
+  standard: Object.freeze({ id: 'standard', label: 'Standard' }),
+  minimal: Object.freeze({ id: 'minimal', label: 'Minimal' }),
+  intelligence: Object.freeze({ id: 'intelligence', label: 'Intelligence' }),
+  'arcane-hud': Object.freeze({ id: 'arcane-hud', label: 'Arcane HUD' }),
+  'cyber-hud': Object.freeze({ id: 'cyber-hud', label: 'Cyber HUD' }),
+});
+
+export const DETECTION_CATEGORY_GROUPS = Object.freeze([
+  { id: 'all', label: 'All Categories' },
+  { id: 'people', label: 'People' },
+  { id: 'animals', label: 'Animals' },
+  { id: 'vehicles', label: 'Vehicles' },
+  { id: 'furniture', label: 'Furniture' },
+  { id: 'electronics', label: 'Electronics' },
+  { id: 'everyday', label: 'Everyday Objects' },
+]);
 
 export const PRIVACY_RULES = Object.freeze([
   'Camera permission is requested strictly after explicit user button activation.',
@@ -276,11 +361,11 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 02',
     name: 'Core Detection Engine',
     milestones: Object.freeze([
-      { id: 'P02-M01', name: 'AI Model Integration', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P02-M02', name: 'Object Detection Engine', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P02-M03', name: 'Person & Animal Detection', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P02-M04', name: 'Detection Overlay & Visual Feedback', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P02-M05', name: 'Detection Analytics & Integration', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P02-M01', name: 'AI Model Integration', status: MODULE_STATUS.READY },
+      { id: 'P02-M02', name: 'Object Detection Engine', status: MODULE_STATUS.READY },
+      { id: 'P02-M03', name: 'Person & Animal Detection', status: MODULE_STATUS.READY },
+      { id: 'P02-M04', name: 'Detection Overlay & Visual Feedback', status: MODULE_STATUS.READY },
+      { id: 'P02-M05', name: 'Detection Analytics & Integration', status: MODULE_STATUS.READY },
     ]),
   }),
   Object.freeze({

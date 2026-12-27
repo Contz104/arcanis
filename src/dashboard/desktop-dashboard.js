@@ -11,8 +11,10 @@
 import {
   APP_INFO,
   CAMERA_STATES,
+  DEFAULT_CONFIG,
   DESKTOP_NAV_ITEMS,
   EVENTS,
+  MODEL_STATES,
   MODULE_STATUS,
   PRIVACY_RULES,
   TECHNICAL_LIMITATIONS,
@@ -76,6 +78,8 @@ export class DesktopDashboard {
     cameraManager,
     storageManager,
     pwaManager,
+    modelManager = null,
+    detectionEngine = null,
     moduleRegistry,
     modal,
     onRefreshDiagnostics = null,
@@ -86,6 +90,8 @@ export class DesktopDashboard {
     this.cameraManager = cameraManager;
     this.storageManager = storageManager;
     this.pwaManager = pwaManager;
+    this.modelManager = modelManager;
+    this.detectionEngine = detectionEngine;
     this.moduleRegistry = moduleRegistry;
     this.modal = modal;
     this.onRefreshDiagnostics = onRefreshDiagnostics;
@@ -122,6 +128,11 @@ export class DesktopDashboard {
       ovPerfInfo: $('desk-ov-perf-info'),
       ovStorageStatus: $('desk-ov-storage-status'),
       ovModulesCount: $('desk-ov-modules-count'),
+      ovDetActive: $('desk-ov-det-active'),
+      ovDetPeople: $('desk-ov-det-people'),
+      ovDetAnimals: $('desk-ov-det-animals'),
+      ovDetPerf: $('desk-ov-det-perf'),
+      ovDetEmpty: $('desk-ov-det-empty'),
       ovActivityList: $('desk-ov-activity-list'),
       ovActivityEmpty: $('desk-ov-activity-empty'),
       btnQuickOpenCam: $('desk-btn-quick-cam'),
@@ -130,8 +141,10 @@ export class DesktopDashboard {
       // Live Cameras — Desktop Card
       camContainer: $('desk-cam-stage'),
       camVideo: $('desk-cam-video'),
+      camOverlay: $('desk-cam-overlay'),
       camEmpty: $('desk-cam-empty'),
       camLiveBadge: $('desk-cam-live-badge'),
+      camModelPill: $('desk-cam-model-pill'),
       camStatus: $('desk-cam-status'),
       camSource: $('desk-cam-source'),
       camResolution: $('desk-cam-resolution'),
@@ -141,8 +154,47 @@ export class DesktopDashboard {
       camBtnStop: $('desk-cam-btn-stop'),
       camBtnSwitch: $('desk-cam-btn-switch'),
       camBtnFull: $('desk-cam-btn-full'),
+      camBtnDetectStart: $('desk-cam-btn-detect-start'),
+      camBtnDetectStop: $('desk-cam-btn-detect-stop'),
       camSelectDevice: $('desk-cam-select-device'),
       camSelectRes: $('desk-cam-select-res'),
+
+      // Phase 02 Detection Control & Analytics View
+      detModelStatus: $('desk-det-model-status'),
+      detModelName: $('desk-det-model-name'),
+      detBackend: $('desk-det-backend'),
+      detAccel: $('desk-det-accel'),
+      detError: $('desk-det-error'),
+      detBtnLoad: $('desk-det-btn-load'),
+      detBtnDispose: $('desk-det-btn-dispose'),
+      detBtnStart: $('desk-det-btn-start'),
+      detBtnStop: $('desk-det-btn-stop'),
+      detProfile: $('desk-det-profile'),
+      detThreshold: $('desk-det-threshold'),
+      detThresholdVal: $('desk-det-threshold-val'),
+      detCategory: $('desk-det-category'),
+      detMax: $('desk-det-max'),
+      ovlStyle: $('desk-ovl-style'),
+      ovlIntensity: $('desk-ovl-intensity'),
+      ovlIntensityVal: $('desk-ovl-intensity-val'),
+      ovlBoxes: $('desk-ovl-boxes'),
+      ovlLabels: $('desk-ovl-labels'),
+      ovlConf: $('desk-ovl-conf'),
+      ovlMarkers: $('desk-ovl-markers'),
+      ovlBtnReset: $('desk-ovl-btn-reset'),
+      cntTotal: $('desk-cnt-total'),
+      cntPeople: $('desk-cnt-people'),
+      cntMaxPeople: $('desk-cnt-max-people'),
+      cntAnimals: $('desk-cnt-animals'),
+      cntVehicles: $('desk-cnt-vehicles'),
+      cntEveryday: $('desk-cnt-everyday'),
+      cntObs: $('desk-cnt-obs'),
+      cntInfMs: $('desk-cnt-inf-ms'),
+      cntProcFps: $('desk-cnt-proc-fps'),
+      detBreakdown: $('desk-det-breakdown'),
+      detBreakdownEmpty: $('desk-det-breakdown-empty'),
+      detEvents: $('desk-det-events'),
+      detEventsEmpty: $('desk-det-events-empty'),
 
       // Live Cameras — Smartphone Card (honest disconnected state)
       phoneStatusBadge: $('desk-phone-status-badge'),
@@ -154,6 +206,8 @@ export class DesktopDashboard {
       histRecordCount: $('desk-hist-records-count'),
       histTrackingCount: $('desk-hist-tracking-count'),
       histQueueCount: $('desk-hist-queue-count'),
+      histSessionsList: $('desk-hist-sessions-list'),
+      histSessionsEmpty: $('desk-hist-sessions-empty'),
 
       // Settings & Storage Management
       setTheme: $('desk-set-theme'),
@@ -188,6 +242,10 @@ export class DesktopDashboard {
 
   getVideoElement() {
     return this.el.camVideo || null;
+  }
+
+  getOverlayCanvas() {
+    return this.el.camOverlay || null;
   }
 
   navigate(viewId) {
@@ -297,6 +355,58 @@ export class DesktopDashboard {
     });
     this.el.camSelectRes?.addEventListener('change', async (e) => {
       await this.cameraManager.setResolutionProfile(e.target.value);
+    });
+
+    // Phase 02 AI Model, Detection & Overlay Controls
+    const startDet = async () => {
+      await this.detectionEngine?.startDetection({ videoElement: this.el.camVideo });
+    };
+    const stopDet = () => {
+      this.detectionEngine?.stopDetection('user');
+    };
+    this.el.camBtnDetectStart?.addEventListener('click', startDet);
+    this.el.camBtnDetectStop?.addEventListener('click', stopDet);
+    this.el.detBtnStart?.addEventListener('click', startDet);
+    this.el.detBtnStop?.addEventListener('click', stopDet);
+    this.el.detBtnLoad?.addEventListener('click', async () => {
+      const dp = this.configManager.get('detectionPreferences');
+      await this.modelManager?.loadActiveModel({
+        scoreThreshold: dp?.confidenceThreshold,
+        maxResults: dp?.maxDetections,
+      });
+    });
+    this.el.detBtnDispose?.addEventListener('click', () => {
+      this.detectionEngine?.stopDetection('model-disposed');
+      this.modelManager?.disposeActiveModel();
+    });
+    this.el.detProfile?.addEventListener('change', (e) => {
+      void this.detectionEngine?.applyProfile(e.target.value);
+    });
+    this.el.detThreshold?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.detThresholdVal) this.el.detThresholdVal.textContent = `${Math.round(val * 100)}%`;
+      void this.detectionEngine?.updateOptions({ confidenceThreshold: val });
+    });
+    this.el.detCategory?.addEventListener('change', (e) => {
+      void this.detectionEngine?.updateOptions({ categoryFilter: e.target.value });
+    });
+    this.el.detMax?.addEventListener('change', (e) => {
+      void this.detectionEngine?.updateOptions({ maxDetections: Number(e.target.value) });
+    });
+
+    const updateOverlay = (patch) => this.configManager.update({ overlayPreferences: patch });
+    this.el.ovlStyle?.addEventListener('change', (e) => updateOverlay({ style: e.target.value }));
+    this.el.ovlIntensity?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.ovlIntensityVal) this.el.ovlIntensityVal.textContent = `${Math.round(val * 100)}%`;
+      updateOverlay({ intensity: val });
+    });
+    this.el.ovlBoxes?.addEventListener('change', (e) => updateOverlay({ showBoxes: e.target.checked }));
+    this.el.ovlLabels?.addEventListener('change', (e) => updateOverlay({ showLabels: e.target.checked }));
+    this.el.ovlConf?.addEventListener('change', (e) => updateOverlay({ showConfidence: e.target.checked }));
+    this.el.ovlMarkers?.addEventListener('change', (e) => updateOverlay({ showMarkers: e.target.checked }));
+    this.el.ovlBtnReset?.addEventListener('click', () => {
+      this.configManager.update({ overlayPreferences: { ...DEFAULT_CONFIG.overlayPreferences } });
     });
 
     // Preferences
@@ -493,6 +603,125 @@ export class DesktopDashboard {
     if (this.el.histRecordCount) this.el.histRecordCount.textContent = String(c.detection_records ?? 0);
     if (this.el.histTrackingCount) this.el.histTrackingCount.textContent = String(c.tracking_records ?? 0);
     if (this.el.histQueueCount) this.el.histQueueCount.textContent = String(c.synchronization_queue ?? 0);
+
+    // Phase 02 Detection Live State, Counters, Breakdown & Saved Sessions
+    const det = state.detection;
+    const dp = state.config.detectionPreferences || DEFAULT_CONFIG.detectionPreferences;
+    const ovp = state.config.overlayPreferences || DEFAULT_CONFIG.overlayPreferences;
+
+    if (this.el.ovDetActive) this.el.ovDetActive.textContent = String(det.counters?.totalActive ?? 0);
+    if (this.el.ovDetPeople) this.el.ovDetPeople.textContent = String(det.counters?.people ?? 0);
+    if (this.el.ovDetAnimals) this.el.ovDetAnimals.textContent = String(det.counters?.animals ?? 0);
+    if (this.el.ovDetPerf) {
+      this.el.ovDetPerf.textContent = det.running
+        ? `${det.analytics?.lastInferenceMs || 0}ms · ${det.analytics?.processingFps || 0} FPS (${det.backend})`
+        : `${det.modelStatus} (${det.backend})`;
+    }
+    if (this.el.ovDetEmpty) {
+      this.el.ovDetEmpty.hidden = Boolean(det.running || (det.analytics?.totalObservations || 0) > 0);
+    }
+
+    if (this.el.camModelPill) {
+      this.el.camModelPill.textContent = det.running ? `DETECTING (${det.counters?.totalActive || 0})` : `AI: ${det.modelStatus}`;
+      this.el.camModelPill.className = `pill ${det.running ? 'pill--ok' : det.modelStatus === MODEL_STATES.ERROR ? 'pill--alert' : 'pill--muted'}`;
+    }
+    if (this.el.camBtnDetectStart) this.el.camBtnDetectStart.disabled = !cam.active || det.running || det.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.camBtnDetectStop) this.el.camBtnDetectStop.disabled = !det.running;
+
+    if (this.el.detModelStatus) {
+      this.el.detModelStatus.textContent = det.modelStatus;
+      this.el.detModelStatus.className = `pill ${
+        det.modelStatus === MODEL_STATES.READY || det.modelStatus === MODEL_STATES.RUNNING
+          ? 'pill--ok'
+          : det.modelStatus === MODEL_STATES.ERROR
+            ? 'pill--alert'
+            : det.modelStatus === MODEL_STATES.LOADING
+              ? 'pill--warn'
+              : 'pill--muted'
+      }`;
+    }
+    if (this.el.detModelName) this.el.detModelName.textContent = `${det.modelInfo?.name || '—'} · ${det.modelInfo?.license || ''}`;
+    if (this.el.detBackend) this.el.detBackend.textContent = det.backend || 'None';
+    if (this.el.detAccel) {
+      const acc = det.accelerationSupport || {};
+      this.el.detAccel.textContent = `WebGPU: ${acc.webgpu ? 'Yes' : 'No'} · WebGL: ${acc.webgl ? 'Yes' : 'No'} · WASM: ${acc.wasm ? 'Yes' : 'No'} · CPU: Yes`;
+    }
+    if (this.el.detError) {
+      this.el.detError.hidden = !det.error;
+      this.el.detError.textContent = det.error || '';
+    }
+    if (this.el.detBtnLoad) this.el.detBtnLoad.disabled = det.modelStatus === MODEL_STATES.LOADING || det.modelStatus === MODEL_STATES.READY || det.modelStatus === MODEL_STATES.RUNNING;
+    if (this.el.detBtnDispose) this.el.detBtnDispose.disabled = det.modelStatus === MODEL_STATES.NOT_LOADED || det.modelStatus === MODEL_STATES.DISPOSED;
+    if (this.el.detBtnStart) this.el.detBtnStart.disabled = !cam.active || det.running || det.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.detBtnStop) this.el.detBtnStop.disabled = !det.running;
+
+    if (this.el.detProfile) this.el.detProfile.value = dp.profileId;
+    if (this.el.detThreshold) this.el.detThreshold.value = String(dp.confidenceThreshold);
+    if (this.el.detThresholdVal) this.el.detThresholdVal.textContent = `${Math.round(dp.confidenceThreshold * 100)}%`;
+    if (this.el.detCategory) this.el.detCategory.value = dp.categoryFilter;
+    if (this.el.detMax) this.el.detMax.value = String(dp.maxDetections);
+
+    if (this.el.ovlStyle) this.el.ovlStyle.value = ovp.style || 'arcane-hud';
+    if (this.el.ovlIntensity) this.el.ovlIntensity.value = String(ovp.intensity ?? 0.85);
+    if (this.el.ovlIntensityVal) this.el.ovlIntensityVal.textContent = `${Math.round((ovp.intensity ?? 0.85) * 100)}%`;
+    if (this.el.ovlBoxes) this.el.ovlBoxes.checked = ovp.showBoxes !== false;
+    if (this.el.ovlLabels) this.el.ovlLabels.checked = ovp.showLabels !== false;
+    if (this.el.ovlConf) this.el.ovlConf.checked = ovp.showConfidence !== false;
+    if (this.el.ovlMarkers) this.el.ovlMarkers.checked = ovp.showMarkers !== false;
+
+    if (this.el.cntTotal) this.el.cntTotal.textContent = String(det.counters?.totalActive ?? 0);
+    if (this.el.cntPeople) this.el.cntPeople.textContent = String(det.counters?.people ?? 0);
+    if (this.el.cntMaxPeople) this.el.cntMaxPeople.textContent = String(det.analytics?.maxSimultaneousPeople ?? 0);
+    if (this.el.cntAnimals) this.el.cntAnimals.textContent = String(det.counters?.animals ?? 0);
+    if (this.el.cntVehicles) this.el.cntVehicles.textContent = String(det.counters?.vehicles ?? 0);
+    if (this.el.cntEveryday) {
+      const other = (det.counters?.everyday || 0) + (det.counters?.furniture || 0) + (det.counters?.electronics || 0);
+      this.el.cntEveryday.textContent = String(other);
+    }
+    if (this.el.cntObs) this.el.cntObs.textContent = String(det.analytics?.totalObservations ?? 0);
+    if (this.el.cntInfMs) this.el.cntInfMs.textContent = det.analytics?.framesProcessed ? `${det.analytics.lastInferenceMs}ms (avg ${det.analytics.averageInferenceMs}ms)` : '—';
+    if (this.el.cntProcFps) this.el.cntProcFps.textContent = det.running ? `${det.analytics?.processingFps || 0} FPS` : '—';
+
+    if (this.el.detBreakdown && this.el.detBreakdownEmpty) {
+      const dist = Object.entries(det.analytics?.categoryDistribution || {}).sort((a, b) => b[1] - a[1]);
+      this.el.detBreakdown.replaceChildren();
+      this.el.detBreakdownEmpty.hidden = dist.length > 0;
+      this.el.detBreakdown.hidden = dist.length === 0;
+      for (const [cat, count] of dist.slice(0, 15)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `${cat}: ${count} observation(s)`;
+        this.el.detBreakdown.appendChild(li);
+      }
+    }
+
+    if (this.el.detEvents && this.el.detEventsEmpty) {
+      const evs = det.analytics?.recentEvents || [];
+      this.el.detEvents.replaceChildren();
+      this.el.detEventsEmpty.hidden = evs.length > 0;
+      this.el.detEvents.hidden = evs.length === 0;
+      for (const ev of evs.slice(0, 12)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `[${fmtTime(ev.timestamp)}] ${ev.summary} (${ev.inferenceMs}ms)`;
+        this.el.detEvents.appendChild(li);
+      }
+    }
+
+    if (this.el.histSessionsList && this.el.histSessionsEmpty) {
+      const sessions = det.savedSessions || [];
+      this.el.histSessionsList.replaceChildren();
+      this.el.histSessionsEmpty.hidden = sessions.length > 0;
+      this.el.histSessionsList.hidden = sessions.length === 0;
+      for (const s of sessions.slice(0, 15)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        const obs = s.summary?.totalObservations ?? 0;
+        const ppl = s.summary?.maxSimultaneousPeople ?? 0;
+        li.textContent = `${s.sessionId} · ${s.cameraSource} · ${s.status} · ${obs} obs (max ${ppl} people) · ${fmtTime(s.startTime)}`;
+        this.el.histSessionsList.appendChild(li);
+      }
+    }
 
     // Settings
     if (this.el.setTheme) this.el.setTheme.value = state.config.theme;

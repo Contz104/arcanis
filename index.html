@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v2.0.0-p1 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v2.1.0-p2 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">Phase 01 · Foundation &amp; Interface</span>
+          <span class="eyebrow">Phase 02 · Core Detection Engine</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -109,13 +109,30 @@
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Detection Pipeline</span>
-                <h3 class="panel__title">Detection Summary (Phase 02 Ready)</h3>
+                <span class="eyebrow">Phase 02 · Live AI Detection</span>
+                <h3 class="panel__title">Detection Summary</h3>
               </div>
-              <span class="pill pill--muted">NO DETECTIONS YET</span>
             </div>
-            <div class="empty-state">
-              No AI detection sessions have run yet. Phase 01 establishes working local camera access and IndexedDB storage; real object, person, animal, and facial detection models arrive in Phases 02–03.
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">Active Detections</span>
+                <span id="desk-ov-det-active" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">People Detected</span>
+                <span id="desk-ov-det-people" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Animals Detected</span>
+                <span id="desk-ov-det-animals" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">AI Model / Inference</span>
+                <span id="desk-ov-det-perf" class="metric__value">NOT_LOADED</span>
+              </div>
+            </div>
+            <div id="desk-ov-det-empty" class="empty-state">
+              No live detections yet. Open <strong>Live Cameras</strong> or <strong>Detection</strong>, start your webcam, and press <strong>Start Detection</strong> to run browser-local EfficientDet-Lite0 inference.
             </div>
           </div>
 
@@ -141,7 +158,10 @@
                   <span class="eyebrow">Primary Local Capture</span>
                   <h3 id="heading-desk-cam" class="panel__title">Desktop Camera</h3>
                 </div>
-                <span id="desk-cam-status" class="pill pill--muted">Idle</span>
+                <div class="controls-row">
+                  <span id="desk-cam-model-pill" class="pill pill--muted">AI: NOT_LOADED</span>
+                  <span id="desk-cam-status" class="pill pill--muted">Idle</span>
+                </div>
               </div>
 
               <div id="desk-cam-stage" class="cam-stage">
@@ -149,6 +169,7 @@
                   <span class="cam-live-dot" aria-hidden="true"></span> LIVE
                 </span>
                 <video id="desk-cam-video" class="cam-video" autoplay muted playsinline></video>
+                <canvas id="desk-cam-overlay" class="cam-overlay-canvas" aria-label="Detection bounding box overlay"></canvas>
                 <div id="desk-cam-empty" class="cam-empty">
                   <strong>Camera Standby</strong>
                   <p class="muted">Press <strong>Start Camera</strong> to request browser permission and open your local webcam. ARCANIS never activates cameras automatically.</p>
@@ -177,6 +198,8 @@
                 <button id="desk-cam-btn-stop" type="button" class="btn btn--danger" disabled>Stop Camera</button>
                 <button id="desk-cam-btn-switch" type="button" class="btn btn--cyan">Switch Camera</button>
                 <button id="desk-cam-btn-full" type="button" class="btn">Fullscreen</button>
+                <button id="desk-cam-btn-detect-start" type="button" class="btn btn--primary" disabled>Start Detection</button>
+                <button id="desk-cam-btn-detect-stop" type="button" class="btn btn--danger" disabled>Stop Detection</button>
               </div>
 
               <div class="form-grid">
@@ -226,18 +249,143 @@
           </div>
         </section>
 
-        <!-- 3. DETECTION (COMING SOON — PHASE 02–04) -->
+        <!-- 3. DETECTION (PHASE 02 COMPLETE — MILESTONES 01–05) -->
         <section class="desk-view" data-desk-view="detection" hidden>
           <div class="panel">
             <div class="panel__head">
               <div>
-                <span class="eyebrow">Phases 02 – 04 · Scheduled Vision Pipeline</span>
-                <h3 class="panel__title">AI Detection, Facial Cues &amp; Tracking</h3>
+                <span class="eyebrow">Phase 02 · Milestone 01 — AI Model Integration</span>
+                <h3 class="panel__title">Local Vision Model &amp; Inference Engine</h3>
               </div>
-              <span class="pill pill--warn">COMING SOON</span>
+              <span id="desk-det-model-status" class="pill pill--muted">NOT_LOADED</span>
             </div>
-            <div class="empty-state">
-              AI vision models are intentionally not active in Phase 01. Clean module contracts are registered for Object/Person/Animal Detection (Phase 02), Non-Biometric Facial Landmarks &amp; Observable Cues (Phase 03), and IoU Tracking + Short-Term Trajectory Estimation (Phase 04).
+
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">Selected Model</span>
+                <span id="desk-det-model-name" class="metric__value">EfficientDet-Lite0 (float16) · Apache 2.0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Active Backend</span>
+                <span id="desk-det-backend" class="metric__value">None</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Hardware Acceleration</span>
+                <span id="desk-det-accel" class="metric__value">Checking…</span>
+              </div>
+            </div>
+
+            <div id="desk-det-error" class="cam-error-box" hidden></div>
+
+            <div class="controls-row">
+              <button id="desk-det-btn-load" type="button" class="btn btn--cyan">Load AI Model</button>
+              <button id="desk-det-btn-dispose" type="button" class="btn" disabled>Release Model</button>
+              <button id="desk-det-btn-start" type="button" class="btn btn--primary" disabled>Start Detection</button>
+              <button id="desk-det-btn-stop" type="button" class="btn btn--danger" disabled>Stop Detection</button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Performance Profile</span>
+                <select id="desk-det-profile" class="select">
+                  <option value="performance">Performance (450ms · Max 5)</option>
+                  <option value="balanced" selected>Balanced (250ms · Max 8)</option>
+                  <option value="quality">Quality (120ms · Max 12)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Category Filter (COCO 80)</span>
+                <select id="desk-det-category" class="select">
+                  <option value="all">All Categories</option>
+                  <option value="people">People</option>
+                  <option value="animals">Animals (10 COCO species)</option>
+                  <option value="vehicles">Vehicles</option>
+                  <option value="furniture">Furniture</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="everyday">Everyday Objects</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Max Detections / Frame</span>
+                <select id="desk-det-max" class="select">
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="8" selected>8</option>
+                  <option value="12">12</option>
+                  <option value="16">16</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Confidence Threshold: <strong id="desk-det-threshold-val">35%</strong></span>
+                <input id="desk-det-threshold" type="range" min="0.15" max="0.90" step="0.05" value="0.35">
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 02 · Milestone 04 — Detection Overlay</span>
+                <h3 class="panel__title">Overlay Style &amp; Visual Feedback Controls</h3>
+              </div>
+              <button id="desk-ovl-btn-reset" type="button" class="btn">Reset Overlay</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Visual Style</span>
+                <select id="desk-ovl-style" class="select">
+                  <option value="standard">Standard</option>
+                  <option value="minimal">Minimal</option>
+                  <option value="intelligence">Intelligence</option>
+                  <option value="arcane-hud" selected>Arcane HUD</option>
+                  <option value="cyber-hud">Cyber HUD</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Overlay Intensity: <strong id="desk-ovl-intensity-val">85%</strong></span>
+                <input id="desk-ovl-intensity" type="range" min="0.20" max="1.00" step="0.05" value="0.85">
+              </label>
+            </div>
+            <div class="controls-row" style="font-size: 0.85rem;">
+              <label><input id="desk-ovl-boxes" type="checkbox" checked> Bounding Boxes</label>
+              <label><input id="desk-ovl-labels" type="checkbox" checked> Labels</label>
+              <label><input id="desk-ovl-conf" type="checkbox" checked> Confidence %</label>
+              <label><input id="desk-ovl-markers" type="checkbox" checked> Center Markers</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 02 · Milestones 03 &amp; 05 — Live Counters &amp; Analytics</span>
+                <h3 class="panel__title">Real-Time Detection Statistics</h3>
+              </div>
+              <span class="pill pill--cyan">OBSERVATIONS (NON-BIOMETRIC)</span>
+            </div>
+            <p class="muted">Counters reflect real frame observations from the active camera. Unique cross-frame tracked object IDs arrive in Phase 04.</p>
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric__label">Active Total</span><span id="desk-cnt-total" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">People (Frame)</span><span id="desk-cnt-people" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Max Simultaneous People</span><span id="desk-cnt-max-people" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Animals (Frame)</span><span id="desk-cnt-animals" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Vehicles (Frame)</span><span id="desk-cnt-vehicles" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Everyday / Other</span><span id="desk-cnt-everyday" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Session Observations</span><span id="desk-cnt-obs" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Inference Time</span><span id="desk-cnt-inf-ms" class="metric__value">—</span></div>
+              <div class="metric"><span class="metric__label">Processing FPS</span><span id="desk-cnt-proc-fps" class="metric__value">—</span></div>
+            </div>
+
+            <div class="dual-cam-grid">
+              <div>
+                <span class="eyebrow">Category Distribution</span>
+                <ul id="desk-det-breakdown" class="activity-list" hidden></ul>
+                <p id="desk-det-breakdown-empty" class="muted">No objects detected in this session yet.</p>
+              </div>
+              <div>
+                <span class="eyebrow">Recent Detection Events</span>
+                <ul id="desk-det-events" class="activity-list" hidden></ul>
+                <p id="desk-det-events-empty" class="muted">No detection events yet.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -302,8 +450,9 @@
                 <span id="desk-hist-queue-count" class="metric__value">0</span>
               </div>
             </div>
-            <div class="empty-state">
-              Database schema is initialized with 7 indexed stores and zero fabricated records. Saved detection sessions will appear here automatically once Phase 02 runs real detections.
+            <ul id="desk-hist-sessions-list" class="activity-list" hidden></ul>
+            <div id="desk-hist-sessions-empty" class="empty-state">
+              No detection sessions saved yet. Run a live detection session to automatically save batched metadata summaries into IndexedDB (raw video is never stored).
             </div>
           </div>
         </section>
@@ -496,6 +645,7 @@
             <span class="cam-live-dot" aria-hidden="true"></span> LIVE
           </span>
           <video id="mob-cam-video" class="cam-video" autoplay muted playsinline></video>
+          <canvas id="mob-cam-overlay" class="cam-overlay-canvas" aria-label="Mobile detection overlay"></canvas>
           <div id="mob-cam-empty" class="cam-empty">
             <strong>Camera Ready</strong>
             <p class="muted">Tap <strong>Start Camera</strong> to grant permission and open your phone camera.</p>
@@ -509,6 +659,8 @@
           <button id="mob-cam-btn-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Camera</button>
           <button id="mob-cam-btn-flip" type="button" class="btn btn--cyan mob-touch-btn">Flip Front / Rear</button>
           <button id="mob-cam-btn-full" type="button" class="btn mob-touch-btn">Fullscreen</button>
+          <button id="mob-cam-btn-detect-start" type="button" class="btn btn--primary mob-touch-btn" disabled>Start Detection</button>
+          <button id="mob-cam-btn-detect-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Detection</button>
         </div>
 
         <div class="panel">
@@ -534,22 +686,69 @@
               <span id="mob-cam-fps" class="metric__value">—</span>
             </div>
             <div class="metric">
-              <span class="metric__label">Detection Status</span>
-              <span class="metric__value">Phase 02 (Not Initialized)</span>
+              <span class="metric__label">AI Detection</span>
+              <span id="mob-cam-det-status" class="metric__value">NOT_LOADED</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Active Objects</span>
+              <span id="mob-cam-det-count" class="metric__value">0</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 3. DETECTION -->
+      <!-- 3. DETECTION (MOBILE PHASE 02 CONTROLS) -->
       <section class="mob-view" data-mob-view="detection" hidden>
         <div class="panel">
           <div class="panel__head">
-            <h2 class="panel__title">Local Detection</h2>
-            <span class="pill pill--warn">PHASE 02</span>
+            <h2 class="panel__title">Local AI Detection</h2>
+            <span id="mob-det-model-status" class="pill pill--muted">NOT_LOADED</span>
           </div>
-          <div class="empty-state">
-            On-device AI object, person, animal, and facial feature detection models will be added in Phases 02–03.
+          <div id="mob-det-error" class="cam-error-box" hidden></div>
+          <div class="mob-touch-grid">
+            <button id="mob-det-btn-load" type="button" class="btn btn--cyan mob-touch-btn">Load Model</button>
+            <button id="mob-det-btn-dispose" type="button" class="btn mob-touch-btn" disabled>Release Model</button>
+            <button id="mob-det-btn-start" type="button" class="btn btn--primary mob-touch-btn" disabled>Start Detection</button>
+            <button id="mob-det-btn-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Detection</button>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span class="field__label">Performance Profile</span>
+              <select id="mob-det-profile" class="select">
+                <option value="performance">Performance (Battery)</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="quality">Quality</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Category Filter</span>
+              <select id="mob-det-category" class="select">
+                <option value="all">All Categories</option>
+                <option value="people">People</option>
+                <option value="animals">Animals</option>
+                <option value="vehicles">Vehicles</option>
+                <option value="furniture">Furniture</option>
+                <option value="electronics">Electronics</option>
+                <option value="everyday">Everyday Objects</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Overlay Style</span>
+              <select id="mob-det-style" class="select">
+                <option value="standard">Standard</option>
+                <option value="minimal">Minimal</option>
+                <option value="intelligence">Intelligence</option>
+                <option value="arcane-hud" selected>Arcane HUD</option>
+                <option value="cyber-hud">Cyber HUD</option>
+              </select>
+            </label>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric"><span class="metric__label">Backend</span><span id="mob-det-backend" class="metric__value">None</span></div>
+            <div class="metric"><span class="metric__label">Active Total</span><span id="mob-det-cnt-total" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">People</span><span id="mob-det-cnt-people" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">Animals</span><span id="mob-det-cnt-animals" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">Inference</span><span id="mob-det-inf-ms" class="metric__value">—</span></div>
           </div>
         </div>
       </section>

@@ -8,8 +8,11 @@
 
 import {
   DEFAULT_CONFIG,
+  DETECTION_CATEGORY_GROUPS,
+  DETECTION_PROFILES,
   EVENTS,
   LOCAL_STORAGE_KEYS,
+  OVERLAY_STYLES,
   RESOLUTION_PROFILES,
 } from '../utils/constants.js';
 import { sanitizeText } from '../utils/sanitize.js';
@@ -19,11 +22,18 @@ const VALID_LAYOUTS = new Set(['standard', 'compact']);
 const VALID_UI_MODES = new Set(['auto', 'desktop', 'smartphone']);
 const VALID_FACING = new Set(['user', 'environment']);
 const VALID_PROFILES = new Set(Object.keys(RESOLUTION_PROFILES));
+const VALID_OVERLAY_STYLES = new Set(Object.keys(OVERLAY_STYLES));
+const VALID_DET_PROFILES = new Set(Object.keys(DETECTION_PROFILES));
+const VALID_CAT_FILTERS = new Set(DETECTION_CATEGORY_GROUPS.map((g) => g.id));
 
 export function validateConfig(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const ov = src.overlayPreferences && typeof src.overlayPreferences === 'object' ? src.overlayPreferences : {};
+  const dp = src.detectionPreferences && typeof src.detectionPreferences === 'object' ? src.detectionPreferences : {};
   const intensity = Number(ov.intensity);
+  const conf = Number(dp.confidenceThreshold);
+  const maxDet = Number(dp.maxDetections);
+  const interval = Number(dp.inferenceIntervalMs);
 
   return {
     theme: VALID_THEMES.has(src.theme) ? src.theme : DEFAULT_CONFIG.theme,
@@ -38,11 +48,20 @@ export function validateConfig(raw) {
       : DEFAULT_CONFIG.resolutionProfile,
     mirrorFrontCamera: src.mirrorFrontCamera !== false,
     overlayPreferences: {
+      style: VALID_OVERLAY_STYLES.has(ov.style) ? ov.style : DEFAULT_CONFIG.overlayPreferences.style,
       showLabels: ov.showLabels !== false,
       showBoxes: ov.showBoxes !== false,
       showConfidence: ov.showConfidence !== false,
+      showMarkers: ov.showMarkers !== false,
       showTrails: ov.showTrails !== false,
       intensity: Number.isFinite(intensity) ? Math.max(0.2, Math.min(1, Number(intensity.toFixed(2)))) : 0.85,
+    },
+    detectionPreferences: {
+      profileId: VALID_DET_PROFILES.has(dp.profileId) ? dp.profileId : DEFAULT_CONFIG.detectionPreferences.profileId,
+      confidenceThreshold: Number.isFinite(conf) ? Math.max(0.15, Math.min(0.95, Number(conf.toFixed(2)))) : 0.35,
+      maxDetections: Number.isFinite(maxDet) ? Math.max(1, Math.min(20, Math.round(maxDet))) : 8,
+      inferenceIntervalMs: Number.isFinite(interval) ? Math.max(80, Math.min(2000, Math.round(interval))) : 250,
+      categoryFilter: VALID_CAT_FILTERS.has(dp.categoryFilter) ? dp.categoryFilter : 'all',
     },
     notificationsEnabled: src.notificationsEnabled !== false,
   };
@@ -78,6 +97,7 @@ export class ConfigManager {
     return {
       ...this._config,
       overlayPreferences: { ...this._config.overlayPreferences },
+      detectionPreferences: { ...this._config.detectionPreferences },
     };
   }
 
@@ -92,6 +112,10 @@ export class ConfigManager {
       overlayPreferences: {
         ...this._config.overlayPreferences,
         ...(patch.overlayPreferences || {}),
+      },
+      detectionPreferences: {
+        ...this._config.detectionPreferences,
+        ...(patch.detectionPreferences || {}),
       },
     };
     this._config = validateConfig(merged);

@@ -8,8 +8,10 @@
 
 import {
   CAMERA_STATES,
+  DEFAULT_CONFIG,
   EVENTS,
   MOBILE_NAV_ITEMS,
+  MODEL_STATES,
   MODULE_STATUS,
 } from '../utils/constants.js';
 
@@ -43,13 +45,25 @@ export class SmartphoneUI {
    *   modal: import('../dashboard/modal-dialog.js').ModalDialog,
    * }} deps
    */
-  constructor({ stateStore, eventBus, configManager, cameraManager, storageManager, pwaManager, modal }) {
+  constructor({
+    stateStore,
+    eventBus,
+    configManager,
+    cameraManager,
+    storageManager,
+    pwaManager,
+    modelManager = null,
+    detectionEngine = null,
+    modal,
+  }) {
     this.stateStore = stateStore;
     this.eventBus = eventBus;
     this.configManager = configManager;
     this.cameraManager = cameraManager;
     this.storageManager = storageManager;
     this.pwaManager = pwaManager;
+    this.modelManager = modelManager;
+    this.detectionEngine = detectionEngine;
     this.modal = modal;
 
     this.el = {};
@@ -80,17 +94,38 @@ export class SmartphoneUI {
       // Camera Page
       camStage: $('mob-cam-stage'),
       camVideo: $('mob-cam-video'),
+      camOverlay: $('mob-cam-overlay'),
       camEmpty: $('mob-cam-empty'),
       camLiveBadge: $('mob-cam-live-badge'),
       camStatus: $('mob-cam-status'),
       camResolution: $('mob-cam-resolution'),
       camFps: $('mob-cam-fps'),
+      camDetStatus: $('mob-cam-det-status'),
+      camDetCount: $('mob-cam-det-count'),
       camError: $('mob-cam-error'),
       camBtnStart: $('mob-cam-btn-start'),
       camBtnStop: $('mob-cam-btn-stop'),
       camBtnFlip: $('mob-cam-btn-flip'),
       camBtnFull: $('mob-cam-btn-full'),
+      camBtnDetectStart: $('mob-cam-btn-detect-start'),
+      camBtnDetectStop: $('mob-cam-btn-detect-stop'),
       camSelectRes: $('mob-cam-select-res'),
+
+      // Detection Page
+      detModelStatus: $('mob-det-model-status'),
+      detBackend: $('mob-det-backend'),
+      detBtnLoad: $('mob-det-btn-load'),
+      detBtnDispose: $('mob-det-btn-dispose'),
+      detBtnStart: $('mob-det-btn-start'),
+      detBtnStop: $('mob-det-btn-stop'),
+      detProfile: $('mob-det-profile'),
+      detCategory: $('mob-det-category'),
+      detStyle: $('mob-det-style'),
+      detCntPeople: $('mob-det-cnt-people'),
+      detCntAnimals: $('mob-det-cnt-animals'),
+      detCntTotal: $('mob-det-cnt-total'),
+      detInfMs: $('mob-det-inf-ms'),
+      detError: $('mob-det-error'),
 
       // Settings & PWA
       setTheme: $('mob-set-theme'),
@@ -109,6 +144,10 @@ export class SmartphoneUI {
 
   getVideoElement() {
     return this.el.camVideo || null;
+  }
+
+  getOverlayCanvas() {
+    return this.el.camOverlay || null;
   }
 
   navigate(viewId) {
@@ -162,6 +201,37 @@ export class SmartphoneUI {
     });
     this.el.camSelectRes?.addEventListener('change', async (e) => {
       await this.cameraManager.setResolutionProfile(e.target.value);
+    });
+
+    const startDet = async () => {
+      await this.detectionEngine?.startDetection({ videoElement: this.el.camVideo });
+    };
+    const stopDet = () => {
+      this.detectionEngine?.stopDetection('user');
+    };
+    this.el.camBtnDetectStart?.addEventListener('click', startDet);
+    this.el.camBtnDetectStop?.addEventListener('click', stopDet);
+    this.el.detBtnStart?.addEventListener('click', startDet);
+    this.el.detBtnStop?.addEventListener('click', stopDet);
+    this.el.detBtnLoad?.addEventListener('click', async () => {
+      const dp = this.configManager.get('detectionPreferences');
+      await this.modelManager?.loadActiveModel({
+        scoreThreshold: dp?.confidenceThreshold,
+        maxResults: dp?.maxDetections,
+      });
+    });
+    this.el.detBtnDispose?.addEventListener('click', () => {
+      this.detectionEngine?.stopDetection('model-disposed');
+      this.modelManager?.disposeActiveModel();
+    });
+    this.el.detProfile?.addEventListener('change', (e) => {
+      void this.detectionEngine?.applyProfile(e.target.value);
+    });
+    this.el.detCategory?.addEventListener('change', (e) => {
+      void this.detectionEngine?.updateOptions({ categoryFilter: e.target.value });
+    });
+    this.el.detStyle?.addEventListener('change', (e) => {
+      this.configManager.update({ overlayPreferences: { style: e.target.value } });
     });
 
     this.el.setTheme?.addEventListener('change', (e) => this.configManager.update({ theme: e.target.value }));
@@ -219,7 +289,9 @@ export class SmartphoneUI {
         ? `Supported (${state.camera.status})`
         : 'Unavailable';
     }
-    if (this.el.homeDetAvail) this.el.homeDetAvail.textContent = state.detection.status;
+    if (this.el.homeDetAvail) {
+      this.el.homeDetAvail.textContent = `${state.detection.modelStatus} (${state.detection.backend})`;
+    }
     if (this.el.homePairStatus) this.el.homePairStatus.textContent = `${state.sync.status} (Phase 06)`;
     if (this.el.homeStorage) {
       this.el.homeStorage.textContent = `${state.storage.indexedDbMode} · v${state.storage.databaseVersion}`;
@@ -260,6 +332,33 @@ export class SmartphoneUI {
     if (this.el.camBtnStop) this.el.camBtnStop.disabled = !cam.active;
     if (this.el.camSelectRes && this.el.camSelectRes.value !== cam.resolutionProfile) {
       this.el.camSelectRes.value = cam.resolutionProfile;
+    }
+
+    // Mobile Detection Controls & Telemetry
+    const det = state.detection;
+    const dp = state.config.detectionPreferences || DEFAULT_CONFIG.detectionPreferences;
+    const ovp = state.config.overlayPreferences || DEFAULT_CONFIG.overlayPreferences;
+    if (this.el.camDetStatus) this.el.camDetStatus.textContent = det.running ? `RUNNING (${det.analytics?.lastInferenceMs || 0}ms)` : det.modelStatus;
+    if (this.el.camDetCount) this.el.camDetCount.textContent = `${det.counters?.totalActive ?? 0} (${det.counters?.people ?? 0} people)`;
+    if (this.el.camBtnDetectStart) this.el.camBtnDetectStart.disabled = !cam.active || det.running || det.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.camBtnDetectStop) this.el.camBtnDetectStop.disabled = !det.running;
+
+    if (this.el.detModelStatus) this.el.detModelStatus.textContent = det.modelStatus;
+    if (this.el.detBackend) this.el.detBackend.textContent = det.backend || 'None';
+    if (this.el.detBtnLoad) this.el.detBtnLoad.disabled = det.modelStatus === MODEL_STATES.LOADING || det.modelStatus === MODEL_STATES.READY || det.modelStatus === MODEL_STATES.RUNNING;
+    if (this.el.detBtnDispose) this.el.detBtnDispose.disabled = det.modelStatus === MODEL_STATES.NOT_LOADED || det.modelStatus === MODEL_STATES.DISPOSED;
+    if (this.el.detBtnStart) this.el.detBtnStart.disabled = !cam.active || det.running || det.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.detBtnStop) this.el.detBtnStop.disabled = !det.running;
+    if (this.el.detProfile) this.el.detProfile.value = dp.profileId;
+    if (this.el.detCategory) this.el.detCategory.value = dp.categoryFilter;
+    if (this.el.detStyle) this.el.detStyle.value = ovp.style || 'arcane-hud';
+    if (this.el.detCntPeople) this.el.detCntPeople.textContent = String(det.counters?.people ?? 0);
+    if (this.el.detCntAnimals) this.el.detCntAnimals.textContent = String(det.counters?.animals ?? 0);
+    if (this.el.detCntTotal) this.el.detCntTotal.textContent = String(det.counters?.totalActive ?? 0);
+    if (this.el.detInfMs) this.el.detInfMs.textContent = det.analytics?.framesProcessed ? `${det.analytics.lastInferenceMs}ms · ${det.analytics.processingFps} FPS` : '—';
+    if (this.el.detError) {
+      this.el.detError.hidden = !det.error;
+      this.el.detError.textContent = det.error || '';
     }
 
     // Settings
