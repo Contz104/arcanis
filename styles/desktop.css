@@ -16,8 +16,33 @@
 .cam-empty[hidden],
 .cam-live-badge[hidden],
 .cam-error-box[hidden],
+.cam-info-box[hidden],
 .pill[hidden] {
   display: none !important;
+}
+
+.cam-info-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.pair-link {
+  color: var(--accent-cyan);
+  word-break: break-all;
+  font-size: 0.75rem;
+  text-decoration: underline;
 }
 
 /* Sidebar */

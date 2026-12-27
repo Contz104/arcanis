@@ -581,8 +581,12 @@ export class ArcanisApp {
   _applyActiveLayout() {
     const state = this.stateStore.getState();
     const layout = resolveActiveLayout(state.device, state.config.uiMode);
-    if (state.ui.activeLayout !== layout) {
+    const layoutChanged = state.ui.activeLayout !== layout;
+    if (layoutChanged) {
       this.stateStore.updateSlice('ui', { activeLayout: layout });
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo(0, 0);
+      }
     }
 
     if (typeof document !== 'undefined') {

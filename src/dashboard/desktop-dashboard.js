@@ -30,7 +30,7 @@ export const MODULE_CONTRACT = Object.freeze({
   milestone: 'P01-M02',
   status: MODULE_STATUS.NOT_INITIALIZED,
   implemented: true,
-  description: '7-section Desktop control center with sidebar navigation, live dual-camera workspace, notifications, and storage settings.',
+  description: '10-section Desktop control center with sidebar navigation, live dual-camera workspace, analytics, pairing, and storage settings.',
   dependencies: ['core-app', 'camera-manager', 'storage-engine'],
 });
 
@@ -303,8 +303,6 @@ export class DesktopDashboard {
       histRecordCount: $('desk-hist-records-count'),
       histTrackingCount: $('desk-hist-tracking-count'),
       histQueueCount: $('desk-hist-queue-count'),
-      histSessionsList: $('desk-hist-sessions-list'),
-      histSessionsEmpty: $('desk-hist-sessions-empty'),
 
       // Settings & Storage Management
       setTheme: $('desk-set-theme'),
@@ -351,6 +349,9 @@ export class DesktopDashboard {
     const valid = DESKTOP_NAV_ITEMS.some((i) => i.id === viewId);
     if (!valid) return;
     this.stateStore.updateSlice('ui', { desktopView: viewId });
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0);
+    }
     this.eventBus.emit(EVENTS.NAV_CHANGED, { layout: 'desktop', view: viewId });
   }
 
@@ -747,6 +748,7 @@ export class DesktopDashboard {
     }
     if (this.el.camBtnStart) this.el.camBtnStart.disabled = cam.active || cam.status === CAMERA_STATES.INITIALIZING;
     if (this.el.camBtnStop) this.el.camBtnStop.disabled = !cam.active;
+    if (this.el.camBtnSwitch) this.el.camBtnSwitch.disabled = !cam.active;
     if (this.el.camSelectRes && this.el.camSelectRes.value !== cam.resolutionProfile) {
       this.el.camSelectRes.value = cam.resolutionProfile;
     }
@@ -791,16 +793,17 @@ export class DesktopDashboard {
     const dp = state.config.detectionPreferences || DEFAULT_CONFIG.detectionPreferences;
     const ovp = state.config.overlayPreferences || DEFAULT_CONFIG.overlayPreferences;
 
-    if (this.el.ovDetActive) this.el.ovDetActive.textContent = String(det.counters?.totalActive ?? 0);
-    if (this.el.ovDetPeople) this.el.ovDetPeople.textContent = String(det.counters?.people ?? 0);
-    if (this.el.ovDetAnimals) this.el.ovDetAnimals.textContent = String(det.counters?.animals ?? 0);
+    const ovAn = state.analytics?.overview || {};
+    if (this.el.ovDetActive) this.el.ovDetActive.textContent = String(ovAn.activeDetections ?? det.counters?.totalActive ?? 0);
+    if (this.el.ovDetPeople) this.el.ovDetPeople.textContent = String(ovAn.totalPeople ?? det.counters?.people ?? 0);
+    if (this.el.ovDetAnimals) this.el.ovDetAnimals.textContent = String(ovAn.totalAnimals ?? det.counters?.animals ?? 0);
     if (this.el.ovDetPerf) {
       this.el.ovDetPerf.textContent = det.running
         ? `${det.analytics?.lastInferenceMs || 0}ms · ${det.analytics?.processingFps || 0} FPS (${det.backend})`
         : `${det.modelStatus} (${det.backend})`;
     }
     if (this.el.ovDetEmpty) {
-      this.el.ovDetEmpty.hidden = Boolean(det.running || (det.analytics?.totalObservations || 0) > 0);
+      this.el.ovDetEmpty.hidden = Boolean(det.running || (ovAn.totalDetections || 0) > 0 || (det.analytics?.totalObservations || 0) > 0);
     }
 
     if (this.el.camModelPill) {
@@ -887,21 +890,6 @@ export class DesktopDashboard {
         li.className = 'activity-row';
         li.textContent = `[${fmtTime(ev.timestamp)}] ${ev.summary} (${ev.inferenceMs}ms)`;
         this.el.detEvents.appendChild(li);
-      }
-    }
-
-    if (this.el.histSessionsList && this.el.histSessionsEmpty) {
-      const sessions = det.savedSessions || [];
-      this.el.histSessionsList.replaceChildren();
-      this.el.histSessionsEmpty.hidden = sessions.length > 0;
-      this.el.histSessionsList.hidden = sessions.length === 0;
-      for (const s of sessions.slice(0, 15)) {
-        const li = document.createElement('li');
-        li.className = 'activity-row';
-        const obs = s.summary?.totalObservations ?? 0;
-        const ppl = s.summary?.maxSimultaneousPeople ?? 0;
-        li.textContent = `${s.sessionId} · ${s.cameraSource} · ${s.status} · ${obs} obs (max ${ppl} people) · ${fmtTime(s.startTime)}`;
-        this.el.histSessionsList.appendChild(li);
       }
     }
 
@@ -992,8 +980,9 @@ export class DesktopDashboard {
       }
     }
 
-    // Populate filter dropdowns cleanly from actual saved records
+    // Populate filter dropdowns cleanly from actual saved sessions AND records
     const allRecs = face.savedRecords || [];
+    const allFaceSessions = face.savedSessions || [];
     const fillSelect = (sel, values, allLabel) => {
       if (!sel) return;
       const uniq = [...new Set(values.filter(Boolean))];
@@ -1014,9 +1003,21 @@ export class DesktopDashboard {
       }
       if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
     };
-    fillSelect(this.el.faceFilterSession, allRecs.map((r) => r.sessionId), 'All Sessions');
-    fillSelect(this.el.faceFilterDevice, allRecs.map((r) => r.deviceId), 'All Devices');
-    fillSelect(this.el.faceFilterCamera, allRecs.map((r) => r.cameraSource), 'All Cameras');
+    fillSelect(
+      this.el.faceFilterSession,
+      [...allFaceSessions.map((s) => s.sessionId), ...allRecs.map((r) => r.sessionId)],
+      'All Sessions'
+    );
+    fillSelect(
+      this.el.faceFilterDevice,
+      [...allFaceSessions.map((s) => s.deviceId), ...allRecs.map((r) => r.deviceId)],
+      'All Devices'
+    );
+    fillSelect(
+      this.el.faceFilterCamera,
+      [...allFaceSessions.map((s) => s.cameraSource), ...allRecs.map((r) => r.cameraSource)],
+      'All Cameras'
+    );
 
     if (this.el.faceSessionsList && this.el.faceSessionsEmpty) {
       const fSes = face.savedSessions || [];

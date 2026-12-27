@@ -145,12 +145,22 @@ export class MediaPipeFaceProvider {
   }
 
   async _resolveModelPath() {
-    if (typeof fetch === 'function' && typeof window !== 'undefined') {
+    // Only probe optional local ./assets/models/ override when explicitly enabled,
+    // avoiding browser HTTP 404 console errors on static GitHub Pages deployments.
+    if (typeof window !== 'undefined' && window.ARCANIS_LOCAL_MODELS === true && typeof fetch === 'function') {
       try {
         const res = await fetch(FACE_MODEL_INFO.localModelPath, { method: 'HEAD' });
         if (res && res.ok) return { isLocal: true, url: FACE_MODEL_INFO.localModelPath };
       } catch {
         // Fall back to official Google MediaPipe storage
+      }
+    }
+    if (typeof caches !== 'undefined' && typeof caches.match === 'function') {
+      try {
+        const cached = await caches.match(FACE_MODEL_INFO.modelUrl);
+        if (cached) return { isLocal: true, url: FACE_MODEL_INFO.modelUrl };
+      } catch {
+        // Ignore cache lookup failure
       }
     }
     return { isLocal: false, url: FACE_MODEL_INFO.modelUrl };

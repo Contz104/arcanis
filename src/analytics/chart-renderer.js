@@ -76,20 +76,21 @@ export function renderLineChart(canvas, seriesList, options = {}) {
   const plotW = Math.max(40, w - pad.left - pad.right);
   const plotH = Math.max(40, h - pad.top - pad.bottom);
 
-  let maxVal = 1;
+  let maxVal = 0;
   for (const s of validSeries) {
     for (const p of s.points) {
       if (Number(p.value) > maxVal) maxVal = Number(p.value);
     }
   }
-  const yMax = Math.max(1, Math.ceil(maxVal * 1.15));
+  const yMax = maxVal <= 2 ? Math.max(2, Math.ceil(maxVal)) : Math.ceil(maxVal * 1.15);
 
   ctx.save();
-  // Horizontal grid lines & Y-axis labels
+  // Horizontal grid lines & unique integer Y-axis labels (zero duplicates)
   ctx.font = '500 10px monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const gridSteps = 4;
+  const gridSteps = yMax <= 4 ? yMax : 4;
+  let lastTickText = null;
   for (let i = 0; i <= gridSteps; i++) {
     const frac = i / gridSteps;
     const y = pad.top + plotH * (1 - frac);
@@ -101,8 +102,12 @@ export function renderLineChart(canvas, seriesList, options = {}) {
     ctx.lineTo(pad.left + plotW, y);
     ctx.stroke();
 
-    ctx.fillStyle = PALETTE.muted;
-    ctx.fillText(String(val), pad.left - 6, y);
+    const tickText = String(val);
+    if (tickText !== lastTickText) {
+      ctx.fillStyle = PALETTE.muted;
+      ctx.fillText(tickText, pad.left - 6, y);
+      lastTickText = tickText;
+    }
   }
 
   // Legend top-left
@@ -157,15 +162,19 @@ export function renderLineChart(canvas, seriesList, options = {}) {
     }
   });
 
-  // X-axis sparse labels (start, middle, end)
+  // X-axis sparse deduplicated labels (start, middle, end)
   ctx.fillStyle = PALETTE.muted;
   ctx.font = '500 10px monospace';
   ctx.textBaseline = 'top';
   const indices = [...new Set([0, Math.floor((primaryPts.length - 1) / 2), primaryPts.length - 1])];
+  const seenXLabels = new Set();
   for (const i of indices) {
+    const lblText = String(primaryPts[i].label || '').slice(0, 10);
+    if (seenXLabels.has(lblText)) continue;
+    seenXLabels.add(lblText);
     const x = primaryPts.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (primaryPts.length - 1)) * plotW;
     ctx.textAlign = i === 0 ? 'left' : i === primaryPts.length - 1 ? 'right' : 'center';
-    ctx.fillText(String(primaryPts[i].label || '').slice(0, 10), x, pad.top + plotH + 8);
+    ctx.fillText(lblText, x, pad.top + plotH + 8);
   }
 
   ctx.restore();
@@ -224,11 +233,12 @@ export function renderBarChart(canvas, items, options = {}) {
       hitTargets.push({ x: pad.left + bw / 2, y: y + barH / 2, label: item.label, series: 'Count', value: item.value });
     });
   } else {
-    const pad = { top: 20, right: 16, bottom: 38, left: 38 };
+    const pad = { top: 28, right: 16, bottom: 38, left: 38 };
     const plotW = Math.max(40, w - pad.left - pad.right);
     const plotH = Math.max(40, h - pad.top - pad.bottom);
     const colW = plotW / list.length;
-    const barW = Math.max(12, Math.min(44, colW * 0.62));
+    const barW = Math.max(12, Math.min(48, colW * 0.55));
+    const maxChars = Math.max(12, Math.min(24, Math.floor((colW - 6) / 6.5)));
 
     // Baseline
     ctx.strokeStyle = PALETTE.axis;
@@ -250,12 +260,13 @@ export function renderBarChart(canvas, items, options = {}) {
       ctx.font = '600 10px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(String(item.value), x + barW / 2, y - 3);
+      ctx.fillText(String(item.value), x + barW / 2, y - 4);
 
       ctx.fillStyle = PALETTE.muted;
       ctx.font = '500 10px system-ui, -apple-system, sans-serif';
       ctx.textBaseline = 'top';
-      const lbl = String(item.label).length > 11 ? `${String(item.label).slice(0, 10)}…` : String(item.label);
+      const rawLbl = String(item.label);
+      const lbl = rawLbl.length > maxChars ? `${rawLbl.slice(0, maxChars - 1)}…` : rawLbl;
       ctx.fillText(lbl, x + barW / 2, pad.top + plotH + 8);
 
       hitTargets.push({ x: x + barW / 2, y: y + bh / 2, label: item.label, series: 'Count', value: item.value });

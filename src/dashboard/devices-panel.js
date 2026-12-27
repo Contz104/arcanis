@@ -72,10 +72,12 @@ export class DevicesPanelController {
       localNameInput: $('desk-dev-local-name'),
       btnRenameLocal: $('desk-dev-btn-rename'),
       qrCanvas: $('desk-pair-qr-canvas'),
+      qrPlaceholder: $('desk-pair-qr-placeholder'),
       qrCodeText: $('desk-pair-code-text'),
-      qrUrlText: $('desk-pair-url-text'),
+      qrUrlLink: $('desk-pair-url-link'),
       qrExpiry: $('desk-pair-expiry'),
       btnGenQr: $('desk-pair-btn-generate'),
+      btnCopyQr: $('desk-pair-btn-copy'),
       btnCancelQr: $('desk-pair-btn-cancel'),
       pairInput: $('desk-pair-input'),
       btnSubmitPair: $('desk-pair-btn-submit'),
@@ -86,6 +88,7 @@ export class DevicesPanelController {
       // M02 & M03 Transport, Signaling & Optional Streaming
       transportStatus: $('desk-sync-transport-status'),
       transportQuality: $('desk-sync-quality'),
+      syncFeedback: $('desk-sync-feedback'),
       wsUrlInput: $('desk-sync-ws-url'),
       btnConnectWs: $('desk-sync-btn-ws'),
       btnEnableLocal: $('desk-sync-btn-local'),
@@ -113,6 +116,7 @@ export class DevicesPanelController {
       aiArchList: $('desk-ai-arch-list'),
 
       // M04-D Optional Gemini Assistant (in Reports View)
+      aiForm: $('desk-ai-config-form'),
       aiEnabled: $('desk-ai-enabled'),
       aiProxyInput: $('desk-ai-proxy-url'),
       aiKeyInput: $('desk-ai-session-key'),
@@ -181,39 +185,54 @@ export class DevicesPanelController {
       if (ses && this.el.qrCanvas) {
         renderQRToCanvas(this.el.qrCanvas, ses.qrUrl, { pixelSize: 220 });
         this._lastQrUrl = ses.qrUrl;
+        this._setPairFeedback('Temporary QR code generated (valid 5 minutes).', false);
+      }
+    });
+
+    this.el.btnCopyQr?.addEventListener('click', async () => {
+      const url = this.deviceRegistry?.getActivePairingSession()?.qrUrl;
+      if (!url) return;
+      try {
+        await navigator.clipboard?.writeText(url);
+        this._setPairFeedback('Pairing link copied to clipboard.', false);
+      } catch {
+        this._setPairFeedback('Could not copy automatically — select the link above.', true);
       }
     });
 
     this.el.btnCancelQr?.addEventListener('click', () => {
       this.deviceRegistry?.cancelPairingSession();
+      this._lastQrUrl = '';
+      this._setPairFeedback('Pairing session cancelled.', false);
     });
 
     this.el.btnSubmitPair?.addEventListener('click', () => {
       const raw = this.el.pairInput?.value || '';
       const res = this.deviceRegistry?.parsePairingInput(raw);
       if (!res?.ok) {
-        this._setPairFeedback(res?.error || 'Invalid pairing input.');
+        this._setPairFeedback(res?.error || 'Invalid pairing input.', true);
         return;
       }
-      this._setPairFeedback('');
+      this._setPairFeedback('', false);
       this._promptConfirmPairing(res.request);
     });
 
-    // Transport Controls
+    // Transport Controls (messages go cleanly into Card 2 syncFeedback box!)
     this.el.btnEnableLocal?.addEventListener('click', () => {
       const res = this.peerTransport?.enableLocalChannel();
-      this._setPairFeedback(res?.ok ? 'Local same-browser BroadcastChannel enabled.' : res?.error || '');
+      this._setSyncFeedback(res?.ok ? 'Local same-browser BroadcastChannel enabled.' : res?.error || '', !res?.ok);
     });
 
     this.el.btnConnectWs?.addEventListener('click', () => {
       const url = this.el.wsUrlInput?.value?.trim() || '';
       const token = this.deviceRegistry?.getActivePairingSession()?.token || '';
       const res = this.peerTransport?.connectWebSocketSignaling(url, token);
-      this._setPairFeedback(res?.ok ? 'Connecting to WebSocket signaling adapter…' : res?.error || '');
+      this._setSyncFeedback(res?.ok ? 'Connecting to WebSocket signaling adapter…' : res?.error || '', !res?.ok);
     });
 
     this.el.btnDisconnectTransport?.addEventListener('click', () => {
       this.peerTransport?.disconnectAll('user');
+      this._setSyncFeedback('Peer transport disconnected.', false);
     });
 
     // Serverless Manual WebRTC SDP Handshake
@@ -221,10 +240,10 @@ export class DevicesPanelController {
       const includeLocalCamera = Boolean(this.el.rtcStreamOptIn?.checked);
       const res = await this.peerTransport?.createManualWebRTCOffer({ includeLocalCamera });
       if (!res?.ok) {
-        this._setPairFeedback(res?.error || 'Failed to create WebRTC offer.');
+        this._setSyncFeedback(res?.error || 'Failed to create WebRTC offer.', true);
       } else if (this.el.sdpOfferOut) {
         this.el.sdpOfferOut.value = res.offerJson;
-        this._setPairFeedback('SDP Offer created. Paste it on the second device to generate an Answer.');
+        this._setSyncFeedback('SDP Offer created. Paste it on the second device to generate an Answer.', false);
       }
     });
 
@@ -233,17 +252,17 @@ export class DevicesPanelController {
       const includeLocalCamera = Boolean(this.el.rtcStreamOptIn?.checked);
       const res = await this.peerTransport?.acceptManualOfferAndCreateAnswer(offerText, { includeLocalCamera });
       if (!res?.ok) {
-        this._setPairFeedback(res?.error || 'Failed to accept WebRTC offer.');
+        this._setSyncFeedback(res?.error || 'Failed to accept WebRTC offer.', true);
       } else if (this.el.sdpOfferOut) {
         this.el.sdpOfferOut.value = res.answerJson;
-        this._setPairFeedback('SDP Answer generated. Paste it back on the Offerer device and press Apply Answer.');
+        this._setSyncFeedback('SDP Answer generated. Paste it back on the Offerer device and press Apply Answer.', false);
       }
     });
 
     this.el.btnApplyAnswer?.addEventListener('click', async () => {
       const answerText = this.el.sdpAnswerIn?.value?.trim() || '';
       const res = await this.peerTransport?.applyManualWebRTCAnswer(answerText);
-      this._setPairFeedback(res?.ok ? 'Remote SDP Answer applied — establishing P2P connection…' : res?.error || '');
+      this._setSyncFeedback(res?.ok ? 'Remote SDP Answer applied — establishing P2P connection…' : res?.error || '', !res?.ok);
     });
 
     // Explicit Opt-In Live Camera Streaming Controls
@@ -254,7 +273,7 @@ export class DevicesPanelController {
         confirmLabel: 'Start Streaming',
         onConfirm: () => {
           const res = this.peerTransport?.startOutgoingStream({ consentGiven: true });
-          if (!res?.ok) this._setPairFeedback(res?.error || 'Cannot start live stream.');
+          if (!res?.ok) this._setSyncFeedback(res?.error || 'Cannot start live stream.', true);
         },
       });
     };
@@ -268,7 +287,7 @@ export class DevicesPanelController {
     // Offline Sync Queue Controls
     this.el.btnSyncNow?.addEventListener('click', async () => {
       const res = await this.syncManager?.flushQueue();
-      this._setPairFeedback(res?.ok ? `Synchronized ${res.flushed} record(s).` : res?.error || 'Sync waiting for peer connection.');
+      this._setSyncFeedback(res?.ok ? `Synchronized ${res.flushed} record(s).` : res?.error || 'Sync waiting for peer connection.', !res?.ok);
     });
 
     this.el.btnClearQueue?.addEventListener('click', () => {
@@ -282,6 +301,7 @@ export class DevicesPanelController {
     });
 
     // Optional Gemini AI Assistant Controls
+    this.el.aiForm?.addEventListener('submit', (e) => e.preventDefault());
     this.el.aiBtnSaveCfg?.addEventListener('click', () => {
       this.geminiAssistant?.updateConfig({
         enabled: Boolean(this.el.aiEnabled?.checked),
@@ -311,10 +331,18 @@ export class DevicesPanelController {
     });
   }
 
-  _setPairFeedback(msg) {
+  _setPairFeedback(msg, isError = false) {
     if (!this.el.pairFeedback) return;
     this.el.pairFeedback.hidden = !msg;
+    this.el.pairFeedback.className = isError ? 'cam-error-box' : 'cam-info-box';
     this.el.pairFeedback.textContent = msg || '';
+  }
+
+  _setSyncFeedback(msg, isError = false) {
+    if (!this.el.syncFeedback) return;
+    this.el.syncFeedback.hidden = !msg;
+    this.el.syncFeedback.className = isError ? 'cam-error-box' : 'cam-info-box';
+    this.el.syncFeedback.textContent = msg || '';
   }
 
   _promptConfirmPairing(request) {
@@ -398,13 +426,21 @@ export class DevicesPanelController {
 
     // Active QR pairing session
     const ses = sync.activePairingSession;
+    const hasQr = Boolean(ses);
+    if (this.el.qrCanvas) this.el.qrCanvas.hidden = !hasQr;
+    if (this.el.qrPlaceholder) this.el.qrPlaceholder.hidden = hasQr;
+    if (this.el.btnCopyQr) this.el.btnCopyQr.disabled = !hasQr;
     if (ses && this.el.qrCanvas && ses.qrUrl !== this._lastQrUrl) {
       renderQRToCanvas(this.el.qrCanvas, ses.qrUrl, { pixelSize: 220 });
       this._lastQrUrl = ses.qrUrl;
     }
     if (this.el.qrCodeText) this.el.qrCodeText.textContent = ses ? ses.code : 'Not Generated';
-    if (this.el.qrUrlText) this.el.qrUrlText.textContent = ses ? ses.qrUrl : 'Press "Generate QR Code" to create a 5-minute temporary link.';
-    if (this.el.qrExpiry) this.el.qrExpiry.textContent = ses ? `Expires ${fmtTime(ses.expiresAtIso)}` : '—';
+    if (this.el.qrUrlLink) {
+      this.el.qrUrlLink.hidden = !hasQr;
+      this.el.qrUrlLink.href = ses ? ses.qrUrl : '#';
+      this.el.qrUrlLink.textContent = ses ? ses.qrUrl : '';
+    }
+    if (this.el.qrExpiry) this.el.qrExpiry.textContent = ses ? `Expires ${fmtTime(ses.expiresAtIso)}` : 'Press "Generate QR Code" to create a 5-minute temporary link.';
 
     // Dual-camera remote stream visibility
     const receivingStream = Boolean(sync.incomingStreamActive);

@@ -4,6 +4,18 @@ All notable changes to **ARCANIS — The Arcane Vision Engine** by **Starless St
 
 ---
 
+## [1.0.1] — Live Browser QA Polish & Bug Fixes (2026-12-27)
+### Fixed
+- **Overview KPIs:** `Total People` and `Total Animals` now reflect unified historical + live totals (`analytics.overview`) instead of staying `0` when idle.
+- **History Session Duplicates:** Removed legacy Phase 02 duplicate session list so each recorded session appears once cleanly.
+- **Single-Session Assistant Scope:** `buildMinimizedAnalyticsContext()` now aggregates counts strictly within the selected session instead of mixing global totals.
+- **Disconnect Status Sync:** `PeerTransportManager.disconnectAll()` now resets `sync.status` to `Disconnected` immediately across Desktop and Mobile views.
+- **Zero 404 Console Errors on Model Load:** MediaPipe providers now check `arcanis-models-v1` offline Cache API directly and skip blind local `HEAD ./assets/models/` probes unless explicitly opted-in via `window.ARCANIS_LOCAL_MODELS = true`.
+- **DOM Form Warning & Alignment:** Wrapped Gemini settings in `<form id="desk-ai-config-form">` and aligned the enable checkbox cleanly inline with its label.
+- **Devices & QR UX:** Split transport feedback into a dedicated info/error banner inside the Transport card, hid empty QR canvases until generated, added clickable pairing links + `Copy Link` buttons on both Desktop and Mobile, and displayed code/expiry metadata on Mobile.
+- **Analytics Charts Axes:** Eliminated duplicate integer Y-axis ticks and duplicate X-axis timestamps on sparse/zero-value line charts, added top headroom, and widened vertical bar labels so `"Desktop Camera"` renders untruncated.
+- **Navigation Polish:** Reset vertical scroll to top when switching views or Desktop ↔ Smartphone modes, disabled `Switch Camera` while camera is idle, merged Facial Features session filter options from both `savedSessions` and `savedRecords`, and removed internal build-phase tags from UI eyebrows and Module Registry descriptions.
+
 ## [1.0.0] — Phase 07: Final Integration & Release (2026-12-27)
 ### Added
 - `requestAnimationFrame` overlay coalescing in `src/core/app.js` combining Object, Tracking, and Facial Canvas 2D layers into a single paint pass per frame.

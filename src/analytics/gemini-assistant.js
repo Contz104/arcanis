@@ -59,9 +59,34 @@ export function buildMinimizedAnalyticsContext(analyticsEngine, sessionId = 'all
   const sessions = analyticsEngine.getSessionSummaries();
   const selected = sessionId !== 'all' ? sessions.find((s) => s.sessionId === sessionId) : null;
 
-  const payload = {
-    scope: sessionId === 'all' ? 'All Stored Sessions' : `Session ${sanitizeText(sessionId, 48)}`,
-    aggregatedTotals: {
+  let aggregatedTotals;
+  if (sessionId !== 'all') {
+    const { filteredRecords } = analyticsEngine.queryHistory({ sessionId, pageSize: 100 });
+    const countGroup = (grp) => filteredRecords.filter((r) => r.group === grp).length;
+    const people = countGroup('people');
+    const animals = countGroup('animals');
+    const vehicles = countGroup('vehicles');
+    const facesObserved = countGroup('faces');
+    const generalObjects = Math.max(0, filteredRecords.length - people - animals - vehicles - facesObserved);
+    const totalDetections = selected?.totalDetections && selected.totalDetections >= filteredRecords.length
+      ? filteredRecords.length
+      : filteredRecords.length;
+
+    aggregatedTotals = {
+      totalDetections,
+      activeDetections: 0,
+      people,
+      animals,
+      vehicles,
+      generalObjects,
+      facesObserved,
+      activeTracked: selected?.trackingSummary?.totalTracks ?? 0,
+      movingObjects: selected?.trackingSummary?.movingTracks ?? 0,
+      stationaryObjects: selected?.trackingSummary?.stationaryTracks ?? 0,
+      predictionsAvailable: 0,
+    };
+  } else {
+    aggregatedTotals = {
       totalDetections: ov.totalDetections,
       activeDetections: ov.activeDetections,
       people: ov.totalPeople,
@@ -73,13 +98,18 @@ export function buildMinimizedAnalyticsContext(analyticsEngine, sessionId = 'all
       movingObjects: ov.movingObjects,
       stationaryObjects: ov.stationaryObjects,
       predictionsAvailable: ov.predictionsAvailable,
-    },
+    };
+  }
+
+  const payload = {
+    scope: sessionId === 'all' ? 'All Stored Sessions' : `Session ${sanitizeText(sessionId, 48)}`,
+    aggregatedTotals,
     topCategories: (ds.categoryDistribution || []).slice(0, 8),
     sourceComparison: ds.sourceComparison || [],
     confidenceDistribution: ds.confidenceOverview || [],
     observableFacialCues: (ds.facialCueActivity || []).slice(0, 8),
-    movementDirections: ov.movementDirections || {},
-    sessionCount: sessions.length,
+    movementDirections: sessionId !== 'all' ? { ...(selected?.movementSummary || {}) } : (ov.movementDirections || {}),
+    sessionCount: sessionId !== 'all' ? (selected ? 1 : 0) : sessions.length,
     selectedSessionDurationSec: selected ? selected.durationSec : null,
     privacyNotice: 'Aggregated non-biometric statistics only. Zero images, landmarks, or personal identities included.',
   };

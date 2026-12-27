@@ -151,7 +151,10 @@ export class SmartphoneUI {
       devSyncStatus: $('mob-dev-sync-status'),
       devPendingCount: $('mob-dev-pending'),
       devQrCanvas: $('mob-pair-qr-canvas'),
+      devQrCode: $('mob-pair-code-text'),
+      devQrExpiry: $('mob-pair-expiry'),
       devBtnGenQr: $('mob-pair-btn-generate'),
+      devBtnCopyQr: $('mob-pair-btn-copy'),
       devPairInput: $('mob-pair-input'),
       devBtnPairSubmit: $('mob-pair-btn-submit'),
       devBtnLocalSync: $('mob-sync-btn-local'),
@@ -204,6 +207,9 @@ export class SmartphoneUI {
   navigate(viewId) {
     if (!MOBILE_NAV_ITEMS.some((i) => i.id === viewId)) return;
     this.stateStore.updateSlice('ui', { mobileView: viewId });
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0);
+    }
     this.eventBus.emit(EVENTS.NAV_CHANGED, { layout: 'smartphone', view: viewId });
   }
 
@@ -315,6 +321,20 @@ export class SmartphoneUI {
       if (ses && this.el.devQrCanvas) {
         renderQRToCanvas(this.el.devQrCanvas, ses.qrUrl, { pixelSize: 200 });
         this._lastMobQrUrl = ses.qrUrl;
+      }
+    });
+    this.el.devBtnCopyQr?.addEventListener('click', async () => {
+      const url = this.deviceRegistry?.getActivePairingSession()?.qrUrl;
+      if (!url) return;
+      try {
+        await navigator.clipboard?.writeText(url);
+        if (this.el.devFeedback) {
+          this.el.devFeedback.hidden = false;
+          this.el.devFeedback.className = 'cam-info-box';
+          this.el.devFeedback.textContent = 'Pairing link copied to clipboard.';
+        }
+      } catch {
+        // Ignore clipboard failure
       }
     });
     this.el.devBtnPairSubmit?.addEventListener('click', () => {
@@ -546,9 +566,14 @@ export class SmartphoneUI {
     }
     if (this.el.devSyncStatus) this.el.devSyncStatus.textContent = `${sync.status || 'Disconnected'} · ${sync.transportMode || 'disconnected'}`;
     if (this.el.devPendingCount) this.el.devPendingCount.textContent = `${sync.pendingQueueCount ?? 0} pending · ${sync.syncedCount ?? 0} synced`;
-    if (sync.activePairingSession && this.el.devQrCanvas && sync.activePairingSession.qrUrl !== this._lastMobQrUrl) {
-      renderQRToCanvas(this.el.devQrCanvas, sync.activePairingSession.qrUrl, { pixelSize: 200 });
-      this._lastMobQrUrl = sync.activePairingSession.qrUrl;
+    const mobSes = sync.activePairingSession;
+    if (this.el.devQrCanvas) this.el.devQrCanvas.hidden = !mobSes;
+    if (this.el.devBtnCopyQr) this.el.devBtnCopyQr.disabled = !mobSes;
+    if (this.el.devQrCode) this.el.devQrCode.textContent = mobSes ? `Code: ${mobSes.code}` : 'No active QR session';
+    if (this.el.devQrExpiry) this.el.devQrExpiry.textContent = mobSes ? `Expires ${fmtTime(mobSes.expiresAtIso)}` : 'Tap Generate QR Code to pair with Desktop.';
+    if (mobSes && this.el.devQrCanvas && mobSes.qrUrl !== this._lastMobQrUrl) {
+      renderQRToCanvas(this.el.devQrCanvas, mobSes.qrUrl, { pixelSize: 200 });
+      this._lastMobQrUrl = mobSes.qrUrl;
     }
     const canMobStream = Boolean(state.camera?.active && sync.transportMode?.startsWith('webrtc') && !sync.outgoingStreamActive);
     if (this.el.devBtnStreamStart) this.el.devBtnStreamStart.disabled = !canMobStream;

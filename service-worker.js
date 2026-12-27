@@ -7,7 +7,7 @@
  * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v1.0.0-release';
+const CACHE_VERSION = 'v1.0.1-release';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const MODEL_CACHE = 'arcanis-models-v1';

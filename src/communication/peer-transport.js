@@ -377,6 +377,7 @@ export class PeerTransportManager {
     if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
     this._mode = 'disconnected';
     this._quality = { state: 'Disconnected', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+    this.stateStore.updateSlice('sync', { status: SYNC_STATES.DISCONNECTED });
     this._publishTransportState();
   }
 
@@ -536,14 +537,21 @@ export class PeerTransportManager {
 
   _publishTransportState() {
     const syncSlice = this.stateStore.getSlice('sync') || {};
+    const connected = this.isConnected();
+    const nextStatus = connected
+      ? SYNC_STATES.CONNECTED
+      : syncSlice.status === SYNC_STATES.PAIRING
+        ? SYNC_STATES.PAIRING
+        : SYNC_STATES.DISCONNECTED;
+
     this.stateStore.updateSlice('sync', {
       transportMode: this._mode,
-      transportConnected: this.isConnected(),
+      transportConnected: connected,
       signalingUrl: this._signalingUrl,
       outgoingStreamActive: this._outgoingStreamActive,
       incomingStreamActive: Boolean(this._remoteStream),
       connectionQuality: { ...this._quality },
-      status: this.isConnected() ? SYNC_STATES.CONNECTED : syncSlice.status || SYNC_STATES.DISCONNECTED,
+      status: nextStatus,
     });
 
     const cam = this.stateStore.getSlice('camera');
@@ -554,9 +562,9 @@ export class PeerTransportManager {
           streamActive: Boolean(this._remoteStream),
           status: this._remoteStream
             ? 'Streaming Live'
-            : this.isConnected()
+            : connected
               ? SYNC_STATES.CONNECTED
-              : cam.smartphoneRemote.status,
+              : SYNC_STATES.DISCONNECTED,
         },
       });
     }

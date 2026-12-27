@@ -140,7 +140,9 @@ export class MediaPipeObjectProvider {
   }
 
   async _resolveModelPath() {
-    if (typeof fetch === 'function' && typeof window !== 'undefined') {
+    // Only probe optional local ./assets/models/ override when explicitly enabled,
+    // avoiding browser HTTP 404 console errors on static GitHub Pages deployments.
+    if (typeof window !== 'undefined' && window.ARCANIS_LOCAL_MODELS === true && typeof fetch === 'function') {
       try {
         const res = await fetch(DETECTION_MODEL_INFO.localModelPath, { method: 'HEAD' });
         if (res && res.ok) {
@@ -148,6 +150,15 @@ export class MediaPipeObjectProvider {
         }
       } catch {
         // Fall through to official Google MediaPipe CDN
+      }
+    }
+    // Check if already cached offline in arcanis-models-v1 Cache API
+    if (typeof caches !== 'undefined' && typeof caches.match === 'function') {
+      try {
+        const cached = await caches.match(DETECTION_MODEL_INFO.modelUrl);
+        if (cached) return { isLocal: true, url: DETECTION_MODEL_INFO.modelUrl };
+      } catch {
+        // Ignore cache lookup failure
       }
     }
     return { isLocal: false, url: DETECTION_MODEL_INFO.modelUrl };

@@ -18,7 +18,7 @@ export const MODULE_CONTRACT = Object.freeze({
   milestone: 'P01-M05',
   status: MODULE_STATUS.NOT_INITIALIZED,
   implemented: true,
-  description: 'IndexedDB (7 stores with indexes & versioning) + LocalStorage lightweight settings + quota diagnostics.',
+  description: 'IndexedDB (9 stores with indexes & versioning) + LocalStorage lightweight settings + quota diagnostics.',
   dependencies: ['core-app'],
 });
 

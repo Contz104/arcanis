@@ -53,8 +53,8 @@ async function listJsFiles(dir) {
   return out;
 }
 
-test('1. Release & PWA Integrity: v1.0.0, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
-  assert.equal(APP_INFO.VERSION, '1.0.0');
+test('1. Release & PWA Integrity: v1.0.1, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
+  assert.equal(APP_INFO.VERSION, '1.0.1');
   assert.equal(ROADMAP_PHASES.length, 7);
   for (const phase of ROADMAP_PHASES) {
     for (const ms of phase.milestones) {
@@ -112,9 +112,9 @@ test('1. Release & PWA Integrity: v1.0.0, all 7 phases READY, 12 docs, valid man
     }
   }
 
-  // Verify Service Worker v1.0.0-release & 72/72 static precached assets return HTTP 200
+  // Verify Service Worker v1.0.1-release & 72/72 static precached assets return HTTP 200
   const swText = await fs.readFile(path.join(ROOT, 'service-worker.js'), 'utf8');
-  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.0-release'/);
+  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.1-release'/);
   assert.match(swText, /MODEL_CACHE\s*=\s*'arcanis-models-v1'/);
   const block = swText.match(/const STATIC_ASSETS = \[([\s\S]*?)\];/);
   assert.ok(block);
@@ -316,12 +316,25 @@ test('4. Full End-to-End 7-Phase Integration: all 25 modules operating together 
     assert.ok(JSON.parse(exportReportToJSON(report, hist.filteredRecords)).records.length >= 2);
     assert.ok(buildPrintableReportHTML(report).includes('Data Limitations'));
 
-    // Verify Phase 06 QR Pairing + Offline Sync + Gemini Local Fallback
+    // Verify Phase 06 QR Pairing + Offline Sync + Gemini Local Fallback + Disconnect status fix
     const pairSes = app.deviceRegistry.createPairingSession();
     assert.match(pairSes.qrUrl, /\?pair=/);
+    app.peerTransport.disconnectAll('test');
+    assert.equal(app.stateStore.getSlice('sync').status, 'Disconnected');
     const aiFallback = await app.geminiAssistant.ask('Summarize current detections');
     assert.equal(aiFallback.ok, true);
     assert.equal(aiFallback.source, 'local-fallback');
+
+    // Verify single-session Gemini scope does NOT leak global totals across multiple sessions
+    await app.storageManager.put(DB_CONFIG.STORES.DETECTION_RECORDS, {
+      recordId: 'OTHER-SES-1', sessionId: 'SES-OTHER', deviceId: 'desk', cameraSource: 'Desktop Webcam',
+      category: 'car', confidence: 0.9, boundingBox: { x: 0, y: 0, width: 0.1, height: 0.1 }, timestamp: new Date().toISOString(),
+    });
+    await app.analyticsEngine.refreshFromStorage();
+    const scopedRes = await app.geminiAssistant.ask('Summarize session', { sessionId: 'SES-OTHER' });
+    assert.equal(scopedRes.minimizedContext.aggregatedTotals.totalDetections, 1);
+    assert.equal(scopedRes.minimizedContext.aggregatedTotals.vehicles, 1);
+    assert.equal(scopedRes.minimizedContext.aggregatedTotals.people, 0);
 
     // Stop camera & confirm zero leaked tracks
     app.cameraManager.stopCamera('release-test');
