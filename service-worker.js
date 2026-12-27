@@ -7,7 +7,7 @@
  * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v2-p4-final';
+const CACHE_VERSION = 'v2-p4-fix1';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -149,6 +149,29 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (!CACHEABLE_EXT.test(url.pathname)) return;
+  const isCodeAsset = /\.(html|css|js|json)$/i.test(url.pathname);
+
+  // Network-First for HTML/CSS/JS/JSON so updates apply immediately when online,
+  // with full offline cache fallback; Cache-First for immutable icons/media/fonts.
+  if (isCodeAsset) {
+    event.respondWith(
+      (async () => {
+        try {
+          const net = await fetch(req, { cache: 'no-cache' });
+          if (net && net.ok && net.type === 'basic') {
+            const cache = await caches.open(STATIC_CACHE);
+            void cache.put(req, net.clone());
+          }
+          return net;
+        } catch {
+          const cached = await caches.match(req);
+          return cached || new Response('', { status: 504 });
+        }
+      })()
+    );
+    return;
+  }
+
   event.respondWith(
     (async () => {
       const cached = await caches.match(req);

@@ -695,8 +695,14 @@ export class DesktopDashboard {
 
     // Live Cameras — Desktop
     const cam = state.camera;
-    if (this.el.camEmpty) this.el.camEmpty.hidden = cam.active;
-    if (this.el.camLiveBadge) this.el.camLiveBadge.hidden = !cam.active;
+    if (this.el.camEmpty) {
+      this.el.camEmpty.hidden = cam.active;
+      this.el.camEmpty.style.display = cam.active ? 'none' : '';
+    }
+    if (this.el.camLiveBadge) {
+      this.el.camLiveBadge.hidden = !cam.active;
+      this.el.camLiveBadge.style.display = cam.active ? '' : 'none';
+    }
     if (this.el.camVideo) {
       const shouldMirror = cam.facingMode === 'user' && state.config.mirrorFrontCamera;
       this.el.camVideo.classList.toggle('is-mirrored', shouldMirror);

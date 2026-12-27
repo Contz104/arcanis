@@ -12,7 +12,11 @@
 .mobile-shell[hidden],
 .desk-view[hidden],
 .mob-view[hidden],
-.modal-backdrop[hidden] {
+.modal-backdrop[hidden],
+.cam-empty[hidden],
+.cam-live-badge[hidden],
+.cam-error-box[hidden],
+.pill[hidden] {
   display: none !important;
 }
 

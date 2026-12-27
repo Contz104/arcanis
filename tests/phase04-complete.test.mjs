@@ -110,7 +110,7 @@ test('1. Static integrity: v2.3.0-p4, [hidden] CSS fix, DOM IDs, and 100% SW pre
 
   // Verify Service Worker cache version & every precached asset returns HTTP 200
   const swText = await fs.readFile(path.join(ROOT, 'service-worker.js'), 'utf8');
-  assert.match(swText, /CACHE_VERSION\s*=\s*'v2-p4-final'/);
+  assert.match(swText, /CACHE_VERSION\s*=\s*'v2-p4-fix1'/);
   const assetMatches = [...swText.matchAll(/'(\.\/[^']*)'/g)].map((m) => m[1]);
   assert.ok(assetMatches.length >= 60, `Expected >= 60 SW assets, found ${assetMatches.length}`);
 

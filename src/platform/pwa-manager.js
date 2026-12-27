@@ -78,7 +78,17 @@ export class PWAManager {
     }
 
     try {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener?.('controllerchange', () => {
+        if (hadController && !reloadedForUpdate && typeof window !== 'undefined' && window.location) {
+          reloadedForUpdate = true;
+          window.location.reload();
+        }
+      });
+
       const reg = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+      void reg.update?.().catch(() => {});
       const active = Boolean(reg.active);
       const status = active ? 'active' : reg.installing ? 'installing' : 'registered';
       this.stateStore.updateSlice('pwa', { swStatus: status, offlineReady: active });
