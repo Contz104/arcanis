@@ -53,8 +53,8 @@ async function listJsFiles(dir) {
   return out;
 }
 
-test('1. Release & PWA Integrity: v1.0.3, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
-  assert.equal(APP_INFO.VERSION, '1.0.3');
+test('1. Release & PWA Integrity: v1.0.4, all 7 phases READY, 12 docs, valid manifest/icons, 72/72 SW HTTP 200', async () => {
+  assert.equal(APP_INFO.VERSION, '1.0.4');
   assert.equal(ROADMAP_PHASES.length, 7);
   for (const phase of ROADMAP_PHASES) {
     for (const ms of phase.milestones) {
@@ -112,9 +112,9 @@ test('1. Release & PWA Integrity: v1.0.3, all 7 phases READY, 12 docs, valid man
     }
   }
 
-  // Verify Service Worker v1.0.3-release & 72/72 static precached assets return HTTP 200
+  // Verify Service Worker v1.0.4-release & 72/72 static precached assets return HTTP 200
   const swText = await fs.readFile(path.join(ROOT, 'service-worker.js'), 'utf8');
-  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.3-release'/);
+  assert.match(swText, /CACHE_VERSION\s*=\s*'v1\.0\.4-release'/);
   assert.match(swText, /MODEL_CACHE\s*=\s*'arcanis-models-v1'/);
   const block = swText.match(/const STATIC_ASSETS = \[([\s\S]*?)\];/);
   assert.ok(block);

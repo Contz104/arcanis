@@ -34,6 +34,8 @@ export const MODULE_CONTRACT = Object.freeze({
 
 const DEFAULT_ICE_SERVERS = Object.freeze([
   { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
 ]);
 
 export class PeerTransportManager {
@@ -91,6 +93,12 @@ export class PeerTransportManager {
     this._remoteStream = null;
     /** @type {HTMLVideoElement | null} */
     this._remoteVideoEl = null;
+    /** @type {HTMLCanvasElement | null} */
+    this._remoteCanvasEl = null;
+    this._remoteCanvasActive = false;
+    this._frameStreamTimer = null;
+    this._frameCanvas = null;
+    this._heartbeatTimer = null;
     this._quality = { state: 'Idle', rttMs: null, bitrateKbps: null, lastCheckedAt: null };
     this._statsTimer = null;
     /** @type {Set<(msg: object) => void>} */
@@ -129,8 +137,9 @@ export class PeerTransportManager {
     return () => this._messageHandlers.delete(handler);
   }
 
-  attachRemoteVideoElement(videoEl) {
+  attachRemoteVideoElement(videoEl, canvasEl = null) {
     this._remoteVideoEl = videoEl || null;
+    if (canvasEl !== undefined && canvasEl !== null) this._remoteCanvasEl = canvasEl;
     if (this._remoteVideoEl && this._remoteStream) {
       this._remoteVideoEl.srcObject = this._remoteStream;
       if (typeof this._remoteVideoEl.play === 'function') {
@@ -153,7 +162,7 @@ export class PeerTransportManager {
       connected: this.isConnected(),
       signalingUrl: this._signalingUrl,
       outgoingStreamActive: this._outgoingStreamActive,
-      incomingStreamActive: Boolean(this._remoteStream),
+      incomingStreamActive: Boolean(this._remoteStream || this._remoteCanvasActive),
       quality: { ...this._quality },
     };
   }
@@ -339,6 +348,7 @@ export class PeerTransportManager {
 
     conn.on('open', () => {
       this._quality = { state: 'Connected (WebRTC P2P)', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+      this._startHeartbeat(conn);
       this._publishTransportState();
       if (typeof onOpenCallback === 'function') onOpenCallback();
     });
@@ -346,6 +356,20 @@ export class PeerTransportManager {
     conn.on('data', (raw) => {
       try {
         const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (msg?.type === 'ARCANIS_PING') {
+          if (conn.open) conn.send(JSON.stringify({ type: 'ARCANIS_PONG', t: msg.t }));
+          return;
+        }
+        if (msg?.type === 'ARCANIS_PONG' && Number.isFinite(Number(msg.t))) {
+          const rttMs = Math.max(1, Math.round(Date.now() - Number(msg.t)));
+          this._quality = { state: 'Connected (WebRTC P2P)', rttMs, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
+          this._publishTransportState();
+          return;
+        }
+        if (msg?.type === 'ARCANIS_STREAM_FRAME' && typeof msg.dataUrl === 'string' && msg.dataUrl.startsWith('data:image/jpeg;base64,')) {
+          this._renderIncomingFrameDataUrl(msg.dataUrl);
+          return;
+        }
         if (msg?.type === 'ARCANIS_PAIR_ACCEPT' && expectedToken) {
           void (async () => {
             const res = await this.deviceRegistry.acceptRemotePeerHandshake(msg.device, msg.token);
@@ -378,8 +402,10 @@ export class PeerTransportManager {
     });
 
     conn.on('close', () => {
+      this._stopHeartbeat();
       this._peerConn = null;
       this._remoteStream = null;
+      this._remoteCanvasActive = false;
       if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
       this._quality = { state: 'Disconnected', rttMs: null, bitrateKbps: null, lastCheckedAt: new Date().toISOString() };
       this._publishTransportState();
@@ -391,7 +417,95 @@ export class PeerTransportManager {
     });
   }
 
+  _startHeartbeat(conn) {
+    this._stopHeartbeat();
+    this._heartbeatTimer = setInterval(() => {
+      if (conn && conn.open) {
+        try {
+          conn.send(JSON.stringify({ type: 'ARCANIS_PING', t: Date.now() }));
+        } catch {}
+      }
+    }, 8000);
+    if (typeof this._heartbeatTimer.unref === 'function') this._heartbeatTimer.unref();
+  }
+
+  _stopHeartbeat() {
+    if (this._heartbeatTimer) {
+      clearInterval(this._heartbeatTimer);
+      this._heartbeatTimer = null;
+    }
+  }
+
+  _startDataChannelFrameRelay() {
+    this._stopDataChannelFrameRelay();
+    if (typeof document === 'undefined') return;
+    if (!this._frameCanvas) this._frameCanvas = document.createElement('canvas');
+
+    this._frameStreamTimer = setInterval(() => {
+      if (!this._outgoingStreamActive || !this._peerConn?.open) return;
+      const video = this.cameraManager?._videoEl;
+      if (!video || !video.videoWidth || !video.videoHeight) return;
+
+      const targetW = 420;
+      const targetH = Math.max(180, Math.round((video.videoHeight / video.videoWidth) * targetW));
+      if (this._frameCanvas.width !== targetW || this._frameCanvas.height !== targetH) {
+        this._frameCanvas.width = targetW;
+        this._frameCanvas.height = targetH;
+      }
+      const ctx = this._frameCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+
+      // Composite local detection/tracking overlay if visible on sender canvas
+      const overlay = document.getElementById('mob-cam-overlay') || document.getElementById('desk-cam-overlay');
+      if (overlay && overlay.width > 0 && overlay.height > 0) {
+        try {
+          ctx.drawImage(overlay, 0, 0, targetW, targetH);
+        } catch {}
+      }
+
+      try {
+        const dataUrl = this._frameCanvas.toDataURL('image/jpeg', 0.55);
+        // Guard against backpressure on slow mobile connections
+        const buffered = this._peerConn.dataChannel?.bufferedAmount || 0;
+        if (buffered < 256 * 1024) {
+          this._peerConn.send(JSON.stringify({ type: 'ARCANIS_STREAM_FRAME', dataUrl, ts: Date.now() }));
+        }
+      } catch {}
+    }, 160); // ~6 FPS crisp low-bandwidth live stream over encrypted P2P DataChannel
+    if (typeof this._frameStreamTimer.unref === 'function') this._frameStreamTimer.unref();
+  }
+
+  _stopDataChannelFrameRelay() {
+    if (this._frameStreamTimer) {
+      clearInterval(this._frameStreamTimer);
+      this._frameStreamTimer = null;
+    }
+  }
+
+  _renderIncomingFrameDataUrl(dataUrl) {
+    if (!this._remoteCanvasActive) {
+      this._remoteCanvasActive = true;
+      this._publishTransportState();
+    }
+    if (!this._remoteCanvasEl || typeof Image === 'undefined') return;
+    const img = new Image();
+    img.onload = () => {
+      const c = this._remoteCanvasEl;
+      if (!c) return;
+      if (c.width !== img.width || c.height !== img.height) {
+        c.width = img.width;
+        c.height = img.height;
+      }
+      const ctx = c.getContext('2d');
+      if (ctx) ctx.drawImage(img, 0, 0, c.width, c.height);
+    };
+    img.src = dataUrl;
+  }
+
   _closePeerJs() {
+    this._stopHeartbeat();
+    this._stopDataChannelFrameRelay();
     if (this._mediaCall) {
       try { this._mediaCall.close(); } catch {}
       this._mediaCall = null;
@@ -569,10 +683,15 @@ export class PeerTransportManager {
       return { ok: false, error: 'Start your local camera first before streaming to a paired device.' };
     }
 
-    // PeerJS WebRTC live stream path
+    // PeerJS WebRTC live stream path: attempt native MediaStream + guaranteed DataChannel frame relay
     if (this._mode === 'webrtc-peerjs' && this._peer && this._remotePeerId && this._peerConn?.open) {
-      this._mediaCall = this._peer.call(this._remotePeerId, this.cameraManager._stream);
+      try {
+        this._mediaCall = this._peer.call(this._remotePeerId, this.cameraManager._stream);
+      } catch {
+        this._mediaCall = null;
+      }
       this._outgoingStreamActive = true;
+      this._startDataChannelFrameRelay();
       this.logger?.info('Streaming', 'Opt-in live camera stream started over WebRTC P2P (no recording).');
       this._publishTransportState();
       return { ok: true, streaming: true };
@@ -589,6 +708,7 @@ export class PeerTransportManager {
   }
 
   stopOutgoingStream(reason = 'user') {
+    this._stopDataChannelFrameRelay();
     if (this._mediaCall) {
       try { this._mediaCall.close(); } catch {}
       this._mediaCall = null;
@@ -748,7 +868,12 @@ export class PeerTransportManager {
 
     if (msg.type === 'STREAM_STOPPED') {
       this._remoteStream = null;
+      this._remoteCanvasActive = false;
       if (this._remoteVideoEl) this._remoteVideoEl.srcObject = null;
+      if (this._remoteCanvasEl) {
+        const ctx = this._remoteCanvasEl.getContext?.('2d');
+        if (ctx) ctx.clearRect(0, 0, this._remoteCanvasEl.width, this._remoteCanvasEl.height);
+      }
       this._publishTransportState();
       return;
     }
@@ -822,12 +947,14 @@ export class PeerTransportManager {
         ? SYNC_STATES.PAIRING
         : SYNC_STATES.DISCONNECTED;
 
+    const incomingActive = Boolean(this._remoteStream || this._remoteCanvasActive);
     this.stateStore.updateSlice('sync', {
       transportMode: this._mode,
       transportConnected: connected,
       signalingUrl: this._signalingUrl,
       outgoingStreamActive: this._outgoingStreamActive,
-      incomingStreamActive: Boolean(this._remoteStream),
+      incomingStreamActive: incomingActive,
+      incomingViaCanvas: Boolean(!this._remoteStream && this._remoteCanvasActive),
       connectionQuality: { ...this._quality },
       status: nextStatus,
     });
@@ -837,8 +964,8 @@ export class PeerTransportManager {
       this.stateStore.updateSlice('camera', {
         smartphoneRemote: {
           ...cam.smartphoneRemote,
-          streamActive: Boolean(this._remoteStream),
-          status: this._remoteStream
+          streamActive: incomingActive,
+          status: incomingActive
             ? 'Streaming Live'
             : connected
               ? SYNC_STATES.CONNECTED

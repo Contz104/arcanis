@@ -113,6 +113,7 @@ export class SmartphoneUI {
       camOverlay: $('mob-cam-overlay'),
       camEmpty: $('mob-cam-empty'),
       camLiveBadge: $('mob-cam-live-badge'),
+      camStreamBadge: $('mob-cam-stream-badge'),
       camStatus: $('mob-cam-status'),
       camResolution: $('mob-cam-resolution'),
       camFps: $('mob-cam-fps'),
@@ -127,6 +128,8 @@ export class SmartphoneUI {
       camBtnDetectStop: $('mob-cam-btn-detect-stop'),
       camBtnFaceStart: $('mob-cam-btn-face-start'),
       camBtnFaceStop: $('mob-cam-btn-face-stop'),
+      camBtnStreamStart: $('mob-cam-btn-stream-start'),
+      camBtnStreamStop: $('mob-cam-btn-stream-stop'),
       camSelectRes: $('mob-cam-select-res'),
 
       // Mobile Face Detection Controls
@@ -361,23 +364,26 @@ export class SmartphoneUI {
     this.el.devBtnSyncNow?.addEventListener('click', () => {
       void this.syncManager?.flushQueue();
     });
-    this.el.devBtnStreamStart?.addEventListener('click', () => {
+    const onStartMobStream = () => {
       this.modal.open({
-        title: 'Stream Smartphone Camera',
-        message: 'Stream your active smartphone camera feed to the connected Desktop? Streaming is never recorded and can be stopped immediately.',
+        title: 'Stream Smartphone Camera to Desktop',
+        message: 'Stream your active smartphone camera (including live detection overlays) to your connected Desktop? Streaming is never recorded and can be stopped immediately.',
         confirmLabel: 'Start Streaming',
         onConfirm: () => {
           const res = this.peerTransport?.startOutgoingStream({ consentGiven: true });
-          if (!res?.ok && this.el.devFeedback) {
-            this.el.devFeedback.hidden = false;
-            this.el.devFeedback.textContent = res?.error || 'Cannot start streaming.';
+          if (!res?.ok && this.el.camError) {
+            this.el.camError.hidden = false;
+            this.el.camError.textContent = res?.error || 'Cannot start streaming — pair with Desktop first.';
           }
         },
       });
-    });
-    this.el.devBtnStreamStop?.addEventListener('click', () => {
-      this.peerTransport?.stopOutgoingStream('user');
-    });
+    };
+    const onStopMobStream = () => this.peerTransport?.stopOutgoingStream('user');
+
+    this.el.devBtnStreamStart?.addEventListener('click', onStartMobStream);
+    this.el.devBtnStreamStop?.addEventListener('click', onStopMobStream);
+    this.el.camBtnStreamStart?.addEventListener('click', onStartMobStream);
+    this.el.camBtnStreamStop?.addEventListener('click', onStopMobStream);
 
     this.el.setTheme?.addEventListener('change', (e) => this.configManager.update({ theme: e.target.value }));
     this.el.setUiMode?.addEventListener('change', (e) => this.configManager.update({ uiMode: e.target.value }));
@@ -584,6 +590,12 @@ export class SmartphoneUI {
     const canMobStream = Boolean(state.camera?.active && sync.transportConnected && sync.transportMode?.startsWith('webrtc') && !sync.outgoingStreamActive);
     if (this.el.devBtnStreamStart) this.el.devBtnStreamStart.disabled = !canMobStream;
     if (this.el.devBtnStreamStop) this.el.devBtnStreamStop.disabled = !sync.outgoingStreamActive;
+    if (this.el.camBtnStreamStart) this.el.camBtnStreamStart.disabled = !canMobStream;
+    if (this.el.camBtnStreamStop) this.el.camBtnStreamStop.disabled = !sync.outgoingStreamActive;
+    if (this.el.camStreamBadge) {
+      this.el.camStreamBadge.hidden = !sync.outgoingStreamActive;
+      this.el.camStreamBadge.style.display = sync.outgoingStreamActive ? '' : 'none';
+    }
     if (this.el.devPeersList && this.el.devPeersEmpty) {
       const peers = sync.devices || [];
       this.el.devPeersList.replaceChildren();

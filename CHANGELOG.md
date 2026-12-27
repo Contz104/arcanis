@@ -4,6 +4,12 @@ All notable changes to **ARCANIS — The Arcane Vision Engine** by **Starless St
 
 ---
 
+## [1.0.4] — Live Phone-to-Desktop Camera + Overlay Stream & Keepalive RTT (2026-12-27)
+### Added
+- **Direct `Stream to Desktop` / `Stop Stream` buttons on Smartphone Camera tab** with visible `● STREAMING` badge and explicit opt-in consent modal.
+- **NAT-Proof Encrypted DataChannel Video + Overlay Relay:** Alongside native WebRTC `MediaStream`, streams lightweight throttled live camera + detection/tracking overlay frames over the established WebRTC DataChannel onto Desktop's `Smartphone Camera` receiver canvas (`#desk-phone-canvas`) so Desktop sees the phone's live view even across 5G mobile carrier NAT.
+- **8-Second WebRTC Heartbeat (`ARCANIS_PING`/`ARCANIS_PONG`) & Multi-STUN:** Prevents idle disconnects and reports live RTT (`ms`) plus latest synced smartphone detection directly inside Desktop's `Smartphone Camera` card.
+
 ## [1.0.3] — Scannable ISO-18004 QR Fix & Automatic PeerJS WebRTC Pairing (2026-12-27)
 ### Fixed
 - **QR Code Scannability (`qr-encoder.js`):** Fixed alignment-pattern overlap bug on Versions 7–10 where edge alignment patterns on timing row/column 6 were skipped, verified 100% decodable against independent `jsQR` decoder across Versions 3–10, shortened pairing token for larger modules, and rendered high-contrast `#000000` on `#FFFFFF` with `image-rendering: pixelated`.

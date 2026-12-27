@@ -60,9 +60,11 @@ export class DevicesPanelController {
     this.el = {
       // Dual-Camera Streaming Elements on Live Cameras View
       phoneVideo: $('desk-phone-video'),
+      phoneCanvas: $('desk-phone-canvas'),
       phoneEmpty: $('desk-phone-empty'),
       phoneStreamBadge: $('desk-phone-stream-badge'),
       phoneQuality: $('desk-phone-quality'),
+      phoneLastDet: $('desk-phone-last-det'),
       camBtnStreamStart: $('desk-cam-btn-stream-start'),
       camBtnStreamStop: $('desk-cam-btn-stream-stop'),
       camStreamBadge: $('desk-cam-stream-badge'),
@@ -131,8 +133,8 @@ export class DevicesPanelController {
       aiChatEmpty: $('desk-ai-chat-empty'),
     };
 
-    if (this.el.phoneVideo) {
-      this.peerTransport?.attachRemoteVideoElement(this.el.phoneVideo);
+    if (this.el.phoneVideo || this.el.phoneCanvas) {
+      this.peerTransport?.attachRemoteVideoElement(this.el.phoneVideo, this.el.phoneCanvas);
     }
 
     this._renderStaticArchitecture();
@@ -458,9 +460,18 @@ export class DevicesPanelController {
     }
     if (this.el.qrExpiry) this.el.qrExpiry.textContent = ses ? `Expires ${fmtTime(ses.expiresAtIso)}` : 'Press "Generate QR Code" to create a 5-minute temporary link.';
 
-    // Dual-camera remote stream visibility
+    // Dual-camera remote stream visibility (supports both native WebRTC video & DataChannel canvas stream)
     const receivingStream = Boolean(sync.incomingStreamActive);
+    const viaCanvas = Boolean(sync.incomingViaCanvas);
     const sendingStream = Boolean(sync.outgoingStreamActive);
+    if (this.el.phoneVideo) {
+      this.el.phoneVideo.hidden = !receivingStream || viaCanvas;
+      this.el.phoneVideo.style.display = receivingStream && !viaCanvas ? '' : 'none';
+    }
+    if (this.el.phoneCanvas) {
+      this.el.phoneCanvas.hidden = !receivingStream || !viaCanvas;
+      this.el.phoneCanvas.style.display = receivingStream && viaCanvas ? 'block' : 'none';
+    }
     if (this.el.phoneEmpty) {
       this.el.phoneEmpty.hidden = receivingStream;
       this.el.phoneEmpty.style.display = receivingStream ? 'none' : '';
@@ -476,6 +487,10 @@ export class DevicesPanelController {
     if (this.el.phoneQuality) {
       const q = sync.connectionQuality || {};
       this.el.phoneQuality.textContent = q.rttMs !== null && q.rttMs !== undefined ? `${q.state} (${q.rttMs}ms RTT)` : q.state || 'Idle';
+    }
+    if (this.el.phoneLastDet) {
+      const latest = (sync.remoteActivity || [])[0];
+      this.el.phoneLastDet.textContent = latest ? `${latest.summary} (${fmtTime(latest.receivedAt)})` : 'None yet';
     }
 
     const canStream = Boolean(state.camera?.active && sync.transportConnected && sync.transportMode?.startsWith('webrtc') && !sendingStream);

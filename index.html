@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v1.0.3 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v1.0.4 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">ARCANIS v1.0.3 · Complete AI Vision &amp; Analytics Platform</span>
+          <span class="eyebrow">ARCANIS v1.0.4 · Complete AI Vision &amp; Analytics Platform</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -239,9 +239,10 @@
                   <span class="cam-live-dot" aria-hidden="true"></span> REMOTE LIVE
                 </span>
                 <video id="desk-phone-video" class="cam-video" autoplay muted playsinline></video>
+                <canvas id="desk-phone-canvas" class="cam-video" aria-label="Live smartphone camera feed" hidden></canvas>
                 <div id="desk-phone-empty" class="cam-empty">
                   <strong>No Smartphone Stream Connected</strong>
-                  <p class="muted">Pair your smartphone in <strong>Devices &amp; Sync</strong> and explicitly approve opt-in camera streaming on the phone. Metadata sync works independently without video.</p>
+                  <p class="muted">Pair your phone in <strong>Devices &amp; Sync</strong>, start your phone camera, then tap <strong>Stream to Desktop</strong> on your phone to view its live camera + overlays here.</p>
                 </div>
               </div>
 
@@ -257,6 +258,10 @@
                 <div class="metric">
                   <span class="metric__label">Connection Quality</span>
                   <span id="desk-phone-quality" class="metric__value">Idle</span>
+                </div>
+                <div class="metric">
+                  <span class="metric__label">Latest Phone Detection</span>
+                  <span id="desk-phone-last-det" class="metric__value">None yet</span>
                 </div>
               </div>
             </article>
@@ -1188,6 +1193,7 @@
           <span id="mob-cam-live-badge" class="cam-live-badge" hidden>
             <span class="cam-live-dot" aria-hidden="true"></span> LIVE
           </span>
+          <span id="mob-cam-stream-badge" class="pill pill--cyan" style="position:absolute;top:10px;right:10px;z-index:4;" hidden>● STREAMING</span>
           <video id="mob-cam-video" class="cam-video" autoplay muted playsinline></video>
           <canvas id="mob-cam-overlay" class="cam-overlay-canvas" aria-label="Mobile detection overlay"></canvas>
           <div id="mob-cam-empty" class="cam-empty">
@@ -1207,6 +1213,8 @@
           <button id="mob-cam-btn-detect-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Detection</button>
           <button id="mob-cam-btn-face-start" type="button" class="btn btn--cyan mob-touch-btn" disabled>Start Face AI</button>
           <button id="mob-cam-btn-face-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Face AI</button>
+          <button id="mob-cam-btn-stream-start" type="button" class="btn btn--primary mob-touch-btn" disabled>Stream to Desktop</button>
+          <button id="mob-cam-btn-stream-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Stream</button>
         </div>
 
         <div class="panel">
