@@ -1141,7 +1141,7 @@ export class DesktopDashboard {
         head.append(title, badge);
         const sub = document.createElement('p');
         sub.className = 'muted';
-        sub.textContent = `${mod.phase} (${mod.milestone}) — ${mod.description}`;
+        sub.textContent = mod.description;
         card.append(head, sub);
         this.el.modulesList.appendChild(card);
       }
