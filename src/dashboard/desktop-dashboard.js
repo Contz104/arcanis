@@ -80,6 +80,8 @@ export class DesktopDashboard {
     pwaManager,
     modelManager = null,
     detectionEngine = null,
+    faceDetectionEngine = null,
+    faceAnalytics = null,
     moduleRegistry,
     modal,
     onRefreshDiagnostics = null,
@@ -92,6 +94,8 @@ export class DesktopDashboard {
     this.pwaManager = pwaManager;
     this.modelManager = modelManager;
     this.detectionEngine = detectionEngine;
+    this.faceDetectionEngine = faceDetectionEngine;
+    this.faceAnalytics = faceAnalytics;
     this.moduleRegistry = moduleRegistry;
     this.modal = modal;
     this.onRefreshDiagnostics = onRefreshDiagnostics;
@@ -99,6 +103,7 @@ export class DesktopDashboard {
     this.el = {};
     this._mounted = false;
     this._notifOpen = false;
+    this._faceFilters = { sessionId: 'all', deviceId: 'all', cameraSource: 'all' };
   }
 
   init() {
@@ -156,8 +161,53 @@ export class DesktopDashboard {
       camBtnFull: $('desk-cam-btn-full'),
       camBtnDetectStart: $('desk-cam-btn-detect-start'),
       camBtnDetectStop: $('desk-cam-btn-detect-stop'),
+      camBtnFaceStart: $('desk-cam-btn-face-start'),
+      camBtnFaceStop: $('desk-cam-btn-face-stop'),
       camSelectDevice: $('desk-cam-select-device'),
       camSelectRes: $('desk-cam-select-res'),
+
+      // Phase 03 Dedicated Facial Features Dashboard
+      faceModelStatus: $('desk-face-model-status'),
+      faceBackend: $('desk-face-backend'),
+      faceLandmarkStatus: $('desk-face-landmark-status'),
+      faceError: $('desk-face-error'),
+      faceBtnLoad: $('desk-face-btn-load'),
+      faceBtnDispose: $('desk-face-btn-dispose'),
+      faceBtnStart: $('desk-face-btn-start'),
+      faceBtnStop: $('desk-face-btn-stop'),
+      faceThreshold: $('desk-face-threshold'),
+      faceThresholdVal: $('desk-face-threshold-val'),
+      faceMax: $('desk-face-max'),
+      faceOptBoxes: $('desk-face-opt-boxes'),
+      faceOptLandmarks: $('desk-face-opt-landmarks'),
+      faceOptConnectors: $('desk-face-opt-connectors'),
+      faceOptOutline: $('desk-face-opt-outline'),
+      faceOptRegions: $('desk-face-opt-regions'),
+      faceOptCues: $('desk-face-opt-cues'),
+      cueSmile: $('desk-cue-smile'),
+      cueMouth: $('desk-cue-mouth'),
+      cueEyes: $('desk-cue-eyes'),
+      cueBrow: $('desk-cue-brow'),
+      cueMove: $('desk-cue-move'),
+      faceCount: $('desk-face-count'),
+      faceMaxCount: $('desk-face-max-count'),
+      faceTotalObs: $('desk-face-total-obs'),
+      faceConfAvg: $('desk-face-conf-avg'),
+      faceConfRange: $('desk-face-conf-range'),
+      faceInfMs: $('desk-face-inf-ms'),
+      faceFps: $('desk-face-fps'),
+      faceLiveCues: $('desk-face-live-cues'),
+      faceLiveCuesEmpty: $('desk-face-live-cues-empty'),
+      faceTimeline: $('desk-face-timeline'),
+      faceTimelineEmpty: $('desk-face-timeline-empty'),
+      faceFilterSession: $('desk-face-filter-session'),
+      faceFilterDevice: $('desk-face-filter-device'),
+      faceFilterCamera: $('desk-face-filter-camera'),
+      faceBtnClearHistory: $('desk-face-btn-clear-history'),
+      faceSessionsList: $('desk-face-sessions-list'),
+      faceSessionsEmpty: $('desk-face-sessions-empty'),
+      faceRecordsList: $('desk-face-records-list'),
+      faceRecordsEmpty: $('desk-face-records-empty'),
 
       // Phase 02 Detection Control & Analytics View
       detModelStatus: $('desk-det-model-status'),
@@ -407,6 +457,66 @@ export class DesktopDashboard {
     this.el.ovlMarkers?.addEventListener('change', (e) => updateOverlay({ showMarkers: e.target.checked }));
     this.el.ovlBtnReset?.addEventListener('click', () => {
       this.configManager.update({ overlayPreferences: { ...DEFAULT_CONFIG.overlayPreferences } });
+    });
+
+    // Phase 03 Facial Detection, Landmarks, Cue Toggles & History Filters
+    const startFace = async () => {
+      await this.faceDetectionEngine?.startDetection({ videoElement: this.el.camVideo });
+    };
+    const stopFace = () => {
+      this.faceDetectionEngine?.stopDetection('user');
+    };
+    this.el.camBtnFaceStart?.addEventListener('click', startFace);
+    this.el.camBtnFaceStop?.addEventListener('click', stopFace);
+    this.el.faceBtnStart?.addEventListener('click', startFace);
+    this.el.faceBtnStop?.addEventListener('click', stopFace);
+    this.el.faceBtnLoad?.addEventListener('click', () => void this.faceDetectionEngine?.loadModel());
+    this.el.faceBtnDispose?.addEventListener('click', () => this.faceDetectionEngine?.disposeModel());
+
+    this.el.faceThreshold?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.faceThresholdVal) this.el.faceThresholdVal.textContent = `${Math.round(val * 100)}%`;
+      void this.faceDetectionEngine?.updatePreferences({ confidenceThreshold: val });
+    });
+    this.el.faceMax?.addEventListener('change', (e) => {
+      void this.faceDetectionEngine?.updatePreferences({ maxFaces: Number(e.target.value) });
+    });
+
+    const updateFaceVis = (patch) => void this.faceDetectionEngine?.updatePreferences(patch);
+    this.el.faceOptBoxes?.addEventListener('change', (e) => updateFaceVis({ showFaceBoxes: e.target.checked }));
+    this.el.faceOptLandmarks?.addEventListener('change', (e) => updateFaceVis({ showLandmarks: e.target.checked }));
+    this.el.faceOptConnectors?.addEventListener('change', (e) => updateFaceVis({ showConnectors: e.target.checked }));
+    this.el.faceOptOutline?.addEventListener('change', (e) => updateFaceVis({ showFaceOutline: e.target.checked }));
+    this.el.faceOptRegions?.addEventListener('change', (e) => updateFaceVis({ showEyeMouthRegions: e.target.checked }));
+    this.el.faceOptCues?.addEventListener('change', (e) => updateFaceVis({ showCueLabels: e.target.checked }));
+
+    const updateCue = (key, val) => void this.faceDetectionEngine?.updatePreferences({ cues: { [key]: val } });
+    this.el.cueSmile?.addEventListener('change', (e) => updateCue('smile', e.target.checked));
+    this.el.cueMouth?.addEventListener('change', (e) => updateCue('mouthState', e.target.checked));
+    this.el.cueEyes?.addEventListener('change', (e) => updateCue('eyeState', e.target.checked));
+    this.el.cueBrow?.addEventListener('change', (e) => updateCue('eyebrowRaised', e.target.checked));
+    this.el.cueMove?.addEventListener('change', (e) => updateCue('facialMovement', e.target.checked));
+
+    this.el.faceFilterSession?.addEventListener('change', (e) => {
+      this._faceFilters.sessionId = e.target.value || 'all';
+      this.render(this.stateStore.getState());
+    });
+    this.el.faceFilterDevice?.addEventListener('change', (e) => {
+      this._faceFilters.deviceId = e.target.value || 'all';
+      this.render(this.stateStore.getState());
+    });
+    this.el.faceFilterCamera?.addEventListener('change', (e) => {
+      this._faceFilters.cameraSource = e.target.value || 'all';
+      this.render(this.stateStore.getState());
+    });
+    this.el.faceBtnClearHistory?.addEventListener('click', () => {
+      this.modal.open({
+        title: 'Clear Facial Detection History',
+        message: 'Permanently delete all stored facial detection session summaries and metadata records from IndexedDB?',
+        confirmLabel: 'Clear Facial History',
+        danger: true,
+        onConfirm: () => this.faceAnalytics?.clearHistory({ confirmed: true }),
+      });
     });
 
     // Preferences
@@ -720,6 +830,145 @@ export class DesktopDashboard {
         const ppl = s.summary?.maxSimultaneousPeople ?? 0;
         li.textContent = `${s.sessionId} · ${s.cameraSource} · ${s.status} · ${obs} obs (max ${ppl} people) · ${fmtTime(s.startTime)}`;
         this.el.histSessionsList.appendChild(li);
+      }
+    }
+
+    // Phase 03 Facial Detection Dashboard & Analytics Render
+    const face = state.face;
+    const fp = state.config.facePreferences || DEFAULT_CONFIG.facePreferences;
+    const fCues = fp.cues || DEFAULT_CONFIG.facePreferences.cues;
+    const fa = face.analytics || {};
+
+    if (this.el.camBtnFaceStart) this.el.camBtnFaceStart.disabled = !cam.active || face.running || face.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.camBtnFaceStop) this.el.camBtnFaceStop.disabled = !face.running;
+
+    if (this.el.faceModelStatus) {
+      this.el.faceModelStatus.textContent = face.modelStatus;
+      this.el.faceModelStatus.className = `pill ${
+        face.modelStatus === MODEL_STATES.READY || face.modelStatus === MODEL_STATES.RUNNING
+          ? 'pill--ok'
+          : face.modelStatus === MODEL_STATES.ERROR
+            ? 'pill--alert'
+            : face.modelStatus === MODEL_STATES.LOADING
+              ? 'pill--warn'
+              : 'pill--muted'
+      }`;
+    }
+    if (this.el.faceBackend) this.el.faceBackend.textContent = face.backend || 'None';
+    if (this.el.faceLandmarkStatus) this.el.faceLandmarkStatus.textContent = face.landmarkStatus || 'Inactive';
+    if (this.el.faceError) {
+      this.el.faceError.hidden = !face.error;
+      this.el.faceError.textContent = face.error || '';
+    }
+    if (this.el.faceBtnLoad) this.el.faceBtnLoad.disabled = face.modelStatus === MODEL_STATES.LOADING || face.modelStatus === MODEL_STATES.READY || face.modelStatus === MODEL_STATES.RUNNING;
+    if (this.el.faceBtnDispose) this.el.faceBtnDispose.disabled = face.modelStatus === MODEL_STATES.NOT_LOADED || face.modelStatus === MODEL_STATES.DISPOSED;
+    if (this.el.faceBtnStart) this.el.faceBtnStart.disabled = !cam.active || face.running || face.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.faceBtnStop) this.el.faceBtnStop.disabled = !face.running;
+
+    if (this.el.faceThreshold) this.el.faceThreshold.value = String(fp.confidenceThreshold);
+    if (this.el.faceThresholdVal) this.el.faceThresholdVal.textContent = `${Math.round(fp.confidenceThreshold * 100)}%`;
+    if (this.el.faceMax) this.el.faceMax.value = String(fp.maxFaces);
+
+    if (this.el.faceOptBoxes) this.el.faceOptBoxes.checked = fp.showFaceBoxes !== false;
+    if (this.el.faceOptLandmarks) this.el.faceOptLandmarks.checked = fp.showLandmarks !== false;
+    if (this.el.faceOptConnectors) this.el.faceOptConnectors.checked = fp.showConnectors !== false;
+    if (this.el.faceOptOutline) this.el.faceOptOutline.checked = fp.showFaceOutline !== false;
+    if (this.el.faceOptRegions) this.el.faceOptRegions.checked = fp.showEyeMouthRegions !== false;
+    if (this.el.faceOptCues) this.el.faceOptCues.checked = fp.showCueLabels !== false;
+
+    if (this.el.cueSmile) this.el.cueSmile.checked = fCues.smile !== false;
+    if (this.el.cueMouth) this.el.cueMouth.checked = fCues.mouthState !== false;
+    if (this.el.cueEyes) this.el.cueEyes.checked = fCues.eyeState !== false;
+    if (this.el.cueBrow) this.el.cueBrow.checked = fCues.eyebrowRaised !== false;
+    if (this.el.cueMove) this.el.cueMove.checked = fCues.facialMovement !== false;
+
+    if (this.el.faceCount) this.el.faceCount.textContent = String(face.currentFaces ?? 0);
+    if (this.el.faceMaxCount) this.el.faceMaxCount.textContent = String(fa.maxSimultaneousFaces ?? 0);
+    if (this.el.faceTotalObs) this.el.faceTotalObs.textContent = String(fa.totalFaceObservations ?? 0);
+    if (this.el.faceConfAvg) this.el.faceConfAvg.textContent = fa.averageConfidence ? `${Math.round(fa.averageConfidence * 100)}%` : '—';
+    if (this.el.faceConfRange) {
+      this.el.faceConfRange.textContent = fa.maxConfidence
+        ? `${Math.round(fa.minConfidence * 100)}% – ${Math.round(fa.maxConfidence * 100)}%`
+        : '—';
+    }
+    if (this.el.faceInfMs) this.el.faceInfMs.textContent = fa.framesProcessed ? `${fa.lastInferenceMs}ms (avg ${fa.averageInferenceMs}ms)` : '—';
+    if (this.el.faceFps) this.el.faceFps.textContent = face.running ? `${fa.processingFps || 0} FPS` : '—';
+
+    if (this.el.faceLiveCues && this.el.faceLiveCuesEmpty) {
+      const cues = face.observedCues || [];
+      this.el.faceLiveCues.replaceChildren();
+      this.el.faceLiveCuesEmpty.hidden = cues.length > 0;
+      this.el.faceLiveCues.hidden = cues.length === 0;
+      for (const cItem of cues.slice(0, 12)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `${cItem.faceRef} · ${cItem.label} (${Math.round(cItem.score * 100)}% · ${cItem.reliability})`;
+        this.el.faceLiveCues.appendChild(li);
+      }
+    }
+
+    if (this.el.faceTimeline && this.el.faceTimelineEmpty) {
+      const tl = fa.timeline || [];
+      this.el.faceTimeline.replaceChildren();
+      this.el.faceTimelineEmpty.hidden = tl.length > 0;
+      this.el.faceTimeline.hidden = tl.length === 0;
+      for (const row of tl.slice(0, 12)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `[${fmtTime(row.timestamp)}] ${row.faceCount} face(s) · ${Math.round(row.avgConfidence * 100)}% · ${row.cueSummary}`;
+        this.el.faceTimeline.appendChild(li);
+      }
+    }
+
+    // Populate filter dropdowns cleanly from actual saved records
+    const allRecs = face.savedRecords || [];
+    const fillSelect = (sel, values, allLabel) => {
+      if (!sel) return;
+      const uniq = [...new Set(values.filter(Boolean))];
+      const sig = uniq.join('|');
+      if (sel.dataset.sig === sig && sel.options.length > 0) return;
+      sel.dataset.sig = sig;
+      const prev = sel.value;
+      sel.replaceChildren();
+      const def = document.createElement('option');
+      def.value = 'all';
+      def.textContent = allLabel;
+      sel.appendChild(def);
+      for (const v of uniq) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      }
+      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    };
+    fillSelect(this.el.faceFilterSession, allRecs.map((r) => r.sessionId), 'All Sessions');
+    fillSelect(this.el.faceFilterDevice, allRecs.map((r) => r.deviceId), 'All Devices');
+    fillSelect(this.el.faceFilterCamera, allRecs.map((r) => r.cameraSource), 'All Cameras');
+
+    if (this.el.faceSessionsList && this.el.faceSessionsEmpty) {
+      const fSes = face.savedSessions || [];
+      this.el.faceSessionsList.replaceChildren();
+      this.el.faceSessionsEmpty.hidden = fSes.length > 0;
+      this.el.faceSessionsList.hidden = fSes.length === 0;
+      for (const s of fSes.slice(0, 12)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `${s.sessionId} · ${s.cameraSource} · ${s.status} · ${s.summary?.totalFaceObservations ?? 0} obs (max ${s.summary?.maxSimultaneousFaces ?? 0} faces)`;
+        this.el.faceSessionsList.appendChild(li);
+      }
+    }
+
+    if (this.el.faceRecordsList && this.el.faceRecordsEmpty) {
+      const filteredRecs = this.faceAnalytics ? this.faceAnalytics.filterSavedRecords(this._faceFilters) : allRecs;
+      this.el.faceRecordsList.replaceChildren();
+      this.el.faceRecordsEmpty.hidden = filteredRecs.length > 0;
+      this.el.faceRecordsList.hidden = filteredRecs.length === 0;
+      for (const r of filteredRecs.slice(0, 15)) {
+        const li = document.createElement('li');
+        li.className = 'activity-row';
+        li.textContent = `[${fmtTime(r.timestamp)}] ${r.sessionId} · ${r.cameraSource} · ${r.faceCount} face(s) (${Math.round(r.confidence * 100)}%) · ${(r.cues || []).join(', ') || 'No cues'}`;
+        this.el.faceRecordsList.appendChild(li);
       }
     }
 

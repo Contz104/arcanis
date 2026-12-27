@@ -1,12 +1,14 @@
-import { MODULE_STATUS } from '../utils/constants.js';
-export const MODULE_CONTRACT = Object.freeze({
-  id: 'face-detection',
-  name: 'Facial Feature & Observable Cue Engine',
-  domain: 'face',
-  phase: 'Phase 03',
-  milestone: 'P03-M01',
-  status: MODULE_STATUS.NOT_INITIALIZED,
-  implemented: false,
-  description: 'Non-biometric face boxes, facial landmarks, and observable expression cues (never identity or emotion diagnosis).',
-  dependencies: ['camera-manager', 'detection-engine'],
-});
+export { MediaPipeFaceProvider } from './face-model-provider.js';
+export {
+  LANDMARK_REGIONS,
+  computeBoundingBoxFromLandmarks,
+  extractFacialRegions,
+  MODULE_CONTRACT as LANDMARK_CONTRACT,
+} from './landmark-regions.js';
+export {
+  analyzeObservableCues,
+  MODULE_CONTRACT as CUE_CONTRACT,
+} from './expression-cue-engine.js';
+export { FaceDetectionEngine, MODULE_CONTRACT } from './face-detection-engine.js';
+export { FaceOverlayRenderer, projectNormalizedPoint } from './face-overlay.js';
+export { FaceAnalyticsEngine, MODULE_CONTRACT as FACE_ANALYTICS_CONTRACT } from './face-analytics.js';

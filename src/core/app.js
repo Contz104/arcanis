@@ -43,9 +43,18 @@ import {
   ANALYTICS_CONTRACT,
   MODULE_CONTRACT as detectionContract,
 } from '../detection/index.js';
+import {
+  MediaPipeFaceProvider,
+  FaceDetectionEngine,
+  FaceOverlayRenderer,
+  FaceAnalyticsEngine,
+  LANDMARK_CONTRACT,
+  CUE_CONTRACT,
+  FACE_ANALYTICS_CONTRACT,
+  MODULE_CONTRACT as faceContract,
+} from '../face/index.js';
 
-// Documented Phase 03–06 contracts (strictly NOT_INITIALIZED in Phase 02)
-import { MODULE_CONTRACT as faceContract } from '../face/index.js';
+// Documented Phase 04–06 contracts (strictly NOT_INITIALIZED in Phase 03)
 import { MODULE_CONTRACT as trackingContract } from '../tracking/index.js';
 import { MODULE_CONTRACT as movementContract } from '../movement/index.js';
 import { MODULE_CONTRACT as predictionContract } from '../prediction/index.js';
@@ -150,6 +159,25 @@ export class ArcanisApp {
       storageManager: this.storageManager,
       logger: this.logger,
     });
+    this.faceProvider = new MediaPipeFaceProvider({
+      runtimeLoader: options.faceRuntimeLoader || null,
+    });
+    this.faceDetectionEngine = new FaceDetectionEngine({
+      cameraManager: this.cameraManager,
+      faceProvider: this.faceProvider,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      logger: this.logger,
+      errorHandler: this.errorHandler,
+    });
+    this.faceOverlayRenderer = new FaceOverlayRenderer();
+    this.faceAnalytics = new FaceAnalyticsEngine({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      storageManager: this.storageManager,
+      logger: this.logger,
+    });
 
     this.modal = new ModalDialog();
     this.desktopDashboard = null;
@@ -212,18 +240,48 @@ export class ArcanisApp {
       this.moduleRegistry.setStatus('detection-overlay', MODULE_STATUS.READY);
       this.moduleRegistry.setStatus('detection-analytics', MODULE_STATUS.READY);
 
-      this._unsubs.push(
-        this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => {
-          const st = this.stateStore.getState();
-          const mirrored = st.camera.facingMode === 'user' && st.config.mirrorFrontCamera;
-          this.overlayRenderer.render(payload.detections, {
-            videoWidth: payload.frameDimensions?.width,
-            videoHeight: payload.frameDimensions?.height,
+      // 5C. Initialize Phase 03 Facial Feature Detection (M01–M04)
+      this.faceDetectionEngine.init();
+      await this.faceAnalytics.init();
+      this.moduleRegistry.setStatus('face-detection', MODULE_STATUS.READY, 'Model standby (click Load Face Model)');
+      this.moduleRegistry.setStatus('facial-landmarks', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('expression-cues', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('face-analytics', MODULE_STATUS.READY);
+
+      // Unified composite Canvas 2D renderer so Object Detection & Face Landmarks layer cleanly together!
+      const redrawCompositeOverlay = (frameDimensions = null) => {
+        const st = this.stateStore.getState();
+        const mirrored = st.camera.facingMode === 'user' && st.config.mirrorFrontCamera;
+        const vw = frameDimensions?.width || st.camera.resolution?.width || 640;
+        const vh = frameDimensions?.height || st.camera.resolution?.height || 360;
+
+        this.overlayRenderer.render(st.detection.running ? st.detection.currentDetections : [], {
+          videoWidth: vw,
+          videoHeight: vh,
+          mirrored,
+          ...st.config.overlayPreferences,
+        });
+
+        const canvas = this.overlayRenderer.canvas;
+        const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+        if (ctx && st.face.running) {
+          this.faceOverlayRenderer.drawOnContext(ctx, this.faceDetectionEngine.getLatestFaces(), {
+            videoWidth: vw,
+            videoHeight: vh,
+            canvasWidth: canvas.width,
+            canvasHeight: canvas.height,
             mirrored,
-            ...st.config.overlayPreferences,
+            intensity: st.config.overlayPreferences?.intensity,
+            ...st.config.facePreferences,
           });
-        }),
-        this.eventBus.on(EVENTS.DETECTION_STOPPED, () => this.overlayRenderer.clear()),
+        }
+      };
+
+      this._unsubs.push(
+        this.eventBus.on(EVENTS.DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.FACE_DETECTION_UPDATED, (payload) => redrawCompositeOverlay(payload.frameDimensions)),
+        this.eventBus.on(EVENTS.DETECTION_STOPPED, () => redrawCompositeOverlay()),
+        this.eventBus.on(EVENTS.FACE_DETECTION_STOPPED, () => redrawCompositeOverlay()),
         this.eventBus.on(EVENTS.CAMERA_STOPPED, () => this.overlayRenderer.clear())
       );
 
@@ -287,8 +345,12 @@ export class ArcanisApp {
       CLASSIFIER_CONTRACT,
       OVERLAY_CONTRACT,
       ANALYTICS_CONTRACT,
-      // Future Phases 03–06 (strictly Not Initialized)
+      // Phase 03 Facial Feature Detection (M01–M04)
       faceContract,
+      LANDMARK_CONTRACT,
+      CUE_CONTRACT,
+      FACE_ANALYTICS_CONTRACT,
+      // Future Phases 04–06 (strictly Not Initialized)
       trackingContract,
       movementContract,
       predictionContract,
@@ -320,6 +382,8 @@ export class ArcanisApp {
       pwaManager: this.pwaManager,
       modelManager: this.modelManager,
       detectionEngine: this.detectionEngine,
+      faceDetectionEngine: this.faceDetectionEngine,
+      faceAnalytics: this.faceAnalytics,
       moduleRegistry: this.moduleRegistry,
       modal: this.modal,
       onRefreshDiagnostics: async () => {
@@ -340,6 +404,7 @@ export class ArcanisApp {
       pwaManager: this.pwaManager,
       modelManager: this.modelManager,
       detectionEngine: this.detectionEngine,
+      faceDetectionEngine: this.faceDetectionEngine,
       modal: this.modal,
     });
     this.smartphoneUI.init();
@@ -434,6 +499,9 @@ export class ArcanisApp {
       for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
+    this.faceDetectionEngine.destroy();
+    this.faceAnalytics.destroy();
+    this.faceProvider.dispose();
     this.detectionEngine.destroy();
     this.detectionAnalytics.destroy();
     this.modelManager.disposeActiveModel();

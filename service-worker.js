@@ -7,7 +7,7 @@
  * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v2-p2-final';
+const CACHE_VERSION = 'v2-p3-final';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -56,6 +56,12 @@ const STATIC_ASSETS = [
   './src/detection/detection-overlay.js',
   './src/detection/detection-analytics.js',
   './src/detection/index.js',
+  './src/face/face-model-provider.js',
+  './src/face/landmark-regions.js',
+  './src/face/expression-cue-engine.js',
+  './src/face/face-detection-engine.js',
+  './src/face/face-overlay.js',
+  './src/face/face-analytics.js',
   './src/face/index.js',
   './src/tracking/index.js',
   './src/movement/index.js',

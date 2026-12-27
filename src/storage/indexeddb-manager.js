@@ -77,6 +77,25 @@ export const STORE_SCHEMAS = Object.freeze([
       { name: 'by_createdAt', keyPath: 'createdAt', unique: false },
     ]),
   }),
+  Object.freeze({
+    name: S.FACE_SESSIONS,
+    keyPath: 'sessionId',
+    indexes: Object.freeze([
+      { name: 'by_deviceId', keyPath: 'deviceId', unique: false },
+      { name: 'by_cameraSource', keyPath: 'cameraSource', unique: false },
+      { name: 'by_startTime', keyPath: 'startTime', unique: false },
+    ]),
+  }),
+  Object.freeze({
+    name: S.FACE_DETECTION_RECORDS,
+    keyPath: 'recordId',
+    indexes: Object.freeze([
+      { name: 'by_sessionId', keyPath: 'sessionId', unique: false },
+      { name: 'by_deviceId', keyPath: 'deviceId', unique: false },
+      { name: 'by_cameraSource', keyPath: 'cameraSource', unique: false },
+      { name: 'by_timestamp', keyPath: 'timestamp', unique: false },
+    ]),
+  }),
 ]);
 
 export const SCHEMA_BY_NAME = Object.freeze(

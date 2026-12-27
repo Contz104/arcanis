@@ -9,32 +9,34 @@
 
 ## Core Pipeline
 
-**`CAMERA → AI MODEL → OBJECT DETECTION → VISUAL OVERLAY → DETECTION ANALYTICS → SYNCHRONIZATION`**
+**`CAMERA → OBJECT & FACIAL DETECTION → LANDMARKS & CUES → TRACKING → ANALYTICS → SYNCHRONIZATION`**
 
 - **Primary Platform:** Desktop Web Application (Windows 10/11 Chrome & Edge)
 - **Secondary Platform:** Android Smartphone Web Application / PWA
-- **AI Vision Runtime:** Free Open-Source **MediaPipe Tasks Vision v0.10.14** + **EfficientDet-Lite0 (`float16`, COCO 80 categories, Apache 2.0)** running locally in the browser (WebGL GPU delegate with automatic WASM CPU fallback — zero frame uploads, zero paid APIs)
+- **AI Vision Runtimes (100% Free Open-Source, Browser-Local, Apache 2.0):**
+  - **Phase 02 Objects/People/Animals:** MediaPipe Tasks Vision `ObjectDetector` (`EfficientDet-Lite0 float16`, 80 COCO categories)
+  - **Phase 03 Facial Features:** MediaPipe Tasks Vision `FaceLandmarker` (`face_landmarker.task float16`, up to 4 faces, 478 landmarks + blendshapes) — strictly **non-biometric** with observable facial cues only (zero emotional/psychological claims)
 
 ---
 
 ## Current Status
 
-- **Version:** `2.1.0-p2`
+- **Version:** `2.2.0-p3`
 - **Completed Phases:**
-  - **Phase 01 — Foundation & Interface (M01–M06):** Shared Core, 7-Section Desktop Dashboard, 5-Tab Smartphone Interface, PWA (`v2-p2-final`), Real WebRTC CameraManager, 7-Store IndexedDB + LocalStorage
-  - **Phase 02 — Core Detection Engine (M01–M05):**
-    - **M01:** `ModelProviderManager` (7 lifecycle states) + `MediaPipeObjectProvider` (`EfficientDet-Lite0`, GPU→CPU fallback, hardware acceleration probing)
-    - **M02:** `ObjectDetectionEngine` (shared CameraManager stream, normalized `[0..1]` boxes, configurable threshold/max/interval, frame skipping & adaptive mobile throttling)
-    - **M03:** Specialized Person & Animal Detection + COCO 80-Category Group Filters (`People`, `Animals`, `Vehicles`, `Furniture`, `Electronics`, `Everyday Objects`, `All`) + non-double-counted counters
-    - **M04:** Pure Canvas 2D `DetectionOverlayRenderer` (`object-fit: cover` alignment, front-camera mirroring, 5 visual styles: Standard / Minimal / Intelligence / Arcane HUD / Cyber HUD)
-    - **M05:** `DetectionAnalyticsEngine` (live inference ms, processing FPS, category breakdown, batched IndexedDB session persistence without storing raw video)
-- **Next Phase:** `Phase 03 — Facial Feature Detection` (awaiting explicit developer approval)
+  - **Phase 01 — Foundation & Interface (M01–M06):** Shared Core, Desktop Dashboard, Dedicated Smartphone UI, PWA (`v2-p3-final`), Real WebRTC CameraManager, IndexedDB (`arcanis_v2_db` v2, 9 stores) + LocalStorage
+  - **Phase 02 — Core Detection Engine (M01–M05):** AI Model Provider Architecture, Object Detection Engine, Person & Animal Specialization, Canvas 2D Overlay (5 styles), Batched Analytics Persistence
+  - **Phase 03 — Facial Feature Detection (M01–M04):**
+    - **M01:** `FaceDetectionEngine` + `MediaPipeFaceProvider` (multi-face detection, configurable confidence, temporary non-biometric `FACE-XXXX` references)
+    - **M02:** `LandmarkRegions` + `FaceOverlayRenderer` (478 landmarks, Eyes/Eyebrows/Nose/Mouth/Face Outline, `object-fit: cover` alignment + front-camera mirroring, composited cleanly with Phase 02 object boxes)
+    - **M03:** `ExpressionCueEngine` (observable cues only: Smile-like shape, Mouth Open/Closed, Eyes Open/Closed, Eyebrow Raised, Facial Movement + reliability indicators + individual toggles)
+    - **M04:** `FaceAnalyticsEngine` + Dedicated Desktop Facial Features Dashboard + Mobile Controls + IndexedDB v2 `face_sessions` & `face_detection_records` (session/device/camera filtering + confirmed clear; zero face images or raw landmarks stored)
+- **Next Phase:** `Phase 04 — Tracking & Movement Analysis` (awaiting explicit developer approval)
 
 ---
 
 ## Local Testing
 
 ```powershell
-python -m http.server 8127 --bind 127.0.0.1
-node tests/phase02-complete.test.mjs
+python -m http.server 8128 --bind 127.0.0.1
+node tests/phase03-complete.test.mjs
 ```

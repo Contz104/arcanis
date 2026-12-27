@@ -11,9 +11,9 @@ export const APP_INFO = Object.freeze({
   DEVELOPER: 'Starless Studio',
   CREATOR: 'Contz',
   CATEGORY: 'AI Computer Vision & Detection Analytics Platform',
-  VERSION: '2.1.0-p2',
-  PHASE: 'Phase 02 — Core Detection Engine',
-  MILESTONE: 'All 5 Milestones Integrated (M01–M05)',
+  VERSION: '2.2.0-p3',
+  PHASE: 'Phase 03 — Facial Feature Detection',
+  MILESTONE: 'All 4 Milestones Integrated (M01–M04)',
 });
 
 export const CORE_PIPELINE = Object.freeze([
@@ -148,6 +148,12 @@ export const EVENTS = Object.freeze({
   DETECTION_UPDATED: 'DETECTION_UPDATED',
   DETECTION_STOPPED: 'DETECTION_STOPPED',
   DETECTION_ANALYTICS_UPDATED: 'DETECTION_ANALYTICS_UPDATED',
+  FACE_MODEL_LOADED: 'FACE_MODEL_LOADED',
+  FACE_MODEL_ERROR: 'FACE_MODEL_ERROR',
+  FACE_DETECTION_STARTED: 'FACE_DETECTION_STARTED',
+  FACE_DETECTION_UPDATED: 'FACE_DETECTION_UPDATED',
+  FACE_DETECTION_STOPPED: 'FACE_DETECTION_STOPPED',
+  FACE_ANALYTICS_UPDATED: 'FACE_ANALYTICS_UPDATED',
   TRACKING_UPDATED: 'TRACKING_UPDATED',
   ANALYTICS_UPDATED: 'ANALYTICS_UPDATED',
   DEVICE_CONNECTED: 'DEVICE_CONNECTED',
@@ -180,6 +186,7 @@ export const DESKTOP_NAV_ITEMS = Object.freeze([
   { id: 'overview', label: 'Overview', icon: '◈', phase: 'Phase 01', ready: true },
   { id: 'cameras', label: 'Live Cameras', icon: '◎', phase: 'Phase 01', ready: true },
   { id: 'detection', label: 'Detection', icon: '✦', phase: 'Phase 02', ready: true },
+  { id: 'face', label: 'Facial Features', icon: '◌', phase: 'Phase 03', ready: true },
   { id: 'analytics', label: 'Analytics', icon: '▤', phase: 'Phase 05', ready: false },
   { id: 'devices', label: 'Devices', icon: '◇', phase: 'Phase 06', ready: false },
   { id: 'history', label: 'History', icon: '◷', phase: 'Phase 01/05', ready: true },
@@ -198,7 +205,7 @@ export const MOBILE_NAV_ITEMS = Object.freeze([
 /** IndexedDB Configuration & 7 Required Stores (Section 7.1) */
 export const DB_CONFIG = Object.freeze({
   NAME: 'arcanis_v2_db',
-  VERSION: 1,
+  VERSION: 2,
   STORES: Object.freeze({
     APPLICATION_SETTINGS: 'application_settings',
     DETECTION_SESSIONS: 'detection_sessions',
@@ -207,6 +214,8 @@ export const DB_CONFIG = Object.freeze({
     DEVICE_RECORDS: 'device_records',
     SYNCHRONIZATION_QUEUE: 'synchronization_queue',
     ANALYTICS_SUMMARIES: 'analytics_summaries',
+    FACE_SESSIONS: 'face_sessions',
+    FACE_DETECTION_RECORDS: 'face_detection_records',
   }),
 });
 
@@ -239,7 +248,42 @@ export const DEFAULT_CONFIG = Object.freeze({
     inferenceIntervalMs: 250,
     categoryFilter: 'all',
   }),
+  facePreferences: Object.freeze({
+    confidenceThreshold: 0.5,
+    maxFaces: 4,
+    inferenceIntervalMs: 180,
+    showFaceBoxes: true,
+    showLandmarks: true,
+    showConnectors: true,
+    showFaceOutline: true,
+    showEyeMouthRegions: true,
+    showCueLabels: true,
+    pointSize: 1.6,
+    cues: Object.freeze({
+      smile: true,
+      mouthState: true,
+      eyeState: true,
+      eyebrowRaised: true,
+      facialMovement: true,
+    }),
+  }),
   notificationsEnabled: true,
+});
+
+export const FACE_MODEL_INFO = Object.freeze({
+  id: 'mediapipe-face-landmarker',
+  name: 'MediaPipe Face Landmarker (float16)',
+  version: '1.0',
+  format: 'MediaPipe Task Bundle (.task)',
+  landmarksCount: 478,
+  maxSupportedFaces: 4,
+  runtime: 'MediaPipe Tasks Vision v0.10.14 (WASM / WebGL GPU + CPU Fallback)',
+  license: 'Apache 2.0 (Free Open-Source)',
+  source: 'Google MediaPipe Official Model Storage',
+  localModelPath: './assets/models/face_landmarker.task',
+  esmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+  wasmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
+  modelUrl: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
 });
 
 /** Exact 7 AI Model Lifecycle States (Phase 02 — Milestone 01) */
@@ -372,10 +416,10 @@ export const ROADMAP_PHASES = Object.freeze([
     phase: 'Phase 03',
     name: 'Facial Feature Detection',
     milestones: Object.freeze([
-      { id: 'P03-M01', name: 'Face Detection Engine', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P03-M02', name: 'Facial Landmark Detection', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P03-M03', name: 'Observable Expression Cue Detection', status: MODULE_STATUS.NOT_INITIALIZED },
-      { id: 'P03-M04', name: 'Facial Detection Analytics & Integration', status: MODULE_STATUS.NOT_INITIALIZED },
+      { id: 'P03-M01', name: 'Face Detection Engine', status: MODULE_STATUS.READY },
+      { id: 'P03-M02', name: 'Facial Landmark Detection', status: MODULE_STATUS.READY },
+      { id: 'P03-M03', name: 'Observable Expression Cue Detection', status: MODULE_STATUS.READY },
+      { id: 'P03-M04', name: 'Facial Detection Analytics & Integration', status: MODULE_STATUS.READY },
     ]),
   }),
   Object.freeze({

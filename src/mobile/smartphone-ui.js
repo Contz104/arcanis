@@ -54,6 +54,7 @@ export class SmartphoneUI {
     pwaManager,
     modelManager = null,
     detectionEngine = null,
+    faceDetectionEngine = null,
     modal,
   }) {
     this.stateStore = stateStore;
@@ -64,6 +65,7 @@ export class SmartphoneUI {
     this.pwaManager = pwaManager;
     this.modelManager = modelManager;
     this.detectionEngine = detectionEngine;
+    this.faceDetectionEngine = faceDetectionEngine;
     this.modal = modal;
 
     this.el = {};
@@ -109,7 +111,16 @@ export class SmartphoneUI {
       camBtnFull: $('mob-cam-btn-full'),
       camBtnDetectStart: $('mob-cam-btn-detect-start'),
       camBtnDetectStop: $('mob-cam-btn-detect-stop'),
+      camBtnFaceStart: $('mob-cam-btn-face-start'),
+      camBtnFaceStop: $('mob-cam-btn-face-stop'),
       camSelectRes: $('mob-cam-select-res'),
+
+      // Mobile Face Detection Controls
+      faceStatus: $('mob-face-status'),
+      faceCount: $('mob-face-count'),
+      faceCues: $('mob-face-cues'),
+      faceOptLandmarks: $('mob-face-opt-landmarks'),
+      faceError: $('mob-face-error'),
 
       // Detection Page
       detModelStatus: $('mob-det-model-status'),
@@ -232,6 +243,16 @@ export class SmartphoneUI {
     });
     this.el.detStyle?.addEventListener('change', (e) => {
       this.configManager.update({ overlayPreferences: { style: e.target.value } });
+    });
+
+    this.el.camBtnFaceStart?.addEventListener('click', async () => {
+      await this.faceDetectionEngine?.startDetection({ videoElement: this.el.camVideo });
+    });
+    this.el.camBtnFaceStop?.addEventListener('click', () => {
+      this.faceDetectionEngine?.stopDetection('user');
+    });
+    this.el.faceOptLandmarks?.addEventListener('change', (e) => {
+      void this.faceDetectionEngine?.updatePreferences({ showLandmarks: e.target.checked });
     });
 
     this.el.setTheme?.addEventListener('change', (e) => this.configManager.update({ theme: e.target.value }));
@@ -359,6 +380,23 @@ export class SmartphoneUI {
     if (this.el.detError) {
       this.el.detError.hidden = !det.error;
       this.el.detError.textContent = det.error || '';
+    }
+
+    // Mobile Face Detection Controls
+    const face = state.face;
+    const fp = state.config.facePreferences || DEFAULT_CONFIG.facePreferences;
+    if (this.el.camBtnFaceStart) this.el.camBtnFaceStart.disabled = !cam.active || face.running || face.modelStatus === MODEL_STATES.LOADING;
+    if (this.el.camBtnFaceStop) this.el.camBtnFaceStop.disabled = !face.running;
+    if (this.el.faceStatus) this.el.faceStatus.textContent = face.running ? `${face.landmarkStatus}` : face.modelStatus;
+    if (this.el.faceCount) this.el.faceCount.textContent = String(face.currentFaces ?? 0);
+    if (this.el.faceCues) {
+      const cues = face.observedCues || [];
+      this.el.faceCues.textContent = cues.length > 0 ? cues.map((c) => c.label).slice(0, 3).join(' · ') : 'None detected';
+    }
+    if (this.el.faceOptLandmarks) this.el.faceOptLandmarks.checked = fp.showLandmarks !== false;
+    if (this.el.faceError) {
+      this.el.faceError.hidden = !face.error;
+      this.el.faceError.textContent = face.error || '';
     }
 
     // Settings

@@ -30,10 +30,16 @@ export function validateConfig(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const ov = src.overlayPreferences && typeof src.overlayPreferences === 'object' ? src.overlayPreferences : {};
   const dp = src.detectionPreferences && typeof src.detectionPreferences === 'object' ? src.detectionPreferences : {};
+  const fp = src.facePreferences && typeof src.facePreferences === 'object' ? src.facePreferences : {};
+  const fpCues = fp.cues && typeof fp.cues === 'object' ? fp.cues : {};
   const intensity = Number(ov.intensity);
   const conf = Number(dp.confidenceThreshold);
   const maxDet = Number(dp.maxDetections);
   const interval = Number(dp.inferenceIntervalMs);
+  const faceConf = Number(fp.confidenceThreshold);
+  const maxFaces = Number(fp.maxFaces);
+  const faceInterval = Number(fp.inferenceIntervalMs);
+  const pointSize = Number(fp.pointSize);
 
   return {
     theme: VALID_THEMES.has(src.theme) ? src.theme : DEFAULT_CONFIG.theme,
@@ -62,6 +68,25 @@ export function validateConfig(raw) {
       maxDetections: Number.isFinite(maxDet) ? Math.max(1, Math.min(20, Math.round(maxDet))) : 8,
       inferenceIntervalMs: Number.isFinite(interval) ? Math.max(80, Math.min(2000, Math.round(interval))) : 250,
       categoryFilter: VALID_CAT_FILTERS.has(dp.categoryFilter) ? dp.categoryFilter : 'all',
+    },
+    facePreferences: {
+      confidenceThreshold: Number.isFinite(faceConf) ? Math.max(0.2, Math.min(0.95, Number(faceConf.toFixed(2)))) : 0.5,
+      maxFaces: Number.isFinite(maxFaces) ? Math.max(1, Math.min(4, Math.round(maxFaces))) : 4,
+      inferenceIntervalMs: Number.isFinite(faceInterval) ? Math.max(80, Math.min(1500, Math.round(faceInterval))) : 180,
+      showFaceBoxes: fp.showFaceBoxes !== false,
+      showLandmarks: fp.showLandmarks !== false,
+      showConnectors: fp.showConnectors !== false,
+      showFaceOutline: fp.showFaceOutline !== false,
+      showEyeMouthRegions: fp.showEyeMouthRegions !== false,
+      showCueLabels: fp.showCueLabels !== false,
+      pointSize: Number.isFinite(pointSize) ? Math.max(1, Math.min(4, Number(pointSize.toFixed(1)))) : 1.6,
+      cues: {
+        smile: fpCues.smile !== false,
+        mouthState: fpCues.mouthState !== false,
+        eyeState: fpCues.eyeState !== false,
+        eyebrowRaised: fpCues.eyebrowRaised !== false,
+        facialMovement: fpCues.facialMovement !== false,
+      },
     },
     notificationsEnabled: src.notificationsEnabled !== false,
   };
@@ -98,6 +123,10 @@ export class ConfigManager {
       ...this._config,
       overlayPreferences: { ...this._config.overlayPreferences },
       detectionPreferences: { ...this._config.detectionPreferences },
+      facePreferences: {
+        ...this._config.facePreferences,
+        cues: { ...this._config.facePreferences.cues },
+      },
     };
   }
 
@@ -116,6 +145,14 @@ export class ConfigManager {
       detectionPreferences: {
         ...this._config.detectionPreferences,
         ...(patch.detectionPreferences || {}),
+      },
+      facePreferences: {
+        ...this._config.facePreferences,
+        ...(patch.facePreferences || {}),
+        cues: {
+          ...this._config.facePreferences.cues,
+          ...(patch.facePreferences?.cues || {}),
+        },
       },
     };
     this._config = validateConfig(merged);

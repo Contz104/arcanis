@@ -31,7 +31,7 @@
       <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
 
       <div class="sidebar-footer">
-        <p id="desk-version-footer">ARCANIS v2.1.0-p2 · Starless Studio</p>
+        <p id="desk-version-footer">ARCANIS v2.2.0-p3 · Starless Studio</p>
         <p>See Beyond the Visible.</p>
       </div>
     </aside>
@@ -39,7 +39,7 @@
     <div class="desk-main">
       <header class="desk-topbar">
         <div>
-          <span class="eyebrow">Phase 02 · Core Detection Engine</span>
+          <span class="eyebrow">Phase 03 · Facial Feature Detection</span>
           <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
         </div>
 
@@ -200,6 +200,8 @@
                 <button id="desk-cam-btn-full" type="button" class="btn">Fullscreen</button>
                 <button id="desk-cam-btn-detect-start" type="button" class="btn btn--primary" disabled>Start Detection</button>
                 <button id="desk-cam-btn-detect-stop" type="button" class="btn btn--danger" disabled>Stop Detection</button>
+                <button id="desk-cam-btn-face-start" type="button" class="btn btn--cyan" disabled>Start Face AI</button>
+                <button id="desk-cam-btn-face-stop" type="button" class="btn btn--danger" disabled>Stop Face AI</button>
               </div>
 
               <div class="form-grid">
@@ -390,6 +392,126 @@
           </div>
         </section>
 
+        <!-- 3B. FACIAL FEATURES (PHASE 03 COMPLETE — MILESTONES 01–04) -->
+        <section class="desk-view" data-desk-view="face" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 03 · Milestones 01–03 — Non-Biometric Facial Analysis</span>
+                <h3 class="panel__title">Face Detection, 478 Landmarks &amp; Observable Cues</h3>
+              </div>
+              <span id="desk-face-model-status" class="pill pill--muted">NOT_LOADED</span>
+            </div>
+
+            <p class="muted">
+              Detects temporary face references, 478 facial landmarks, and observable facial cues only. Strictly <strong>no biometric identification</strong>, no person recognition, and no emotional/psychological/medical claims. Raw landmarks and face images are never saved.
+            </p>
+
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric__label">Backend</span><span id="desk-face-backend" class="metric__value">None</span></div>
+              <div class="metric"><span class="metric__label">Landmark Status</span><span id="desk-face-landmark-status" class="metric__value">Inactive</span></div>
+              <div class="metric"><span class="metric__label">Current Faces</span><span id="desk-face-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Max Simultaneous Faces</span><span id="desk-face-max-count" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Total Observations</span><span id="desk-face-total-obs" class="metric__value">0</span></div>
+              <div class="metric"><span class="metric__label">Avg Confidence</span><span id="desk-face-conf-avg" class="metric__value">—</span></div>
+              <div class="metric"><span class="metric__label">Confidence Range</span><span id="desk-face-conf-range" class="metric__value">—</span></div>
+              <div class="metric"><span class="metric__label">Inference / FPS</span><span id="desk-face-inf-ms" class="metric__value">—</span></div>
+              <div class="metric"><span class="metric__label">Processing FPS</span><span id="desk-face-fps" class="metric__value">—</span></div>
+            </div>
+
+            <div id="desk-face-error" class="cam-error-box" hidden></div>
+
+            <div class="controls-row">
+              <button id="desk-face-btn-load" type="button" class="btn btn--cyan">Load Face Model</button>
+              <button id="desk-face-btn-dispose" type="button" class="btn" disabled>Release Face Model</button>
+              <button id="desk-face-btn-start" type="button" class="btn btn--primary" disabled>Start Face Detection</button>
+              <button id="desk-face-btn-stop" type="button" class="btn btn--danger" disabled>Stop Face Detection</button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Face Confidence Threshold: <strong id="desk-face-threshold-val">50%</strong></span>
+                <input id="desk-face-threshold" type="range" min="0.20" max="0.90" step="0.05" value="0.50">
+              </label>
+              <label class="field">
+                <span class="field__label">Max Simultaneous Faces</span>
+                <select id="desk-face-max" class="select">
+                  <option value="1">1 Face</option>
+                  <option value="2">2 Faces</option>
+                  <option value="3">3 Faces</option>
+                  <option value="4" selected>4 Faces</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="controls-row" style="font-size: 0.84rem;">
+              <label><input id="desk-face-opt-boxes" type="checkbox" checked> Face Boxes</label>
+              <label><input id="desk-face-opt-landmarks" type="checkbox" checked> 478 Landmarks</label>
+              <label><input id="desk-face-opt-connectors" type="checkbox" checked> Feature Connectors</label>
+              <label><input id="desk-face-opt-outline" type="checkbox" checked> Face Outline</label>
+              <label><input id="desk-face-opt-regions" type="checkbox" checked> Eye/Mouth Regions</label>
+              <label><input id="desk-face-opt-cues" type="checkbox" checked> Cue Labels</label>
+            </div>
+
+            <div class="controls-row" style="font-size: 0.84rem;">
+              <span class="eyebrow" style="margin: 0 6px 0 0;">Active Cues:</span>
+              <label><input id="desk-cue-smile" type="checkbox" checked> Smile-like Shape</label>
+              <label><input id="desk-cue-mouth" type="checkbox" checked> Mouth Open/Closed</label>
+              <label><input id="desk-cue-eyes" type="checkbox" checked> Eyes Open/Closed</label>
+              <label><input id="desk-cue-brow" type="checkbox" checked> Eyebrow Raised</label>
+              <label><input id="desk-cue-move" type="checkbox" checked> Facial Movement</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 03 · Milestone 04 — Live Cues &amp; Activity</span>
+                <h3 class="panel__title">Observable Expression Cues &amp; Timeline</h3>
+              </div>
+            </div>
+            <div class="dual-cam-grid">
+              <div>
+                <span class="eyebrow">Currently Observed Cues</span>
+                <ul id="desk-face-live-cues" class="activity-list" hidden></ul>
+                <p id="desk-face-live-cues-empty" class="muted">No observable cues detected yet.</p>
+              </div>
+              <div>
+                <span class="eyebrow">Facial Detection Activity Timeline</span>
+                <ul id="desk-face-timeline" class="activity-list" hidden></ul>
+                <p id="desk-face-timeline-empty" class="muted">No facial detection timeline entries yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">IndexedDB v2 · Non-Biometric Metadata Only</span>
+                <h3 class="panel__title">Facial Detection Session Summaries &amp; History</h3>
+              </div>
+              <button id="desk-face-btn-clear-history" type="button" class="btn btn--danger">Clear Facial History</button>
+            </div>
+            <div class="form-grid">
+              <select id="desk-face-filter-session" class="select" aria-label="Filter by session"><option value="all">All Sessions</option></select>
+              <select id="desk-face-filter-device" class="select" aria-label="Filter by device"><option value="all">All Devices</option></select>
+              <select id="desk-face-filter-camera" class="select" aria-label="Filter by camera"><option value="all">All Cameras</option></select>
+            </div>
+            <div class="dual-cam-grid">
+              <div>
+                <span class="eyebrow">Saved Face Sessions</span>
+                <ul id="desk-face-sessions-list" class="activity-list" hidden></ul>
+                <p id="desk-face-sessions-empty" class="muted">No saved face detection sessions yet.</p>
+              </div>
+              <div>
+                <span class="eyebrow">Filtered Metadata Records</span>
+                <ul id="desk-face-records-list" class="activity-list" hidden></ul>
+                <p id="desk-face-records-empty" class="muted">No saved facial metadata records match the filter.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- 4. ANALYTICS (COMING SOON — PHASE 05) -->
         <section class="desk-view" data-desk-view="analytics" hidden>
           <div class="panel">
@@ -519,7 +641,7 @@
               </div>
               <div class="metric">
                 <span class="metric__label">Database Version</span>
-                <span id="desk-st-db-version" class="metric__value">v1</span>
+                <span id="desk-st-db-version" class="metric__value">v2</span>
               </div>
               <div class="metric">
                 <span class="metric__label">Saved Sessions</span>
@@ -547,6 +669,8 @@
                 <option value="device_records">device_records</option>
                 <option value="synchronization_queue">synchronization_queue</option>
                 <option value="analytics_summaries">analytics_summaries</option>
+                <option value="face_sessions">face_sessions</option>
+                <option value="face_detection_records">face_detection_records</option>
               </select>
               <button id="desk-st-btn-clear-store" type="button" class="btn">Clear Selected Store</button>
               <button id="desk-st-btn-clear-all" type="button" class="btn btn--danger">Clear All Local Data</button>
@@ -661,6 +785,8 @@
           <button id="mob-cam-btn-full" type="button" class="btn mob-touch-btn">Fullscreen</button>
           <button id="mob-cam-btn-detect-start" type="button" class="btn btn--primary mob-touch-btn" disabled>Start Detection</button>
           <button id="mob-cam-btn-detect-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Detection</button>
+          <button id="mob-cam-btn-face-start" type="button" class="btn btn--cyan mob-touch-btn" disabled>Start Face AI</button>
+          <button id="mob-cam-btn-face-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Face AI</button>
         </div>
 
         <div class="panel">
@@ -749,6 +875,22 @@
             <div class="metric"><span class="metric__label">People</span><span id="mob-det-cnt-people" class="metric__value">0</span></div>
             <div class="metric"><span class="metric__label">Animals</span><span id="mob-det-cnt-animals" class="metric__value">0</span></div>
             <div class="metric"><span class="metric__label">Inference</span><span id="mob-det-inf-ms" class="metric__value">—</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">Facial Features &amp; Cues (Phase 03)</h2>
+            <span id="mob-face-status" class="pill pill--muted">NOT_LOADED</span>
+          </div>
+          <div id="mob-face-error" class="cam-error-box" hidden></div>
+          <label class="controls-row" style="font-size: 0.85rem;">
+            <input id="mob-face-opt-landmarks" type="checkbox" checked>
+            <span>Display 478 Facial Landmarks</span>
+          </label>
+          <div class="metrics-grid">
+            <div class="metric"><span class="metric__label">Faces Detected</span><span id="mob-face-count" class="metric__value">0</span></div>
+            <div class="metric"><span class="metric__label">Observable Cues</span><span id="mob-face-cues" class="metric__value">None detected</span></div>
           </div>
         </div>
       </section>
