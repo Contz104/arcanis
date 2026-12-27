@@ -16,7 +16,8 @@ export const MODULE_CONTRACT = Object.freeze({
   domain: 'privacy',
   phase: 'Phase 01',
   milestone: 'P01-M01',
-  status: MODULE_STATUS.IMPLEMENTED,
+  status: MODULE_STATUS.READY,
+  implemented: true,
   description: 'Passively inspects browser permissions and enforces non-biometric, explicit-consent privacy invariants.',
   dependencies: ['core-app'],
 });

@@ -1,12 +1,16 @@
 /**
- * ARCANIS — Centralized Module Registry
- * Phase 01 — Milestone 01
+ * ARCANIS — Centralized Module Registry (Phase 01 — Milestone 01)
  *
- * Tracks every domain subsystem across the 7-phase roadmap with honest
- * implementation status so unbuilt features are never presented as active.
+ * Tracks every ARCANIS module across the 7-phase roadmap using the exact
+ * 6 official lifecycle states:
+ *   Available | Not Initialized | Initializing | Ready | Unavailable | Error
+ *
+ * Never reports future unbuilt modules as Ready merely because contracts exist.
  */
 
 import { EVENTS, MODULE_STATUS } from '../utils/constants.js';
+
+const VALID_STATES = new Set(Object.values(MODULE_STATUS));
 
 export class ModuleRegistry {
   /**
@@ -19,74 +23,94 @@ export class ModuleRegistry {
     this._modules = new Map();
   }
 
-  /**
-   * Register a domain module contract or active core module.
-   * @param {{
-   *   id: string,
-   *   name: string,
-   *   domain: string,
-   *   phase: string,
-   *   milestone: string,
-   *   status: string,
-   *   description: string,
-   *   dependencies?: string[],
-   * }} descriptor
-   */
   register(descriptor) {
     if (!descriptor || !descriptor.id || !descriptor.name) {
       throw new TypeError('[ARCANIS ModuleRegistry] Module descriptor requires id and name.');
     }
 
-    const entry = Object.freeze({
+    const rawStatus = descriptor.status || MODULE_STATUS.NOT_INITIALIZED;
+    const status = VALID_STATES.has(rawStatus) ? rawStatus : MODULE_STATUS.NOT_INITIALIZED;
+
+    const entry = {
       id: descriptor.id,
       name: descriptor.name,
       domain: descriptor.domain || 'core',
       phase: descriptor.phase || 'Phase 01',
       milestone: descriptor.milestone || 'P01-M01',
-      status: descriptor.status || MODULE_STATUS.NOT_IMPLEMENTED,
+      status,
+      implemented: Boolean(descriptor.implemented),
       description: descriptor.description || '',
-      dependencies: Object.freeze(Array.isArray(descriptor.dependencies) ? [...descriptor.dependencies] : []),
-    });
+      dependencies: Array.isArray(descriptor.dependencies) ? [...descriptor.dependencies] : [],
+      note: descriptor.note || '',
+      updatedAt: new Date().toISOString(),
+    };
 
     this._modules.set(entry.id, entry);
     this._sync();
-    this.eventBus.emit(EVENTS.MODULE_REGISTERED, entry);
-    return entry;
+    this.eventBus.emit(EVENTS.MODULE_REGISTERED, { ...entry });
+    return { ...entry };
+  }
+
+  setStatus(id, nextStatus, note = '') {
+    const mod = this._modules.get(id);
+    if (!mod) return null;
+    if (!VALID_STATES.has(nextStatus)) {
+      throw new TypeError(`[ARCANIS ModuleRegistry] Invalid module status "${nextStatus}".`);
+    }
+    const previous = mod.status;
+    mod.status = nextStatus;
+    if (note !== undefined) mod.note = String(note);
+    mod.updatedAt = new Date().toISOString();
+    this._sync();
+    this.eventBus.emit(EVENTS.MODULE_STATUS_CHANGED, {
+      id: mod.id,
+      previous,
+      current: nextStatus,
+      note: mod.note,
+    });
+    return { ...mod };
   }
 
   get(id) {
-    return this._modules.get(id) || null;
+    const mod = this._modules.get(id);
+    return mod ? { ...mod } : null;
   }
 
   list({ phase = 'all', status = 'all' } = {}) {
-    return Array.from(this._modules.values()).filter((m) => {
-      if (phase !== 'all' && m.phase !== phase) return false;
-      if (status !== 'all' && m.status !== status) return false;
-      return true;
-    });
+    return Array.from(this._modules.values())
+      .filter((m) => {
+        if (phase !== 'all' && m.phase !== phase) return false;
+        if (status !== 'all' && m.status !== status) return false;
+        return true;
+      })
+      .map((m) => ({ ...m }));
   }
 
   getSummary() {
-    let implemented = 0;
-    let notImplemented = 0;
-    let blocked = 0;
-    for (const m of this._modules.values()) {
-      if (m.status === MODULE_STATUS.IMPLEMENTED) implemented += 1;
-      else if (m.status === MODULE_STATUS.BLOCKED) blocked += 1;
-      else notImplemented += 1;
-    }
-    return {
+    const counts = {
       total: this._modules.size,
-      implemented,
-      notImplemented,
-      blocked,
+      ready: 0,
+      available: 0,
+      initializing: 0,
+      notInitialized: 0,
+      unavailable: 0,
+      error: 0,
     };
+    for (const m of this._modules.values()) {
+      if (m.status === MODULE_STATUS.READY) counts.ready += 1;
+      else if (m.status === MODULE_STATUS.AVAILABLE) counts.available += 1;
+      else if (m.status === MODULE_STATUS.INITIALIZING) counts.initializing += 1;
+      else if (m.status === MODULE_STATUS.UNAVAILABLE) counts.unavailable += 1;
+      else if (m.status === MODULE_STATUS.ERROR) counts.error += 1;
+      else counts.notInitialized += 1;
+    }
+    return counts;
   }
 
   _sync() {
     this.stateStore.updateSlice('modules', {
       summary: this.getSummary(),
-      list: Array.from(this._modules.values()),
+      list: this.list(),
     });
   }
 }

@@ -1,12 +1,13 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Service Worker (Phase 01 — Milestone 01: Clean Detection-First Foundation)
+ * Service Worker (Phase 01 Complete — Milestones 01–06)
  *
- * Uses strict relative scope URLs (./) for GitHub Pages subdirectory hosting.
- * Never caches external origins, non-GET requests, or camera streams.
+ * Strictly caches same-origin static application shell assets using relative
+ * URLs (./) for GitHub Pages compatibility. Never caches camera streams,
+ * non-GET requests, external origins, or private IndexedDB detection records.
  */
 
-const CACHE_VERSION = 'v2-m01';
+const CACHE_VERSION = 'v2-p1-final';
 const STATIC_CACHE = `arcanis-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `arcanis-runtime-${CACHE_VERSION}`;
 const CACHE_PREFIX = 'arcanis-';
@@ -21,20 +22,33 @@ const STATIC_ASSETS = [
   './assets/icons/icon-maskable-512.png',
   './styles/theme.css',
   './styles/base.css',
-  './styles/foundation.css',
+  './styles/desktop.css',
+  './styles/mobile.css',
   './src/main.js',
   './src/utils/constants.js',
   './src/utils/sanitize.js',
   './src/core/event-bus.js',
   './src/core/state-store.js',
+  './src/core/logger.js',
+  './src/core/error-handler.js',
+  './src/core/config.js',
   './src/core/device-profile.js',
   './src/core/system-capabilities.js',
   './src/core/module-registry.js',
   './src/core/app.js',
+  './src/platform/platform-detector.js',
+  './src/platform/pwa-manager.js',
   './src/privacy/privacy-guard.js',
-  './src/dashboard/foundation-shell.js',
-  './src/camera/index.js',
+  './src/storage/data-models.js',
+  './src/storage/local-storage-manager.js',
+  './src/storage/indexeddb-manager.js',
+  './src/storage/storage-manager.js',
   './src/storage/index.js',
+  './src/camera/camera-manager.js',
+  './src/camera/index.js',
+  './src/dashboard/modal-dialog.js',
+  './src/dashboard/desktop-dashboard.js',
+  './src/mobile/smartphone-ui.js',
   './src/detection/index.js',
   './src/face/index.js',
   './src/tracking/index.js',
@@ -65,7 +79,7 @@ self.addEventListener('install', (event) => {
               const res = await fetch(new Request(url, { cache: 'reload' }));
               if (res && res.ok && res.type === 'basic') await cache.put(url, res);
             } catch {
-              // Tolerate single transient fetch error during install
+              // Tolerate single transient fetch failure
             }
           })
         );

@@ -1,160 +1,634 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="arcane-dark" data-density="standard" data-layout="desktop">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0B16">
-  <meta name="description" content="ARCANIS — The Arcane Vision Engine. AI Computer Vision & Detection Analytics Platform for Desktop and Android.">
+  <meta name="description" content="ARCANIS — The Arcane Vision Engine. Detection-first AI Computer Vision platform for Desktop and Android.">
   <title>ARCANIS — The Arcane Vision Engine</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <link rel="stylesheet" href="./styles/theme.css">
   <link rel="stylesheet" href="./styles/base.css">
-  <link rel="stylesheet" href="./styles/foundation.css">
+  <link rel="stylesheet" href="./styles/desktop.css">
+  <link rel="stylesheet" href="./styles/mobile.css">
 </head>
 <body>
-  <div id="arcanis-root" class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand__mark" aria-hidden="true">◈</div>
+  <!-- =======================================================================
+       DESKTOP INTERFACE (PHASE 01 — MILESTONE 02)
+       ======================================================================= -->
+  <div id="desktop-shell" class="desktop-shell">
+    <aside class="desk-sidebar" aria-label="Primary desktop navigation">
+      <div class="brand-lockup">
+        <div class="brand-lockup__mark" aria-hidden="true">◈</div>
         <div>
-          <h1 class="brand__title">ARCANIS</h1>
-          <p class="brand__subtitle">THE ARCANE VISION ENGINE · SEE BEYOND THE VISIBLE.</p>
+          <h1 class="brand-lockup__title">ARCANIS</h1>
+          <p class="brand-lockup__sub">THE ARCANE VISION ENGINE</p>
         </div>
       </div>
-      <div class="topbar__badges">
-        <span id="arcanis-device-role" class="pill pill--gold">DETECTING DEVICE</span>
-        <span id="arcanis-network-badge" class="pill pill--cyan">ONLINE</span>
-        <span id="arcanis-status-badge" class="pill pill--muted">INITIALIZING</span>
+
+      <nav id="desk-sidebar-nav" class="sidebar-nav" aria-label="Desktop sections"></nav>
+
+      <div class="sidebar-footer">
+        <p id="desk-version-footer">ARCANIS v2.0.0-p1 · Starless Studio</p>
+        <p>See Beyond the Visible.</p>
+      </div>
+    </aside>
+
+    <div class="desk-main">
+      <header class="desk-topbar">
+        <div>
+          <span class="eyebrow">Phase 01 · Foundation &amp; Interface</span>
+          <h2 id="desk-top-view-title" class="desk-topbar__title">Overview</h2>
+        </div>
+
+        <div class="desk-topbar__right">
+          <span id="desk-top-cam-led" class="pill pill--alert" hidden>● CAMERA LIVE</span>
+          <span id="desk-top-net" class="pill pill--cyan">ONLINE</span>
+          <span id="desk-top-status" class="pill pill--muted">INITIALIZING</span>
+          <button id="desk-btn-install-pwa" type="button" class="btn btn--primary" hidden>Install App</button>
+          <button id="desk-btn-notifs" type="button" class="btn" aria-label="Toggle notifications">
+            Alerts (<span id="desk-notif-count">0</span>)
+          </button>
+        </div>
+      </header>
+
+      <section id="desk-notif-drawer" class="desk-notif-drawer" hidden aria-label="Notifications">
+        <div class="row-between" style="margin-bottom: 10px;">
+          <strong>System Notifications &amp; Errors</strong>
+          <button id="desk-btn-clear-notifs" type="button" class="btn">Clear</button>
+        </div>
+        <ul id="desk-notif-list" class="activity-list" hidden></ul>
+        <p id="desk-notif-empty" class="muted">No active notifications.</p>
+      </section>
+
+      <main class="desk-workspace">
+        <!-- 1. OVERVIEW -->
+        <section class="desk-view" data-desk-view="overview">
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">System Overview</span>
+                <h3 class="panel__title">ARCANIS Platform Status</h3>
+              </div>
+              <div class="controls-row">
+                <button id="desk-btn-quick-cam" type="button" class="btn btn--primary">Open Live Cameras</button>
+                <button id="desk-btn-refresh-diag" type="button" class="btn">Refresh Diagnostics</button>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">System Status</span>
+                <span id="desk-ov-system-status" class="metric__value">Initializing…</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Desktop Camera</span>
+                <span id="desk-ov-desktop-cam" class="metric__value">Idle</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Smartphone Client</span>
+                <span id="desk-ov-phone-status" class="metric__value">Disconnected (Phase 06)</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Platform &amp; Capabilities</span>
+                <span id="desk-ov-perf-info" class="metric__value">Checking…</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Local Storage</span>
+                <span id="desk-ov-storage-status" class="metric__value">Checking…</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Module Registry</span>
+                <span id="desk-ov-modules-count" class="metric__value">Checking…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Detection Pipeline</span>
+                <h3 class="panel__title">Detection Summary (Phase 02 Ready)</h3>
+              </div>
+              <span class="pill pill--muted">NO DETECTIONS YET</span>
+            </div>
+            <div class="empty-state">
+              No AI detection sessions have run yet. Phase 01 establishes working local camera access and IndexedDB storage; real object, person, animal, and facial detection models arrive in Phases 02–03.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Live Event Stream</span>
+                <h3 class="panel__title">Recent System Activity</h3>
+              </div>
+            </div>
+            <ul id="desk-ov-activity-list" class="activity-list" hidden></ul>
+            <p id="desk-ov-activity-empty" class="muted">No activity recorded yet.</p>
+          </div>
+        </section>
+
+        <!-- 2. LIVE CAMERAS (MILESTONE 04) -->
+        <section class="desk-view" data-desk-view="cameras" hidden>
+          <div class="dual-cam-grid">
+            <!-- DESKTOP CAMERA CARD -->
+            <article class="panel" aria-labelledby="heading-desk-cam">
+              <div class="panel__head">
+                <div>
+                  <span class="eyebrow">Primary Local Capture</span>
+                  <h3 id="heading-desk-cam" class="panel__title">Desktop Camera</h3>
+                </div>
+                <span id="desk-cam-status" class="pill pill--muted">Idle</span>
+              </div>
+
+              <div id="desk-cam-stage" class="cam-stage">
+                <span id="desk-cam-live-badge" class="cam-live-badge" hidden>
+                  <span class="cam-live-dot" aria-hidden="true"></span> LIVE
+                </span>
+                <video id="desk-cam-video" class="cam-video" autoplay muted playsinline></video>
+                <div id="desk-cam-empty" class="cam-empty">
+                  <strong>Camera Standby</strong>
+                  <p class="muted">Press <strong>Start Camera</strong> to request browser permission and open your local webcam. ARCANIS never activates cameras automatically.</p>
+                </div>
+              </div>
+
+              <div id="desk-cam-error" class="cam-error-box" hidden></div>
+
+              <div class="metrics-grid">
+                <div class="metric">
+                  <span class="metric__label">Camera Source</span>
+                  <span id="desk-cam-source" class="metric__value">Inactive</span>
+                </div>
+                <div class="metric">
+                  <span class="metric__label">Resolution</span>
+                  <span id="desk-cam-resolution" class="metric__value">—</span>
+                </div>
+                <div class="metric">
+                  <span class="metric__label">Measured FPS</span>
+                  <span id="desk-cam-fps" class="metric__value">—</span>
+                </div>
+              </div>
+
+              <div class="controls-row">
+                <button id="desk-cam-btn-start" type="button" class="btn btn--primary">Start Camera</button>
+                <button id="desk-cam-btn-stop" type="button" class="btn btn--danger" disabled>Stop Camera</button>
+                <button id="desk-cam-btn-switch" type="button" class="btn btn--cyan">Switch Camera</button>
+                <button id="desk-cam-btn-full" type="button" class="btn">Fullscreen</button>
+              </div>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field__label">Select Camera Device</span>
+                  <select id="desk-cam-select-device" class="select"></select>
+                </label>
+                <label class="field">
+                  <span class="field__label">Resolution Profile</span>
+                  <select id="desk-cam-select-res" class="select">
+                    <option value="low">Low (640×360)</option>
+                    <option value="balanced" selected>Balanced (960×540)</option>
+                    <option value="high">High (1280×720)</option>
+                  </select>
+                </label>
+              </div>
+            </article>
+
+            <!-- SMARTPHONE CAMERA CARD (HONEST DISCONNECTED STATE) -->
+            <article class="panel" aria-labelledby="heading-phone-cam">
+              <div class="panel__head">
+                <div>
+                  <span class="eyebrow">Secondary Portable Client</span>
+                  <h3 id="heading-phone-cam" class="panel__title">Smartphone Camera</h3>
+                </div>
+                <span id="desk-phone-status-badge" class="pill pill--muted">DISCONNECTED</span>
+              </div>
+
+              <div class="cam-stage">
+                <div class="cam-empty">
+                  <strong>No Smartphone Stream Connected</strong>
+                  <p class="muted">Real QR pairing, detection sync, and optional WebRTC smartphone video streaming will be implemented in Phase 06. ARCANIS never simulates a fake live feed.</p>
+                </div>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric">
+                  <span class="metric__label">Device Info</span>
+                  <span id="desk-phone-device-info" class="metric__value">No smartphone paired</span>
+                </div>
+                <div class="metric">
+                  <span class="metric__label">Last Synchronization</span>
+                  <span id="desk-phone-last-sync" class="metric__value">Never</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3. DETECTION (COMING SOON — PHASE 02–04) -->
+        <section class="desk-view" data-desk-view="detection" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phases 02 – 04 · Scheduled Vision Pipeline</span>
+                <h3 class="panel__title">AI Detection, Facial Cues &amp; Tracking</h3>
+              </div>
+              <span class="pill pill--warn">COMING SOON</span>
+            </div>
+            <div class="empty-state">
+              AI vision models are intentionally not active in Phase 01. Clean module contracts are registered for Object/Person/Animal Detection (Phase 02), Non-Biometric Facial Landmarks &amp; Observable Cues (Phase 03), and IoU Tracking + Short-Term Trajectory Estimation (Phase 04).
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ANALYTICS (COMING SOON — PHASE 05) -->
+        <section class="desk-view" data-desk-view="analytics" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 05 · Real-Data Visualizations</span>
+                <h3 class="panel__title">Detection Analytics &amp; Charts</h3>
+              </div>
+              <span class="pill pill--warn">COMING SOON</span>
+            </div>
+            <div class="empty-state">
+              No analytics charts are rendered yet because zero real detection records exist. Charts will only visualize genuine IndexedDB detection sessions once Phase 02 &amp; Phase 05 are implemented.
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DEVICES (COMING SOON — PHASE 06) -->
+        <section class="desk-view" data-desk-view="devices" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 06 · Dual-Device Ecosystem</span>
+                <h3 class="panel__title">Device Pairing &amp; Synchronization</h3>
+              </div>
+              <span class="pill pill--warn">COMING SOON</span>
+            </div>
+            <div class="empty-state">
+              No paired smartphones yet. Temporary QR code pairing, device registry, offline sync queue, and optional WebRTC streaming arrive in Phase 06.
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. HISTORY (INDEXEDDB READY — M05) -->
+        <section class="desk-view" data-desk-view="history" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Phase 01 M05 · IndexedDB Persistence</span>
+                <h3 class="panel__title">Detection History &amp; Stored Records</h3>
+              </div>
+              <span class="pill pill--ok">DATABASE READY</span>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">Detection Sessions</span>
+                <span id="desk-hist-sessions-count" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Detection Records</span>
+                <span id="desk-hist-records-count" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Tracking Records</span>
+                <span id="desk-hist-tracking-count" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Sync Queue Items</span>
+                <span id="desk-hist-queue-count" class="metric__value">0</span>
+              </div>
+            </div>
+            <div class="empty-state">
+              Database schema is initialized with 7 indexed stores and zero fabricated records. Saved detection sessions will appear here automatically once Phase 02 runs real detections.
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS, STORAGE & DIAGNOSTICS -->
+        <section class="desk-view" data-desk-view="settings" hidden>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">LocalStorage Preferences</span>
+                <h3 class="panel__title">Application &amp; Camera Settings</h3>
+              </div>
+              <button id="desk-btn-reset-prefs" type="button" class="btn">Reset Preferences</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Theme</span>
+                <select id="desk-set-theme" class="select">
+                  <option value="arcane-dark">Arcane Dark (Default)</option>
+                  <option value="high-contrast">High Contrast Obsidian</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Dashboard Layout Density</span>
+                <select id="desk-set-layout" class="select">
+                  <option value="standard">Standard</option>
+                  <option value="compact">Compact</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Interface Mode</span>
+                <select id="desk-set-ui-mode" class="select">
+                  <option value="auto">Auto (Responsive)</option>
+                  <option value="desktop">Desktop Dashboard</option>
+                  <option value="smartphone">Smartphone Interface</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Default Camera Resolution</span>
+                <select id="desk-set-resolution" class="select">
+                  <option value="low">Low (640×360)</option>
+                  <option value="balanced">Balanced (960×540)</option>
+                  <option value="high">High (1280×720)</option>
+                </select>
+              </label>
+            </div>
+            <label class="controls-row" style="font-size: 0.86rem;">
+              <input id="desk-set-mirror" type="checkbox" checked>
+              <span>Mirror front-facing camera preview</span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Milestone 05 · IndexedDB Storage Manager</span>
+                <h3 class="panel__title">Storage Information &amp; Data Controls</h3>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">IndexedDB Status</span>
+                <span id="desk-st-idb-status" class="metric__value">Checking…</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Database Version</span>
+                <span id="desk-st-db-version" class="metric__value">v1</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Saved Sessions</span>
+                <span id="desk-st-sessions" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Saved Detection Records</span>
+                <span id="desk-st-records" class="metric__value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Storage Availability</span>
+                <span id="desk-st-quota" class="metric__value">Checking…</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Last DB Init</span>
+                <span id="desk-st-last-init" class="metric__value">—</span>
+              </div>
+            </div>
+            <div class="controls-row">
+              <select id="desk-st-clear-select" class="select" aria-label="Select store to clear">
+                <option value="application_settings">application_settings</option>
+                <option value="detection_sessions">detection_sessions</option>
+                <option value="detection_records">detection_records</option>
+                <option value="tracking_records">tracking_records</option>
+                <option value="device_records">device_records</option>
+                <option value="synchronization_queue">synchronization_queue</option>
+                <option value="analytics_summaries">analytics_summaries</option>
+              </select>
+              <button id="desk-st-btn-clear-store" type="button" class="btn">Clear Selected Store</button>
+              <button id="desk-st-btn-clear-all" type="button" class="btn btn--danger">Clear All Local Data</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Milestone 01 · Architecture Inspector</span>
+                <h3 class="panel__title">Module Registry &amp; Browser Capabilities</h3>
+              </div>
+            </div>
+            <div id="desk-modules-list" class="cards-grid"></div>
+            <div id="desk-caps-list" class="cards-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="eyebrow">Privacy &amp; Technical Disclosure</span>
+                <h3 class="panel__title">Privacy Rules &amp; Known Limitations</h3>
+              </div>
+            </div>
+            <ul id="desk-privacy-list" class="muted"></ul>
+            <div id="desk-limitations-list" class="cards-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       DEDICATED SMARTPHONE INTERFACE (PHASE 01 — MILESTONE 03)
+       ======================================================================= -->
+  <div id="mobile-shell" class="mobile-shell" hidden>
+    <header class="mob-header">
+      <div class="mob-header__brand">
+        <span aria-hidden="true">◈</span>
+        <span>ARCANIS</span>
+      </div>
+      <div class="controls-row">
+        <span id="mob-top-cam-led" class="pill pill--alert" hidden>● LIVE</span>
+        <span id="mob-top-net" class="pill pill--cyan">ONLINE</span>
       </div>
     </header>
 
-    <main>
-      <!-- 1. Foundation Overview & Pipeline -->
-      <section class="panel" aria-labelledby="heading-overview">
-        <div class="panel__head">
-          <div>
-            <span class="eyebrow">Phase 01 · Milestone 01 — Project Foundation &amp; Architecture</span>
-            <h2 id="heading-overview" class="panel__title">Detection-First Platform Readiness</h2>
-          </div>
-          <div class="controls-row">
-            <span id="arcanis-version-label" class="pill pill--muted">v2.0.0-alpha.1</span>
-            <button id="arcanis-btn-refresh" type="button" class="btn">Re-check Capabilities</button>
-          </div>
-        </div>
-
-        <p class="muted">
-          Core experience pipeline — downstream camera, AI detection, tracking, charts, and device sync modules are cleanly staged and will be built milestone-by-milestone without fabricated outputs.
-        </p>
-        <ol id="arcanis-pipeline-list" class="pipeline" aria-label="ARCANIS core pipeline"></ol>
-
-        <div class="metrics-grid">
-          <div class="metric">
-            <span class="metric__label">Detected Runtime</span>
-            <span id="metric-device-platform" class="metric__value">Checking…</span>
-          </div>
-          <div class="metric">
-            <span class="metric__label">Recommended Profile</span>
-            <span id="metric-recommended-profile" class="metric__value">BALANCED</span>
-          </div>
-          <div class="metric">
-            <span class="metric__label">Browser Vision APIs</span>
-            <span id="metric-capabilities-ratio" class="metric__value">Checking…</span>
-          </div>
-          <div class="metric">
-            <span class="metric__label">Architecture Modules</span>
-            <span id="metric-modules-ratio" class="metric__value">Checking…</span>
-          </div>
-          <div class="metric">
-            <span class="metric__label">Camera Permission (Passive)</span>
-            <span id="metric-camera-permission" class="metric__value">Checking…</span>
-          </div>
-          <div class="metric">
-            <span class="metric__label">PWA Service Worker</span>
-            <span id="metric-sw-status" class="metric__value">Checking…</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Browser & Vision Capability Matrix -->
-      <section class="panel" aria-labelledby="heading-capabilities">
-        <div class="panel__head">
-          <div>
-            <span class="eyebrow">Read-Only Runtime Inspection</span>
-            <h2 id="heading-capabilities" class="panel__title">Browser &amp; Computer Vision Capabilities</h2>
-          </div>
-        </div>
-        <div id="arcanis-capabilities-grid" class="cap-grid"></div>
-      </section>
-
-      <!-- 3. Privacy Invariants & Known Technical Limitations -->
-      <section class="two-col" aria-label="Privacy and limitations">
+    <main class="mob-content">
+      <!-- 1. HOME -->
+      <section class="mob-view" data-mob-view="home">
         <div class="panel">
           <div class="panel__head">
             <div>
-              <span class="eyebrow">Section 13 · Responsible Detection</span>
-              <h2 class="panel__title">Privacy &amp; Free-First Guarantees</h2>
+              <span class="eyebrow">Portable Vision Client</span>
+              <h2 class="panel__title">ARCANIS Mobile Home</h2>
             </div>
-            <span class="pill pill--ok">ENFORCED</span>
           </div>
-          <ul id="arcanis-privacy-list" class="privacy-list"></ul>
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric__label">ARCANIS Status</span>
+              <span id="mob-home-status" class="metric__value">Initializing…</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Camera Availability</span>
+              <span id="mob-home-cam-avail" class="metric__value">Checking…</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Detection Engine</span>
+              <span id="mob-home-det-avail" class="metric__value">Not Initialized (Phase 02)</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Desktop Pairing</span>
+              <span id="mob-home-pair-status" class="metric__value">Disconnected (Phase 06)</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Local Storage</span>
+              <span id="mob-home-storage" class="metric__value">Checking…</span>
+            </div>
+          </div>
+          <button id="mob-btn-open-cam" type="button" class="btn btn--primary mob-touch-btn">Open Smartphone Camera</button>
         </div>
 
         <div class="panel">
           <div class="panel__head">
-            <div>
-              <span class="eyebrow">Section 16.1 · Transparent Engineering</span>
-              <h2 class="panel__title">Known Technical Limitations</h2>
+            <h3 class="panel__title">Recent Activity</h3>
+          </div>
+          <ul id="mob-home-activity-list" class="activity-list" hidden></ul>
+          <p id="mob-home-activity-empty" class="muted">No activity yet.</p>
+        </div>
+      </section>
+
+      <!-- 2. CAMERA (MILESTONE 04) -->
+      <section class="mob-view" data-mob-view="camera" hidden>
+        <div id="mob-cam-stage" class="mob-cam-stage">
+          <span id="mob-cam-live-badge" class="cam-live-badge" hidden>
+            <span class="cam-live-dot" aria-hidden="true"></span> LIVE
+          </span>
+          <video id="mob-cam-video" class="cam-video" autoplay muted playsinline></video>
+          <div id="mob-cam-empty" class="cam-empty">
+            <strong>Camera Ready</strong>
+            <p class="muted">Tap <strong>Start Camera</strong> to grant permission and open your phone camera.</p>
+          </div>
+        </div>
+
+        <div id="mob-cam-error" class="cam-error-box" hidden></div>
+
+        <div class="mob-touch-grid">
+          <button id="mob-cam-btn-start" type="button" class="btn btn--primary mob-touch-btn">Start Camera</button>
+          <button id="mob-cam-btn-stop" type="button" class="btn btn--danger mob-touch-btn" disabled>Stop Camera</button>
+          <button id="mob-cam-btn-flip" type="button" class="btn btn--cyan mob-touch-btn">Flip Front / Rear</button>
+          <button id="mob-cam-btn-full" type="button" class="btn mob-touch-btn">Fullscreen</button>
+        </div>
+
+        <div class="panel">
+          <label class="field">
+            <span class="field__label">Resolution Profile</span>
+            <select id="mob-cam-select-res" class="select">
+              <option value="low">Low (640×360 — Battery Friendly)</option>
+              <option value="balanced" selected>Balanced (960×540)</option>
+              <option value="high">High (1280×720)</option>
+            </select>
+          </label>
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric__label">Camera Status</span>
+              <span id="mob-cam-status" class="metric__value">Idle</span>
             </div>
-            <span class="pill pill--warn">DISCLOSED</span>
+            <div class="metric">
+              <span class="metric__label">Resolution</span>
+              <span id="mob-cam-resolution" class="metric__value">balanced</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Measured FPS</span>
+              <span id="mob-cam-fps" class="metric__value">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric__label">Detection Status</span>
+              <span class="metric__value">Phase 02 (Not Initialized)</span>
+            </div>
           </div>
-          <div id="arcanis-limitations-list" class="limitations-stack"></div>
         </div>
       </section>
 
-      <!-- 4. Modular Architecture Registry -->
-      <section class="panel" aria-labelledby="heading-modules">
-        <div class="panel__head">
-          <div>
-            <span class="eyebrow">Section 14.5 · Modular ES Architecture</span>
-            <h2 id="heading-modules" class="panel__title">Registered Subsystem Contracts</h2>
+      <!-- 3. DETECTION -->
+      <section class="mob-view" data-mob-view="detection" hidden>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">Local Detection</h2>
+            <span class="pill pill--warn">PHASE 02</span>
           </div>
-          <div class="controls-row">
-            <select id="arcanis-filter-phase" class="select" aria-label="Filter modules by phase">
-              <option value="all">All Phases</option>
-              <option value="Phase 01">Phase 01</option>
-              <option value="Phase 02">Phase 02</option>
-              <option value="Phase 03">Phase 03</option>
-              <option value="Phase 04">Phase 04</option>
-              <option value="Phase 05">Phase 05</option>
-              <option value="Phase 06">Phase 06</option>
-            </select>
-            <select id="arcanis-filter-status" class="select" aria-label="Filter modules by status">
-              <option value="all">All Statuses</option>
-              <option value="IMPLEMENTED">Implemented</option>
-              <option value="NOT_IMPLEMENTED">Not Implemented</option>
-            </select>
+          <div class="empty-state">
+            On-device AI object, person, animal, and facial feature detection models will be added in Phases 02–03.
           </div>
         </div>
-        <div id="arcanis-modules-grid" class="modules-grid"></div>
       </section>
 
-      <!-- 5. Official 7-Phase / 30-Milestone Roadmap -->
-      <section class="panel" aria-labelledby="heading-roadmap">
-        <div class="panel__head">
-          <div>
-            <span class="eyebrow">Section 15 · Development Roadmap</span>
-            <h2 id="heading-roadmap" class="panel__title">7 Phases · 30 Milestones</h2>
+      <!-- 4. DEVICES -->
+      <section class="mob-view" data-mob-view="devices" hidden>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">Desktop Pairing</h2>
+            <span class="pill pill--warn">PHASE 06</span>
+          </div>
+          <div class="empty-state">
+            QR code pairing and real-time synchronization with the ARCANIS Desktop Dashboard arrive in Phase 06.
           </div>
         </div>
-        <div id="arcanis-roadmap-grid" class="roadmap-grid"></div>
+      </section>
+
+      <!-- 5. SETTINGS -->
+      <section class="mob-view" data-mob-view="settings" hidden>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">Mobile Settings &amp; PWA</h2>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span class="field__label">Theme</span>
+              <select id="mob-set-theme" class="select">
+                <option value="arcane-dark">Arcane Dark</option>
+                <option value="high-contrast">High Contrast</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Interface Mode</span>
+              <select id="mob-set-ui-mode" class="select">
+                <option value="auto">Auto (Mobile)</option>
+                <option value="smartphone">Smartphone View</option>
+                <option value="desktop">Desktop View</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Default Resolution</span>
+              <select id="mob-set-resolution" class="select">
+                <option value="low">Low (640×360)</option>
+                <option value="balanced">Balanced (960×540)</option>
+                <option value="high">High (1280×720)</option>
+              </select>
+            </label>
+          </div>
+          <label class="controls-row" style="font-size: 0.86rem;">
+            <input id="mob-set-mirror" type="checkbox" checked>
+            <span>Mirror front camera</span>
+          </label>
+          <div class="metric">
+            <span class="metric__label">PWA Status</span>
+            <span id="mob-pwa-status" class="metric__value">Checking…</span>
+          </div>
+          <button id="mob-btn-install-pwa" type="button" class="btn btn--primary mob-touch-btn" hidden>Install ARCANIS PWA</button>
+          <div class="metric">
+            <span class="metric__label">Local Storage</span>
+            <span id="mob-st-summary" class="metric__value">Checking…</span>
+          </div>
+          <button id="mob-btn-clear-all" type="button" class="btn btn--danger mob-touch-btn">Clear Local Data</button>
+        </div>
       </section>
     </main>
 
-    <footer class="footer">
-      ARCANIS — The Arcane Vision Engine · Developed by Starless Studio (Contz) · Free-First · Local-First PWA
-    </footer>
+    <nav id="mob-bottom-nav" class="mob-bottom-nav" aria-label="Smartphone navigation"></nav>
+  </div>
+
+  <!-- REUSABLE CONFIRMATION MODAL -->
+  <div id="arcanis-modal-backdrop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="arcanis-modal-title">
+    <div class="modal-card">
+      <h3 id="arcanis-modal-title" class="panel__title">Confirm Action</h3>
+      <p id="arcanis-modal-body" class="muted"></p>
+      <div class="modal-actions">
+        <button id="arcanis-modal-cancel" type="button" class="btn">Cancel</button>
+        <button id="arcanis-modal-confirm" type="button" class="btn btn--primary">Confirm</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./src/main.js"></script>

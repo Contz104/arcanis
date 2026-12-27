@@ -1,0 +1,114 @@
+/* ==========================================================================
+   ARCANIS — Dedicated Smartphone Mobile-First Styles (Phase 01 — Milestone 03)
+   Touch-friendly >= 44px controls, 5-tab bottom navigation, zero desktop squeeze
+   ========================================================================== */
+
+.mobile-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+
+.mob-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(11, 11, 22, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.mob-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+  font-size: 0.98rem;
+}
+
+.mob-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.mob-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mob-cam-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 56vh;
+  background: #070710;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.mob-touch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mob-touch-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.mob-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: rgba(11, 11, 22, 0.97);
+  border-top: 1px solid var(--border-subtle);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.mob-tab {
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 0.7rem;
+}
+
+.mob-tab__icon {
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.mob-tab.is-active {
+  color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+  font-weight: 600;
+}

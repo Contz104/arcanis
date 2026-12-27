@@ -8,12 +8,12 @@
   --bg-primary: #0B0B16;
   --bg-elevated: #111122;
   --surface-panel: #1A1A2E;
-  --surface-card: rgba(16, 16, 34, 0.88);
+  --surface-card: rgba(14, 14, 30, 0.9);
 
   --accent-gold: #D4AF37;
   --accent-gold-soft: rgba(212, 175, 55, 0.14);
   --accent-purple: #8B5CF6;
-  --accent-purple-soft: rgba(139, 92, 246, 0.15);
+  --accent-purple-soft: rgba(139, 92, 246, 0.16);
   --accent-cyan: #00E5FF;
   --accent-cyan-soft: rgba(0, 229, 255, 0.14);
 
@@ -27,12 +27,27 @@
 
   --border-subtle: rgba(212, 175, 55, 0.22);
   --border-hairline: rgba(230, 230, 240, 0.08);
-  --border-gold: rgba(212, 175, 55, 0.52);
+  --border-gold: rgba(212, 175, 55, 0.55);
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-pill: 999px;
 
+  --space-panel: 18px;
+  --space-gap: 16px;
+
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root[data-theme="high-contrast"] {
+  --bg-primary: #05050B;
+  --surface-panel: #101020;
+  --border-subtle: rgba(212, 175, 55, 0.44);
+  --border-gold: rgba(212, 175, 55, 0.85);
+}
+
+:root[data-density="compact"] {
+  --space-panel: 12px;
+  --space-gap: 10px;
 }

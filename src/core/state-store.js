@@ -1,13 +1,13 @@
 /**
  * ARCANIS — Centralized Detection-First State Store
- * Phase 01 — Milestone 01
- *
- * Holds honest live runtime state across the ARCANIS pipeline:
- * CAMERA -> DETECTION -> TRACKING -> ANALYSIS -> DASHBOARD -> SYNCHRONIZATION
+ * Phase 01 — Complete Foundation (M01–M06)
  */
 
 import {
   APP_INFO,
+  CAMERA_STATES,
+  DB_CONFIG,
+  DEFAULT_CONFIG,
   DUAL_CAMERA_MODES,
   EVENTS,
   PERFORMANCE_PROFILES,
@@ -25,9 +25,20 @@ export function createInitialState() {
       status: 'INITIALIZING',
       online: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
       bootedAt: null,
+      bootDurationMs: 0,
       lastError: null,
     },
+    config: {
+      ...DEFAULT_CONFIG,
+      overlayPreferences: { ...DEFAULT_CONFIG.overlayPreferences },
+    },
+    ui: {
+      activeLayout: 'desktop', // 'desktop' | 'smartphone'
+      desktopView: 'overview',
+      mobileView: 'home',
+    },
     device: {
+      deviceId: 'local-device',
       role: 'Desktop',
       platform: 'Unknown',
       browser: 'Unknown',
@@ -53,41 +64,92 @@ export function createInitialState() {
       checkedAt: null,
     },
     modules: {
-      summary: { total: 0, implemented: 0, notImplemented: 0, blocked: 0 },
+      summary: {
+        total: 0,
+        ready: 0,
+        available: 0,
+        initializing: 0,
+        notInitialized: 0,
+        unavailable: 0,
+        error: 0,
+      },
       list: [],
     },
-    serviceWorker: {
-      supported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
-      status: 'unregistered',
-    },
-    // Downstream pipeline slices initialized honestly as inactive until their milestones are built
     camera: {
-      implemented: false,
-      status: 'NOT_IMPLEMENTED',
-      activeStreams: 0,
+      status: CAMERA_STATES.IDLE,
+      active: false,
+      sourceLabel: 'Inactive',
+      deviceId: '',
+      facingMode: 'environment',
+      resolutionProfile: 'balanced',
+      resolution: { width: 0, height: 0 },
+      fps: 0,
+      availableDevices: [],
+      error: null,
+      lastStartedAt: null,
+      lastStoppedAt: null,
+      smartphoneRemote: {
+        status: SYNC_STATES.DISCONNECTED,
+        deviceName: 'No smartphone paired',
+        lastSyncAt: null,
+        streamActive: false,
+      },
     },
+    storage: {
+      indexedDbReady: false,
+      indexedDbMode: 'Initializing',
+      localStorageAvailable: false,
+      databaseName: DB_CONFIG.NAME,
+      databaseVersion: DB_CONFIG.VERSION,
+      lastInitializedAt: null,
+      counts: {
+        application_settings: 0,
+        detection_sessions: 0,
+        detection_records: 0,
+        tracking_records: 0,
+        device_records: 0,
+        synchronization_queue: 0,
+        analytics_summaries: 0,
+      },
+      quotaEstimate: null,
+      lastError: null,
+    },
+    pwa: {
+      swSupported: typeof navigator !== 'undefined' && 'serviceWorker' in navigator,
+      swStatus: 'unregistered',
+      installable: false,
+      installed: false,
+      offlineReady: false,
+    },
+    activity: {
+      entries: [],
+    },
+    notifications: {
+      items: [],
+    },
+    // Future Phase 02–06 slices kept honestly inactive & zeroed
     detection: {
       implemented: false,
-      status: 'NOT_IMPLEMENTED',
-      activeModel: null,
+      status: 'Not Initialized (Phase 02)',
       currentObjects: 0,
       currentPeople: 0,
       fps: 0,
     },
     face: {
       implemented: false,
-      status: 'NOT_IMPLEMENTED',
+      status: 'Not Initialized (Phase 03)',
       currentFaces: 0,
     },
     tracking: {
       implemented: false,
-      status: 'NOT_IMPLEMENTED',
+      status: 'Not Initialized (Phase 04)',
       activeTracks: 0,
     },
     sync: {
       implemented: false,
       status: SYNC_STATES.DISCONNECTED,
       pairedDevices: 0,
+      lastSyncAt: null,
     },
   };
 }

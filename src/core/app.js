@@ -1,28 +1,38 @@
 /**
  * ARCANIS — The Arcane Vision Engine
- * Core Application Bootstrap (Phase 01 — Milestone 01)
+ * Master Application Orchestrator — Complete Phase 01 (Milestones 01–06)
  *
- * Orchestrates clean startup without prompting permissions or fabricating
- * unavailable computer vision modules:
- * 1. Register core & domain module contracts
- * 2. Detect Desktop vs Smartphone runtime profile
- * 3. Detect read-only browser & vision API capabilities
- * 4. Inspect camera permission passively via PrivacyGuard
- * 5. Mount Phase 01 M01 Foundation Shell UI (when DOM is present)
- * 6. Register PWA Service Worker (when supported & secure context)
+ * Integrates:
+ * - M01: EventBus, StateStore, Logger, ErrorHandler, ConfigManager, ModuleRegistry, PlatformDetector, PrivacyGuard
+ * - M02: DesktopDashboard (7-section desktop control center)
+ * - M03: SmartphoneUI (5-tab dedicated touch interface) + PWAManager
+ * - M04: CameraManager (real WebRTC camera access, switching, FPS, cleanup)
+ * - M05: StorageManager (IndexedDB 7 stores + LocalStorage preferences)
+ * - M06: Full cross-module event & state integration
  */
 
 import { APP_INFO, EVENTS, MODULE_STATUS } from '../utils/constants.js';
 import { EventBus } from './event-bus.js';
 import { StateStore } from './state-store.js';
+import { Logger } from './logger.js';
+import { ErrorHandler } from './error-handler.js';
+import { ConfigManager } from './config.js';
 import { ModuleRegistry } from './module-registry.js';
-import { detectDeviceProfile } from './device-profile.js';
-import { detectSystemCapabilities } from './system-capabilities.js';
+import {
+  detectDeviceProfile,
+  detectSystemCapabilities,
+  resolveActiveLayout,
+  MODULE_CONTRACT as platformContract,
+} from '../platform/platform-detector.js';
+import { PWAManager, MODULE_CONTRACT as pwaContract } from '../platform/pwa-manager.js';
 import { PrivacyGuard, MODULE_CONTRACT as privacyContract } from '../privacy/privacy-guard.js';
-import { FoundationShell, MODULE_CONTRACT as shellContract } from '../dashboard/foundation-shell.js';
+import { StorageManager, MODULE_CONTRACT as storageContract } from '../storage/storage-manager.js';
+import { CameraManager, MODULE_CONTRACT as cameraContract } from '../camera/camera-manager.js';
+import { ModalDialog } from '../dashboard/modal-dialog.js';
+import { DesktopDashboard, MODULE_CONTRACT as desktopContract } from '../dashboard/desktop-dashboard.js';
+import { SmartphoneUI, MODULE_CONTRACT as mobileContract } from '../mobile/smartphone-ui.js';
 
-import { MODULE_CONTRACT as cameraContract } from '../camera/index.js';
-import { MODULE_CONTRACT as storageContract } from '../storage/index.js';
+// Documented Phase 02–06 contracts (strictly NOT_INITIALIZED in Phase 01)
 import { MODULE_CONTRACT as detectionContract } from '../detection/index.js';
 import { MODULE_CONTRACT as faceContract } from '../face/index.js';
 import { MODULE_CONTRACT as trackingContract } from '../tracking/index.js';
@@ -39,69 +49,148 @@ export const CORE_CONTRACT = Object.freeze({
   domain: 'core',
   phase: 'Phase 01',
   milestone: 'P01-M01',
-  status: MODULE_STATUS.IMPLEMENTED,
-  description: 'EventBus, StateStore, DeviceProfile, Capability Inspector, ModuleRegistry, and ordered bootstrap.',
+  status: MODULE_STATUS.INITIALIZING,
+  implemented: true,
+  description: 'EventBus, StateStore, ConfigManager, Logger, ErrorHandler, and ModuleRegistry.',
   dependencies: [],
 });
 
 export class ArcanisApp {
   /**
-   * @param {{ eventBus?: EventBus, stateStore?: StateStore, registerSw?: boolean }} [options]
+   * @param {{
+   *   registerSw?: boolean,
+   *   silentConsole?: boolean,
+   *   mediaDevices?: MediaDevices | null,
+   *   isSecureContext?: boolean | null,
+   *   idbManager?: import('../storage/indexeddb-manager.js').IndexedDBManager | null,
+   *   localStorageManager?: import('../storage/local-storage-manager.js').LocalStorageManager | null,
+   * }} [options]
    */
   constructor(options = {}) {
-    this.eventBus = options.eventBus || new EventBus();
-    this.stateStore = options.stateStore || new StateStore(this.eventBus);
-    this.moduleRegistry = new ModuleRegistry({ stateStore: this.stateStore, eventBus: this.eventBus });
-    this.privacyGuard = new PrivacyGuard({ stateStore: this.stateStore, eventBus: this.eventBus });
-    this.foundationShell = null;
+    this.eventBus = new EventBus();
+    this.stateStore = new StateStore(this.eventBus);
+    this.logger = new Logger({
+      eventBus: this.eventBus,
+      stateStore: this.stateStore,
+      silentConsole: Boolean(options.silentConsole),
+    });
+    this.errorHandler = new ErrorHandler({
+      eventBus: this.eventBus,
+      stateStore: this.stateStore,
+      logger: this.logger,
+    });
+    this.moduleRegistry = new ModuleRegistry({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+    });
+    this.storageManager = new StorageManager({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      logger: this.logger,
+      errorHandler: this.errorHandler,
+      idbManager: options.idbManager || null,
+      localStorageManager: options.localStorageManager || null,
+    });
+    this.configManager = new ConfigManager({
+      localStorageManager: this.storageManager.local,
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+    });
+    this.privacyGuard = new PrivacyGuard({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+    });
+    this.cameraManager = new CameraManager({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      logger: this.logger,
+      errorHandler: this.errorHandler,
+      mediaDevices: options.mediaDevices !== undefined ? options.mediaDevices : null,
+      isSecureContext: options.isSecureContext !== undefined ? options.isSecureContext : null,
+    });
+    this.pwaManager = new PWAManager({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      logger: this.logger,
+    });
 
-    this._registerSwEnabled = options.registerSw !== false;
+    this.modal = new ModalDialog();
+    this.desktopDashboard = null;
+    this.smartphoneUI = null;
+
+    this._registerSw = options.registerSw !== false;
     this._booted = false;
+    this._unsubs = [];
     this._windowListeners = [];
   }
 
   async init() {
     if (this._booted) return this;
     this._booted = true;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
+    this.errorHandler.attachGlobalHandlers();
     this.stateStore.updateSlice('app', { status: 'INITIALIZING', lastError: null });
     this.eventBus.emit(EVENTS.APP_BOOTING, { version: APP_INFO.VERSION });
 
     try {
+      // 1. Register all Phase 01 active modules + Phase 02–06 future contracts
       this._registerAllModules();
+
+      // 2. Initialize Storage (M05) & ConfigManager (M01)
+      this.moduleRegistry.setStatus('storage-engine', MODULE_STATUS.INITIALIZING);
+      await this.storageManager.init();
+      this.configManager.init();
+      this.moduleRegistry.setStatus('storage-engine', MODULE_STATUS.READY);
+
+      // 3. Detect Platform, Capabilities & Passive Camera Permission (never prompts!)
       this.refreshDiagnostics();
       await this.privacyGuard.inspectCameraPermission();
-      this._bindNetworkListeners();
+      this.moduleRegistry.setStatus('platform-detector', MODULE_STATUS.READY);
+      this.moduleRegistry.setStatus('privacy-guard', MODULE_STATUS.READY);
 
-      if (typeof document !== 'undefined') {
-        this.foundationShell = new FoundationShell({
-          stateStore: this.stateStore,
-          eventBus: this.eventBus,
-          moduleRegistry: this.moduleRegistry,
-          onRefreshDiagnostics: async () => {
-            this.refreshDiagnostics();
-            await this.privacyGuard.inspectCameraPermission();
-          },
-        });
-        this.foundationShell.init();
-      }
+      // 4. Initialize CameraManager (M04 — idle standby until explicit user click)
+      this.moduleRegistry.setStatus('camera-manager', MODULE_STATUS.INITIALIZING);
+      this.cameraManager.init();
+      const camSupported = Boolean(this.stateStore.getSlice('capabilities').items?.cameraApi?.supported);
+      this.moduleRegistry.setStatus(
+        'camera-manager',
+        camSupported || typeof window === 'undefined' ? MODULE_STATUS.READY : MODULE_STATUS.UNAVAILABLE,
+        camSupported ? 'Standby (explicit start required)' : 'Camera API unsupported in this browser'
+      );
 
-      if (this._registerSwEnabled) {
-        await this._registerServiceWorker();
-      }
+      // 5. Initialize PWA Manager (M03)
+      this.moduleRegistry.setStatus('pwa-manager', MODULE_STATUS.INITIALIZING);
+      await this.pwaManager.init({ registerWorker: this._registerSw });
+      this.moduleRegistry.setStatus('pwa-manager', MODULE_STATUS.READY);
 
+      // 6. Mount Desktop (M02) & Smartphone (M03) Interfaces sharing one StateStore
+      this._initUI();
+      this._bindGlobalListeners();
+
+      this.moduleRegistry.setStatus('core-app', MODULE_STATUS.READY);
+
+      const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const bootDurationMs = Math.max(1, Math.round(t1 - t0));
       const bootedAt = new Date().toISOString();
-      this.stateStore.updateSlice('app', { status: 'READY', bootedAt });
+
+      this.stateStore.updateSlice('app', {
+        status: 'READY',
+        bootedAt,
+        bootDurationMs,
+      });
+
+      this.logger.info('Core', `ARCANIS v${APP_INFO.VERSION} ready (${bootDurationMs}ms, layout=${this.stateStore.getSlice('ui').activeLayout}).`);
       this.eventBus.emit(EVENTS.APP_READY, {
         version: APP_INFO.VERSION,
         bootedAt,
+        bootDurationMs,
         modules: this.moduleRegistry.getSummary(),
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.stateStore.updateSlice('app', { status: 'ERROR', lastError: message });
-      this.eventBus.emit(EVENTS.APP_ERROR, { context: 'ArcanisApp.init', message });
-      console.error('[ARCANIS] Bootstrap error:', error);
+      this.moduleRegistry.setStatus('core-app', MODULE_STATUS.ERROR, error?.message || 'Boot failure');
+      this.errorHandler.handle('ArcanisApp.init', error, { code: 'BOOT_FAILED', fatal: true });
     }
 
     return this;
@@ -112,20 +201,25 @@ export class ArcanisApp {
     this.stateStore.updateSlice('device', device);
     this.eventBus.emit(EVENTS.DEVICE_DETECTED, device);
 
-    const caps = detectSystemCapabilities();
-    this.stateStore.updateSlice('capabilities', caps);
-    this.eventBus.emit(EVENTS.CAPABILITIES_DETECTED, caps);
+    const capabilities = detectSystemCapabilities();
+    this.stateStore.updateSlice('capabilities', capabilities);
+    this.eventBus.emit(EVENTS.CAPABILITIES_DETECTED, capabilities);
 
-    return { device, capabilities: caps };
+    this._applyActiveLayout();
+    return { device, capabilities };
   }
 
   _registerAllModules() {
     const contracts = [
       CORE_CONTRACT,
+      platformContract,
       privacyContract,
-      shellContract,
-      cameraContract,
       storageContract,
+      cameraContract,
+      pwaContract,
+      desktopContract,
+      mobileContract,
+      // Future Phases 02–06 (strictly Not Initialized)
       detectionContract,
       faceContract,
       trackingContract,
@@ -141,57 +235,134 @@ export class ArcanisApp {
     }
   }
 
-  _bindNetworkListeners() {
+  _initUI() {
+    if (typeof document === 'undefined') {
+      this.moduleRegistry.setStatus('desktop-dashboard', MODULE_STATUS.AVAILABLE, 'Non-DOM environment');
+      this.moduleRegistry.setStatus('smartphone-ui', MODULE_STATUS.AVAILABLE, 'Non-DOM environment');
+      return;
+    }
+
+    this.modal.init();
+
+    this.desktopDashboard = new DesktopDashboard({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      cameraManager: this.cameraManager,
+      storageManager: this.storageManager,
+      pwaManager: this.pwaManager,
+      moduleRegistry: this.moduleRegistry,
+      modal: this.modal,
+      onRefreshDiagnostics: async () => {
+        this.refreshDiagnostics();
+        await this.privacyGuard.inspectCameraPermission();
+        await this.storageManager.refreshStats();
+      },
+    });
+    this.desktopDashboard.init();
+    this.moduleRegistry.setStatus('desktop-dashboard', MODULE_STATUS.READY);
+
+    this.smartphoneUI = new SmartphoneUI({
+      stateStore: this.stateStore,
+      eventBus: this.eventBus,
+      configManager: this.configManager,
+      cameraManager: this.cameraManager,
+      storageManager: this.storageManager,
+      pwaManager: this.pwaManager,
+      modal: this.modal,
+    });
+    this.smartphoneUI.init();
+    this.moduleRegistry.setStatus('smartphone-ui', MODULE_STATUS.READY);
+
+    this._applyActiveLayout();
+    this._syncAllUI(this.stateStore.getState());
+
+    this._unsubs.push(
+      this.stateStore.subscribe((nextState) => {
+        this._syncAllUI(nextState);
+      })
+    );
+
+    this._unsubs.push(
+      this.eventBus.on(EVENTS.CONFIG_UPDATED, () => {
+        this._applyActiveLayout();
+      })
+    );
+  }
+
+  _applyActiveLayout() {
+    const state = this.stateStore.getState();
+    const layout = resolveActiveLayout(state.device, state.config.uiMode);
+    if (state.ui.activeLayout !== layout) {
+      this.stateStore.updateSlice('ui', { activeLayout: layout });
+    }
+
+    if (typeof document !== 'undefined') {
+      const root = document.documentElement;
+      root.dataset.theme = state.config.theme;
+      root.dataset.density = state.config.dashboardLayout;
+      root.dataset.layout = layout;
+
+      const deskEl = document.getElementById('desktop-shell');
+      const mobEl = document.getElementById('mobile-shell');
+      if (deskEl) deskEl.hidden = layout !== 'desktop';
+      if (mobEl) mobEl.hidden = layout !== 'smartphone';
+
+      // Re-attach active MediaStream cleanly to the visible layout's <video> element
+      const activeVideo =
+        layout === 'smartphone'
+          ? this.smartphoneUI?.getVideoElement()
+          : this.desktopDashboard?.getVideoElement();
+      if (activeVideo) {
+        this.cameraManager.attachVideoElement(activeVideo);
+      }
+    }
+  }
+
+  _syncAllUI(state) {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = state.config.theme;
+      document.documentElement.dataset.density = state.config.dashboardLayout;
+    }
+    this.desktopDashboard?.render(state);
+    this.smartphoneUI?.render(state);
+  }
+
+  _bindGlobalListeners() {
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
     const onOnline = () => {
       this.stateStore.updateSlice('app', { online: true });
+      this.logger.info('Network', 'Browser reports ONLINE connectivity.');
       this.eventBus.emit(EVENTS.NETWORK_CHANGED, { online: true });
     };
     const onOffline = () => {
       this.stateStore.updateSlice('app', { online: false });
+      this.logger.warn('Network', 'Browser reports OFFLINE connectivity — local shell active.');
       this.eventBus.emit(EVENTS.NETWORK_CHANGED, { online: false });
     };
     const onResize = () => {
       const device = detectDeviceProfile();
       this.stateStore.updateSlice('device', device);
+      this._applyActiveLayout();
     };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('resize', onResize);
-    this._windowListeners.push(
-      ['online', onOnline],
-      ['offline', onOffline],
-      ['resize', onResize]
-    );
-  }
-
-  async _registerServiceWorker() {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-      this.stateStore.updateSlice('serviceWorker', { supported: false, status: 'unsupported' });
-      return;
-    }
-    if (typeof window !== 'undefined' && !window.isSecureContext) {
-      this.stateStore.updateSlice('serviceWorker', { supported: true, status: 'requires-https' });
-      return;
-    }
-    try {
-      const reg = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
-      const status = reg.active ? 'active' : reg.installing ? 'installing' : 'registered';
-      this.stateStore.updateSlice('serviceWorker', { supported: true, status });
-      this.eventBus.emit(EVENTS.SW_STATUS_CHANGED, { status });
-    } catch {
-      this.stateStore.updateSlice('serviceWorker', { supported: true, status: 'registration-failed' });
-    }
+    this._windowListeners.push(['online', onOnline], ['offline', onOffline], ['resize', onResize]);
   }
 
   destroy() {
+    for (const u of this._unsubs) u();
+    this._unsubs = [];
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-      for (const [evt, fn] of this._windowListeners) {
-        window.removeEventListener(evt, fn);
-      }
+      for (const [evt, fn] of this._windowListeners) window.removeEventListener(evt, fn);
     }
     this._windowListeners = [];
-    this.foundationShell?.destroy();
+    this.cameraManager.destroy();
+    this.pwaManager.destroy();
+    this.errorHandler.detachGlobalHandlers();
+    this.desktopDashboard?.destroy();
+    this.smartphoneUI?.destroy();
     this._booted = false;
   }
 }
